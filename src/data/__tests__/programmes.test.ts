@@ -22,6 +22,43 @@ const WOMEN: Woman[] = generateWomen(SEED);
 const micro = filterWomen(WOMEN, { programme: 'micro-skilling' });
 const literacy = filterWomen(WOMEN, { programme: 'literacy' });
 
+describe('Simulator — the 3-month round lies between intake and 6 months', () => {
+  const both = WOMEN.filter((w) => w.m3 && w.m6);
+  const answers = [
+    'usesUpi',
+    'upiUnaided',
+    'readsPassbookUnaided',
+    'passesReadingNumbers',
+    'managesHouseholdMoney',
+    'hasBankAccount',
+  ] as const;
+
+  it('never changes an answer and changes it back', () => {
+    for (const key of answers) {
+      const flipped = both.filter((w) => w.m0[key] === w.m6![key] && w.m3![key] !== w.m0[key]);
+      expect(flipped.length, key).toBe(0);
+    }
+    const lost = both.filter(
+      (w) => w.m0.businessActive && w.m6!.businessActive && !w.m3!.businessActive
+    );
+    expect(lost.length).toBe(0);
+  });
+
+  it('keeps 3-month income between the two ends', () => {
+    const outside = both.filter((w) => {
+      const low = Math.min(w.m0.monthlyIncome, w.m6!.monthlyIncome) - 25;
+      const high = Math.max(w.m0.monthlyIncome, w.m6!.monthlyIncome) + 25;
+      const closedFromNothing = w.m0.monthlyIncome === 0 && w.m3!.monthlyIncome === 0;
+      return !closedFromNothing && (w.m3!.monthlyIncome < low || w.m3!.monthlyIncome > high);
+    });
+    expect(outside.length).toBe(0);
+  });
+
+  it('gives formal credit only with a bank account at 3 months', () => {
+    expect(both.filter((w) => w.m3!.hasFormalCredit && !w.m3!.hasBankAccount).length).toBe(0);
+  });
+});
+
 describe('Programmes — same women before and after', () => {
   it('uses only women surveyed at 6 months for every round', () => {
     const matched = getFollowedUp(micro);

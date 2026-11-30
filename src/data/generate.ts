@@ -320,8 +320,61 @@ function evolveFlag(m0Flag: boolean, m0Rate: number, m6TargetRate: number, rand:
   return rand < Math.min(0.98, Math.max(0, neededConversion));
 }
 
+// ─── THE 3-MONTH ROUND OF A WOMAN WHO ALSO HAS A 6-MONTH ROUND ───────────────
+// Her 3-month answers lie on the way from intake to 6 months: an answer that is the
+// same at both ends stays the same, and one that differs changes only once. The
+// shares below are invented for the simulation.
+
+const BUSINESS_STARTED_BY_M3 = 0.4; // of women who have a business at 6 months but not at intake
+const BUSINESS_CLOSED_AFTER_M3 = 0.5; // of intake businesses closed by 6 months, still open at 3
+const BUSINESS_TRIED_AND_CLOSED = 0.25; // no business at either end, but one at 3 months
+const CHANGED_BY_M3 = 0.5; // any other answer that differs between the two ends
+
+const ON_THE_PATH = [
+  'usesUpi',
+  'upiUnaided',
+  'readsPassbookUnaided',
+  'passesReadingNumbers',
+  'managesHouseholdMoney',
+  'hasBankAccount',
+  'hasFormalCredit',
+] as const;
+
+function placeBetween(
+  m0: Round,
+  m3: Round,
+  m6: Round,
+  programme: ProgrammeId,
+  rand: () => number
+): Round {
+  const placed: Round = { ...m3 };
+
+  for (const key of ON_THE_PATH) {
+    placed[key] = m0[key] === m6[key] ? m0[key] : rand() < CHANGED_BY_M3 ? m6[key] : m0[key];
+  }
+  if (programme === 'literacy') placed.usesUpi = placed.upiUnaided;
+  // Formal credit needs a bank account
+  placed.hasFormalCredit = placed.hasFormalCredit && placed.hasBankAccount;
+
+  if (m0.businessActive) {
+    placed.businessActive = m6.businessActive || rand() < BUSINESS_CLOSED_AFTER_M3;
+  } else {
+    placed.businessActive =
+      rand() < (m6.businessActive ? BUSINESS_STARTED_BY_M3 : BUSINESS_TRIED_AND_CLOSED);
+  }
+
+  const progress = 0.3 + rand() * 0.3; // averages 0.45 of the way
+  const between = m0.monthlyIncome + (m6.monthlyIncome - m0.monthlyIncome) * progress;
+  placed.monthlyIncome =
+    m0.monthlyIncome === 0 && !placed.businessActive ? 0 : Math.round(between / 50) * 50;
+
+  return placed;
+}
+
 export function generateWomen(seed: number = SEED): Woman[] {
   const rand = mulberry32(seed);
+  // Separate stream, so placing 3-month rounds leaves intake and 6-month data unchanged
+  const pathRand = mulberry32(seed ^ 0x3d5a1c7b);
 
   const stateById = new Map(STATES.map((s) => [s.id, s]));
   const districtById = new Map(DISTRICTS.map((d) => [d.id, d]));
@@ -599,7 +652,7 @@ export function generateWomen(seed: number = SEED): Woman[] {
         attendancePct,
         completed,
         m0,
-        m3,
+        m3: m3 && m6 ? placeBetween(m0, m3, m6, batch.programme, pathRand) : m3,
         m6,
       });
     }
