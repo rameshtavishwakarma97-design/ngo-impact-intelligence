@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useCallback } from 'react';
+import { motion } from 'framer-motion';
 import {
   BookOpen,
   CheckCircle2 as CheckCircle,
@@ -32,6 +33,7 @@ import {
 import type { ProgramType, NGOProgramRecord } from '../data/ngoPerformanceData';
 import { useImpactStore } from '../data/impactStore';
 import { AnimatedNumber } from '../components/AnimatedNumber';
+import { VerticalCompareWorkbench } from '../components/VerticalCompareWorkbench';
 
 // ─── Number Formatters ───
 const fmtINR = (val: number) => {
@@ -46,10 +48,19 @@ export const NGOPerformance: React.FC = () => {
   const { ngos, draftAllocation, saveDraftAllocation } = useImpactStore();
 
   // ─── Header & Program State ───
+  const [activeViewTab, setActiveViewTab] = useState<'summary' | 'compare'>('summary');
   const [program, setProgram] = useState<ProgramType>('micro-skilling');
   const [selectedLocation, setSelectedLocation] = useState<string>('All Districts');
   const [partnerAId, setPartnerAId] = useState<string>('pratham');
   const [partnerBId, setPartnerBId] = useState<string>('smile');
+
+  const handleOpenSimulatorFromCompare = useCallback(() => {
+    setActiveViewTab('summary');
+    setTimeout(() => {
+      const el = document.getElementById('capital-simulator');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 120);
+  }, []);
 
   // Drawers & Modals
   const [metricGuideOpen, setMetricGuideOpen] = useState<boolean>(false);
@@ -335,119 +346,182 @@ export const NGOPerformance: React.FC = () => {
       {/* ─── SLEEK COMPARISON CONTEXT BAR (STICKY UNDER GLOBAL TOP BAR, ZERO MARGIN OVERFLOW) ─── */}
       <div
         aria-label="Executive comparative workspace controls"
-        className="sticky top-14 z-20 bg-[#FCFBF8] border border-[#E5DFD3] rounded-2xl px-4 sm:px-5 py-3 shadow-2xs mb-6 backdrop-blur-md flex flex-wrap items-center justify-between gap-3"
+        className="sticky top-14 z-20 bg-[#FCFBF8] border border-[#E5DFD3] rounded-2xl px-3 sm:px-5 py-3 shadow-2xs mb-6 backdrop-blur-md space-y-2.5 max-w-full overflow-hidden"
       >
-        {/* Left: Program & Location Dropdowns */}
-        <div className="flex items-center gap-3 flex-shrink-0">
-          {/* Program Dropdown */}
-          <select
-            value={program}
-            onChange={e => handleProgramChange(e.target.value as ProgramType)}
-            className="font-narrative text-sm sm:text-base font-semibold text-[#1C1917] bg-transparent border-0 border-b border-[#E5DFD3] pb-0.5 focus:border-[#0B4A7D] focus:outline-none cursor-pointer pr-3"
-          >
-            <option value="micro-skilling">Micro-Skilling: Women Entrepreneurs (28,400 Women · 4 NGOs)</option>
-            <option value="literacy">Foundational Women's Literacy (14,450 Women · 2 NGOs)</option>
-          </select>
-
-          {/* Location Dropdown */}
-          <select
-            value={selectedLocation}
-            onChange={e => setSelectedLocation(e.target.value)}
-            className="hidden sm:inline-block text-xs font-medium text-[#6B655C] hover:text-[#1C1917] bg-[#FCFBF8] border border-[#E5DFD3] rounded-lg px-2.5 py-1.5 focus:outline-none cursor-pointer shadow-2xs"
-          >
-            <option value="All Districts">All Districts</option>
-            {availableDistricts.map(d => (
-              <option key={d} value={d}>{d}</option>
-            ))}
-          </select>
-        </div>
-
-        {/* Center: Live Matchup Selector (Visual Anchor) */}
-        <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FCFBF8] border border-[#E5DFD3] text-xs shadow-2xs">
-          <span className="text-[#8C8479] font-medium">Comparing:</span>
-          
-          {/* Partner A Dropdown */}
-          <select
-            value={partnerAId}
-            onChange={e => setPartnerAId(e.target.value)}
-            className="font-bold text-[#0B4A7D] bg-transparent focus:outline-none cursor-pointer"
-          >
-            {ngos.filter(r => r.program === program).map(r => (
-              <option key={r.ngoId} value={r.ngoId}>
-                {r.ngoName} ({r.district})
-              </option>
-            ))}
-          </select>
-
-          <span className="text-[#8C8479] text-[11px] font-sans">vs</span>
-
-          {/* Partner B Dropdown */}
-          <select
-            value={partnerBId}
-            onChange={e => setPartnerBId(e.target.value)}
-            className="font-bold text-[#B5532A] bg-transparent focus:outline-none cursor-pointer"
-          >
-            {ngos.filter(r => r.program === program).map(r => (
-              <option key={r.ngoId} value={r.ngoId}>
-                {r.ngoName} ({r.district})
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* Right: Metric Guide & Export Brief */}
-        <div className="flex items-center gap-2.5 flex-shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              const el = document.getElementById('capital-simulator');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
-            className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#0B4A7D] text-white hover:bg-[#083A63] transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#0B4A7D]/25"
-          >
-            <span>Simulate Reallocation ▾</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => openMetricGuide(1)}
-            className="text-xs font-medium px-3 py-1.5 rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] text-[#6B655C] hover:text-[#1C1917] hover:border-[#0B4A7D] transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#0B4A7D]/25"
-          >
-            <BookOpen size={14} className="text-[#0B4A7D]" />
-            <span>Metric Guide</span>
-          </button>
-        </div>
-
-        {/* Mobile Matchup Selector (Visible on < lg) */}
-        <div className="w-full lg:hidden flex items-center justify-between gap-2 pt-2 border-t border-[#E5DFD3] text-xs">
-          <span className="text-[#8C8479] font-medium text-[11px]">Compare:</span>
-          <div className="flex items-center gap-1.5 flex-1 min-w-0 justify-end">
-            <select
-              value={partnerAId}
-              onChange={e => setPartnerAId(e.target.value)}
-              className="font-bold text-[#0B4A7D] bg-transparent text-xs focus:outline-none cursor-pointer truncate max-w-[120px]"
+        <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 min-w-0">
+          {/* Left: Gliding 2-Tab Switcher + Program Dropdown */}
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 min-w-0 max-w-full flex-1">
+            {/* 2-Tab Gliding Switcher */}
+            <div
+              role="tablist"
+              aria-label="NGO Partners View Mode"
+              className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-stretch sm:items-center bg-[#EEEAE0] p-0.5 rounded-xl border border-[#E3DDD0]"
             >
-              {ngos.filter(r => r.program === program).map(r => (
-                <option key={r.ngoId} value={r.ngoId}>
-                  {r.ngoName}
-                </option>
-              ))}
-            </select>
-            <span className="text-[#8C8479] text-[10px]">vs</span>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeViewTab === 'summary'}
+                onClick={() => setActiveViewTab('summary')}
+                className={`relative px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold leading-tight text-center sm:whitespace-nowrap cursor-pointer transition-[color,transform] duration-150 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-[#0B4A7D]/25 focus-visible:outline-none ${
+                  activeViewTab === 'summary' ? 'text-white' : 'text-[#646058] hover:text-[#181D24]'
+                }`}
+              >
+                {activeViewTab === 'summary' && (
+                  <motion.div
+                    layoutId="ngo-partners-view-tab"
+                    className="absolute inset-0 bg-[#0B4A7D] rounded-lg shadow-2xs z-0"
+                    transition={{ type: 'spring', duration: 0.35, bounce: 0 }}
+                  />
+                )}
+                <span className="relative z-10">Portfolio Summary &amp; Simulator</span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeViewTab === 'compare'}
+                onClick={() => setActiveViewTab('compare')}
+                className={`relative px-2 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold leading-tight text-center sm:whitespace-nowrap cursor-pointer transition-[color,transform] duration-150 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-[#0B4A7D]/25 focus-visible:outline-none ${
+                  activeViewTab === 'compare' ? 'text-white' : 'text-[#646058] hover:text-[#181D24]'
+                }`}
+              >
+                {activeViewTab === 'compare' && (
+                  <motion.div
+                    layoutId="ngo-partners-view-tab"
+                    className="absolute inset-0 bg-[#0B4A7D] rounded-lg shadow-2xs z-0"
+                    transition={{ type: 'spring', duration: 0.35, bounce: 0 }}
+                  />
+                )}
+                <span className="relative z-10">3-Vertical Compare (M0 → M6)</span>
+              </button>
+            </div>
+
+            {/* Program Dropdown */}
             <select
-              value={partnerBId}
-              onChange={e => setPartnerBId(e.target.value)}
-              className="font-bold text-[#B5532A] bg-transparent text-xs focus:outline-none cursor-pointer truncate max-w-[120px]"
+              aria-label="Select CSR Programme"
+              value={program}
+              onChange={e => handleProgramChange(e.target.value as ProgramType)}
+              className="w-full sm:w-auto max-w-full truncate font-narrative text-sm sm:text-base font-semibold text-[#1C1917] bg-transparent border-0 border-b border-[#E5DFD3] pb-0.5 focus:border-[#0B4A7D] focus:outline-none cursor-pointer pr-2"
             >
-              {ngos.filter(r => r.program === program).map(r => (
-                <option key={r.ngoId} value={r.ngoId}>
-                  {r.ngoName}
-                </option>
-              ))}
+              <option value="micro-skilling">Micro-Skilling: Women Entrepreneurs (28,400 · 4 NGOs)</option>
+              <option value="literacy">Foundational Women's Literacy (14,450 · 2 NGOs)</option>
             </select>
+
+            {activeViewTab === 'summary' && (
+              <select
+                aria-label="Filter by District"
+                value={selectedLocation}
+                onChange={e => setSelectedLocation(e.target.value)}
+                className="hidden sm:inline-block text-xs font-medium text-[#6B655C] hover:text-[#1C1917] bg-[#FCFBF8] border border-[#E5DFD3] rounded-lg px-2.5 py-1.5 focus:outline-none cursor-pointer shadow-2xs"
+              >
+                <option value="All Districts">All Districts</option>
+                {availableDistricts.map(d => (
+                  <option key={d} value={d}>{d}</option>
+                ))}
+              </select>
+            )}
           </div>
+
+          {/* Center & Right: Tab 1 Summary Matchup + Simulator + Metric Guide */}
+          {activeViewTab === 'summary' && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {/* Center: Live Matchup Selector (Visual Anchor) */}
+              <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FCFBF8] border border-[#E5DFD3] text-xs shadow-2xs">
+                <span className="text-[#8C8479] font-medium">Comparing:</span>
+                
+                {/* Partner A Dropdown */}
+                <select
+                  value={partnerAId}
+                  onChange={e => setPartnerAId(e.target.value)}
+                  className="font-bold text-[#0B4A7D] bg-transparent focus:outline-none cursor-pointer"
+                >
+                  {ngos.filter(r => r.program === program).map(r => (
+                    <option key={r.ngoId} value={r.ngoId}>
+                      {r.ngoName} ({r.district})
+                    </option>
+                  ))}
+                </select>
+
+                <span className="text-[#8C8479] text-[11px] font-sans">vs</span>
+
+                {/* Partner B Dropdown */}
+                <select
+                  value={partnerBId}
+                  onChange={e => setPartnerBId(e.target.value)}
+                  className="font-bold text-[#B5532A] bg-transparent focus:outline-none cursor-pointer"
+                >
+                  {ngos.filter(r => r.program === program).map(r => (
+                    <option key={r.ngoId} value={r.ngoId}>
+                      {r.ngoName} ({r.district})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Right: Metric Guide & Simulator */}
+              <button
+                type="button"
+                onClick={() => {
+                  const el = document.getElementById('capital-simulator');
+                  if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }}
+                className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#0B4A7D] text-white hover:bg-[#083A63] transition-[background-color,transform] duration-150 flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-[#0B4A7D]/25"
+              >
+                <span>Simulate Reallocation ▾</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openMetricGuide(1)}
+                className="text-xs font-medium px-3 py-1.5 rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] text-[#6B655C] hover:text-[#1C1917] hover:border-[#0B4A7D] transition-[border-color,color,transform] duration-150 flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-[#0B4A7D]/25"
+              >
+                <BookOpen size={14} className="text-[#0B4A7D]" />
+                <span>Metric Guide</span>
+              </button>
+            </div>
+          )}
         </div>
+
+        {/* Mobile Matchup Selector (Visible on < lg only in Tab 1) */}
+        {activeViewTab === 'summary' && (
+          <div className="w-full lg:hidden flex items-center justify-between gap-2 pt-2 border-t border-[#E5DFD3] text-xs">
+            <span className="text-[#8C8479] font-medium text-[11px]">Compare:</span>
+            <div className="flex items-center gap-1.5 flex-1 min-w-0 justify-end">
+              <select
+                value={partnerAId}
+                onChange={e => setPartnerAId(e.target.value)}
+                className="font-bold text-[#0B4A7D] bg-transparent text-xs focus:outline-none cursor-pointer truncate max-w-[120px]"
+              >
+                {ngos.filter(r => r.program === program).map(r => (
+                  <option key={r.ngoId} value={r.ngoId}>
+                    {r.ngoName}
+                  </option>
+                ))}
+              </select>
+              <span className="text-[#8C8479] text-[10px]">vs</span>
+              <select
+                value={partnerBId}
+                onChange={e => setPartnerBId(e.target.value)}
+                className="font-bold text-[#B5532A] bg-transparent text-xs focus:outline-none cursor-pointer truncate max-w-[120px]"
+              >
+                {ngos.filter(r => r.program === program).map(r => (
+                  <option key={r.ngoId} value={r.ngoId}>
+                    {r.ngoName}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
       </div>
+
+      {activeViewTab === 'compare' ? (
+        <VerticalCompareWorkbench
+          program={program}
+          onOpenSimulator={handleOpenSimulatorFromCompare}
+        />
+      ) : (
+        <>
 
       {/* ─── CLICKABLE METRIC GUIDE SLIDE-OVER SIDEBAR (400px WIDE) ─── */}
       {metricGuideOpen && (
@@ -1950,6 +2024,8 @@ export const NGOPerformance: React.FC = () => {
           </div>
         </div>
       </section>
+        </>
+      )}
     </div>
   );
 };
