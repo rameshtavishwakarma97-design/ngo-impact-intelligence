@@ -55,6 +55,20 @@ describe('Phase 3B — every attention rule fires, and where', () => {
   });
 });
 
+describe('Spend behind — days open', () => {
+  const spend = (asOf?: string) =>
+    getFlags(WOMEN, CENTRES, GRANTS, PARTNER_ISSUES, TRANCHES, {}, asOf).find(
+      (f) => f.rule === 'Spend behind' && f.districtId === 'mp/jabalpur'
+    );
+
+  it('counts from the day the limit passed the utilised share, not from the grant start', () => {
+    expect(spend()).toMatchObject({ daysOpen: 30, daysOpenIsMinimum: true });
+    // 31 Oct 2026 is day 456 of the grant: the first day the rule fires at 65% utilised
+    expect(spend('2026-10-31')?.daysOpen).toBe(0);
+    expect(spend('2026-10-30')).toBeUndefined();
+  });
+});
+
 describe('Check 16 — map, card, table and attention view agree', () => {
   const places: (string | null)[] = [
     null,

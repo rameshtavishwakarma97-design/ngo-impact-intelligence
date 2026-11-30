@@ -457,7 +457,7 @@ export const PulseHeadlineStrip: React.FC<PulseHeadlineStripProps> = ({
             <span>{formatCount(parentRow.flagsRollup.count)}</span>
           </span>
         </div>
-        <div className="text-[11px] text-[#646058] tabular-nums truncate">
+        <div className="text-[11px] leading-tight text-[#646058] tabular-nums">
           {held.status === 'not_tracked'
             ? STATE_LABELS.notTracked
             : `${formatInrShort(held.value ?? 0)} held`}

@@ -117,6 +117,7 @@ export const PulseAttentionView: React.FC<PulseAttentionViewProps> = ({
                   </td>
                   <td className="px-3 text-right tabular-nums text-[#48443D]">
                     {flag.daysOpen}
+                    {flag.daysOpenIsMinimum ? '+' : ''}
                   </td>
                 </tr>
               );
@@ -149,7 +150,8 @@ export const PulseAttentionView: React.FC<PulseAttentionViewProps> = ({
                   <span>{flag.rule}</span>
                 </span>
                 <span className="tabular-nums text-[11px] text-[#48443D]">
-                  {flag.daysOpen}d open
+                  {flag.daysOpen}
+                  {flag.daysOpenIsMinimum ? '+' : ''}d open
                 </span>
               </div>
               <div className="font-medium text-[#0B4A7D]">{flag.where}</div>

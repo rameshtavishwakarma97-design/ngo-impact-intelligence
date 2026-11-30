@@ -705,6 +705,7 @@ export interface AttentionFlag {
   limitLabel: string;
   heldInr: number;
   daysOpen: number;
+  daysOpenIsMinimum?: boolean; // the true start may be earlier
 }
 
 function getHeldForScope(
@@ -937,6 +938,11 @@ export function getFlags(
       if (grant.committedInr <= 0) continue;
       const utilisedRatio = grant.utilisedInr / grant.committedInr;
       if (utilisedRatio < elapsedPct - FLAG_RULES.spendBehindPointsLimit) {
+        // First day the limit passed today's utilised share. Utilisation only rises, so the rule
+        // has fired at least since then; with no spending history it may have started earlier.
+        const periodDays = diffDaysUtc(GRANT_PERIOD.start, GRANT_PERIOD.end);
+        const firstFiringDay =
+          Math.floor((utilisedRatio + FLAG_RULES.spendBehindPointsLimit) * periodDays) + 1;
         flags.push({
           id: `flag-spend-${grant.id}`,
           rule: 'Spend behind',
@@ -954,7 +960,8 @@ export function getFlags(
           valueLabel: `${Math.round(utilisedRatio * 100)}% utilised`,
           limitLabel: `${Math.round((elapsedPct - FLAG_RULES.spendBehindPointsLimit) * 100)}% (${Math.round(elapsedPct * 100)}% − 10 pts)`,
           heldInr: getHeldForScope(tranches, grant.partnerId, grant.districtId),
-          daysOpen: Math.max(0, diffDaysUtc(GRANT_PERIOD.start, asOf)),
+          daysOpen: Math.max(0, diffDaysUtc(GRANT_PERIOD.start, asOf) - firstFiringDay),
+          daysOpenIsMinimum: true,
         });
       }
     }
