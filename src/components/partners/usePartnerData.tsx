@@ -11,6 +11,7 @@ import {
   getMeasureStatus,
   getPartnerSummary,
   rollupFlagsForScope,
+  comparisonFilters,
   stripPlaceFromFilters,
 } from '../../data/metrics';
 import { CENTRES, GRANTS, PARTNER_ISSUES, TRANCHES } from '../../data/reference';
@@ -37,9 +38,9 @@ export function usePartnerData() {
     [women, partnerIds, filters, programme]
   );
 
-  // Same comparison base as Pulse: all places, same filters
+  // Same comparison base as Pulse
   const costBaseline: MetricResult = useMemo(() => {
-    const base = stripPlaceFromFilters(filters);
+    const base = comparisonFilters(filters);
     return getCostPerSuccessfulWoman(women ? filterWomen(women, base) : [], GRANTS, base, programme);
   }, [women, filters, programme]);
 

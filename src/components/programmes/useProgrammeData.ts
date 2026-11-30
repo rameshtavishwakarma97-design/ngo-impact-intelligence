@@ -5,7 +5,7 @@ import {
   filterWomen,
   getSuccessLiteracy,
   getSuccessMicroSkilling,
-  stripPlaceFromFilters,
+  comparisonFilters,
 } from '../../data/metrics';
 import { useFilters } from '../../state/filters';
 
@@ -32,9 +32,9 @@ export function useProgrammeData() {
     [inScope, programme]
   );
 
-  // Same comparison base as Pulse: all places, same filters, same programme
+  // Same comparison base as Pulse
   const successBaseline = useMemo(() => {
-    const base = women ? filterWomen(women, stripPlaceFromFilters(pulseFilters)) : [];
+    const base = women ? filterWomen(women, comparisonFilters(pulseFilters)) : [];
     return programme === 'micro-skilling' ? getSuccessMicroSkilling(base) : getSuccessLiteracy(base);
   }, [women, pulseFilters, programme]);
 

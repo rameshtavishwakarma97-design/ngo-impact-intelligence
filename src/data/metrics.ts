@@ -111,6 +111,14 @@ export function stripPlaceFromFilters(filters: PulseFilters = {}): PulseFilters 
   };
 }
 
+/**
+ * What success and cost are compared against: every place and every partner, with the
+ * other filters kept. Keeping the partner filter would compare one partner with itself.
+ */
+export function comparisonFilters(filters: PulseFilters = {}): PulseFilters {
+  return { ...stripPlaceFromFilters(filters), partnerIds: [] };
+}
+
 export function matchesIncomeBand(monthlyIncome: number, band: IncomeBandFilter): boolean {
   if (band === 'below_4000') return monthlyIncome < 4000;
   if (band === '4000_6000') return monthlyIncome >= 4000 && monthlyIncome <= 6000;

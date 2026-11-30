@@ -36,6 +36,7 @@ import {
   getUtilisedMoney,
   hasUntrackedMoneyFilter,
   rollupFlagsForScope,
+  comparisonFilters,
   stripPlaceFromFilters,
 } from '../../data/metrics';
 import type { PlaceLevel, ResolvedPlace } from '../../state/filters';
@@ -201,28 +202,29 @@ export function computePortfolioBaselines(
   allWomen: readonly Woman[],
   pulseFilters: PulseFilters
 ): PortfolioBaselines {
-  const portfolioFilters = stripPlaceFromFilters(pulseFilters);
-  const portfolioWomen = filterWomen(allWomen, portfolioFilters);
+  const compareFilters = comparisonFilters(pulseFilters);
+  const compareWomen = filterWomen(allWomen, compareFilters);
   return {
-    successMs: getSuccessMicroSkilling(portfolioWomen, AS_OF),
-    successLit: getSuccessLiteracy(portfolioWomen, AS_OF),
+    successMs: getSuccessMicroSkilling(compareWomen, AS_OF),
+    successLit: getSuccessLiteracy(compareWomen, AS_OF),
     costMs: getCostPerSuccessfulWoman(
-      portfolioWomen,
+      compareWomen,
       GRANTS,
-      portfolioFilters,
+      compareFilters,
       'micro-skilling',
       1,
       AS_OF
     ),
     costLit: getCostPerSuccessfulWoman(
-      portfolioWomen,
+      compareWomen,
       GRANTS,
-      portfolioFilters,
+      compareFilters,
       'literacy',
       1,
       AS_OF
     ),
-    flags: getCachedPortfolioFlags(allWomen, portfolioFilters),
+    // Flags still follow the partner filter
+    flags: getCachedPortfolioFlags(allWomen, stripPlaceFromFilters(pulseFilters)),
   };
 }
 
