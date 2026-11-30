@@ -108,6 +108,8 @@ export interface BlockRecord {
   isCityZone: boolean;
   isUnreached: boolean;
   unreachedEstimate: number | null; // Estimate count for unreached blocks only
+  lat: number | null; // Own coordinate for unreached blocks; reached blocks average centre coords
+  lng: number | null;
 }
 
 export interface CentreRecord {
@@ -165,35 +167,35 @@ export const DISTRICTS: DistrictRecord[] = [
 
 export const BLOCKS: BlockRecord[] = [
   // Pune reached blocks / city zones
-  { id: 'mh/pune/pune-city', stateId: 'mh', districtId: 'mh/pune', districtName: 'Pune', name: 'Pune City', isCityZone: true, isUnreached: false, unreachedEstimate: null },
-  { id: 'mh/pune/pimpri-chinchwad', stateId: 'mh', districtId: 'mh/pune', districtName: 'Pune', name: 'Pimpri-Chinchwad', isCityZone: true, isUnreached: false, unreachedEstimate: null },
-  { id: 'mh/pune/khed', stateId: 'mh', districtId: 'mh/pune', districtName: 'Pune', name: 'Khed', isCityZone: false, isUnreached: false, unreachedEstimate: null },
-  { id: 'mh/pune/baramati', stateId: 'mh', districtId: 'mh/pune', districtName: 'Pune', name: 'Baramati', isCityZone: false, isUnreached: false, unreachedEstimate: null },
-  { id: 'mh/pune/shirur', stateId: 'mh', districtId: 'mh/pune', districtName: 'Pune', name: 'Shirur', isCityZone: false, isUnreached: false, unreachedEstimate: null },
-  // Pune unreached blocks (CANONICAL_SERVICE_GAP_BLOCKS)
-  { id: 'mh/pune/velhe', stateId: 'mh', districtId: 'mh/pune', districtName: 'Pune', name: 'Velhe', isCityZone: false, isUnreached: true, unreachedEstimate: 1850 },
-  { id: 'mh/pune/junnar', stateId: 'mh', districtId: 'mh/pune', districtName: 'Pune', name: 'Junnar', isCityZone: false, isUnreached: true, unreachedEstimate: 2200 },
+  { id: 'mh/pune/pune-city', stateId: 'mh', districtId: 'mh/pune', districtName: 'Pune', name: 'Pune City', isCityZone: true, isUnreached: false, unreachedEstimate: null, lat: null, lng: null },
+  { id: 'mh/pune/pimpri-chinchwad', stateId: 'mh', districtId: 'mh/pune', districtName: 'Pune', name: 'Pimpri-Chinchwad', isCityZone: true, isUnreached: false, unreachedEstimate: null, lat: null, lng: null },
+  { id: 'mh/pune/khed', stateId: 'mh', districtId: 'mh/pune', districtName: 'Pune', name: 'Khed', isCityZone: false, isUnreached: false, unreachedEstimate: null, lat: null, lng: null },
+  { id: 'mh/pune/baramati', stateId: 'mh', districtId: 'mh/pune', districtName: 'Pune', name: 'Baramati', isCityZone: false, isUnreached: false, unreachedEstimate: null, lat: null, lng: null },
+  { id: 'mh/pune/shirur', stateId: 'mh', districtId: 'mh/pune', districtName: 'Pune', name: 'Shirur', isCityZone: false, isUnreached: false, unreachedEstimate: null, lat: null, lng: null },
+  // Pune unreached blocks (CANONICAL_SERVICE_GAP_BLOCKS coordinates)
+  { id: 'mh/pune/velhe', stateId: 'mh', districtId: 'mh/pune', districtName: 'Pune', name: 'Velhe', isCityZone: false, isUnreached: true, unreachedEstimate: 1850, lat: 18.2974, lng: 73.6352 },
+  { id: 'mh/pune/junnar', stateId: 'mh', districtId: 'mh/pune', districtName: 'Pune', name: 'Junnar', isCityZone: false, isUnreached: true, unreachedEstimate: 2200, lat: 19.2089, lng: 73.8757 },
 
   // Thane reached block
-  { id: 'mh/thane/thane', stateId: 'mh', districtId: 'mh/thane', districtName: 'Thane', name: 'Thane', isCityZone: true, isUnreached: false, unreachedEstimate: null },
+  { id: 'mh/thane/thane', stateId: 'mh', districtId: 'mh/thane', districtName: 'Thane', name: 'Thane', isCityZone: true, isUnreached: false, unreachedEstimate: null, lat: null, lng: null },
 
   // Nashik reached blocks
-  { id: 'mh/nashik/igatpuri', stateId: 'mh', districtId: 'mh/nashik', districtName: 'Nashik', name: 'Igatpuri', isCityZone: false, isUnreached: false, unreachedEstimate: null },
-  { id: 'mh/nashik/sinnar', stateId: 'mh', districtId: 'mh/nashik', districtName: 'Nashik', name: 'Sinnar', isCityZone: false, isUnreached: false, unreachedEstimate: null },
+  { id: 'mh/nashik/igatpuri', stateId: 'mh', districtId: 'mh/nashik', districtName: 'Nashik', name: 'Igatpuri', isCityZone: false, isUnreached: false, unreachedEstimate: null, lat: null, lng: null },
+  { id: 'mh/nashik/sinnar', stateId: 'mh', districtId: 'mh/nashik', districtName: 'Nashik', name: 'Sinnar', isCityZone: false, isUnreached: false, unreachedEstimate: null, lat: null, lng: null },
 
   // Chhindwara reached + unreached blocks
-  { id: 'mp/chhindwara/tamia', stateId: 'mp', districtId: 'mp/chhindwara', districtName: 'Chhindwara', name: 'Tamia', isCityZone: false, isUnreached: false, unreachedEstimate: null },
-  { id: 'mp/chhindwara/parasia', stateId: 'mp', districtId: 'mp/chhindwara', districtName: 'Chhindwara', name: 'Parasia', isCityZone: false, isUnreached: false, unreachedEstimate: null },
-  { id: 'mp/chhindwara/harrai', stateId: 'mp', districtId: 'mp/chhindwara', districtName: 'Chhindwara', name: 'Harrai', isCityZone: false, isUnreached: true, unreachedEstimate: 1400 },
+  { id: 'mp/chhindwara/tamia', stateId: 'mp', districtId: 'mp/chhindwara', districtName: 'Chhindwara', name: 'Tamia', isCityZone: false, isUnreached: false, unreachedEstimate: null, lat: null, lng: null },
+  { id: 'mp/chhindwara/parasia', stateId: 'mp', districtId: 'mp/chhindwara', districtName: 'Chhindwara', name: 'Parasia', isCityZone: false, isUnreached: false, unreachedEstimate: null, lat: null, lng: null },
+  { id: 'mp/chhindwara/harrai', stateId: 'mp', districtId: 'mp/chhindwara', districtName: 'Chhindwara', name: 'Harrai', isCityZone: false, isUnreached: true, unreachedEstimate: 1400, lat: 22.6167, lng: 79.2167 },
 
   // Jabalpur reached blocks
-  { id: 'mp/jabalpur/patan', stateId: 'mp', districtId: 'mp/jabalpur', districtName: 'Jabalpur', name: 'Patan', isCityZone: false, isUnreached: false, unreachedEstimate: null },
-  { id: 'mp/jabalpur/sihora', stateId: 'mp', districtId: 'mp/jabalpur', districtName: 'Jabalpur', name: 'Sihora', isCityZone: false, isUnreached: false, unreachedEstimate: null },
+  { id: 'mp/jabalpur/patan', stateId: 'mp', districtId: 'mp/jabalpur', districtName: 'Jabalpur', name: 'Patan', isCityZone: false, isUnreached: false, unreachedEstimate: null, lat: null, lng: null },
+  { id: 'mp/jabalpur/sihora', stateId: 'mp', districtId: 'mp/jabalpur', districtName: 'Jabalpur', name: 'Sihora', isCityZone: false, isUnreached: false, unreachedEstimate: null, lat: null, lng: null },
 
   // Coimbatore reached + unreached blocks
-  { id: 'tn/coimbatore/coimbatore-city', stateId: 'tn', districtId: 'tn/coimbatore', districtName: 'Coimbatore', name: 'Coimbatore City', isCityZone: true, isUnreached: false, unreachedEstimate: null },
-  { id: 'tn/coimbatore/pollachi', stateId: 'tn', districtId: 'tn/coimbatore', districtName: 'Coimbatore', name: 'Pollachi', isCityZone: false, isUnreached: false, unreachedEstimate: null },
-  { id: 'tn/coimbatore/valparai', stateId: 'tn', districtId: 'tn/coimbatore', districtName: 'Coimbatore', name: 'Valparai', isCityZone: false, isUnreached: true, unreachedEstimate: 1150 },
+  { id: 'tn/coimbatore/coimbatore-city', stateId: 'tn', districtId: 'tn/coimbatore', districtName: 'Coimbatore', name: 'Coimbatore City', isCityZone: true, isUnreached: false, unreachedEstimate: null, lat: null, lng: null },
+  { id: 'tn/coimbatore/pollachi', stateId: 'tn', districtId: 'tn/coimbatore', districtName: 'Coimbatore', name: 'Pollachi', isCityZone: false, isUnreached: false, unreachedEstimate: null, lat: null, lng: null },
+  { id: 'tn/coimbatore/valparai', stateId: 'tn', districtId: 'tn/coimbatore', districtName: 'Coimbatore', name: 'Valparai', isCityZone: false, isUnreached: true, unreachedEstimate: 1150, lat: 10.3270, lng: 76.9554 },
 ];
 
 export const CENTRES: CentreRecord[] = [

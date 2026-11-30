@@ -45,6 +45,16 @@ import {
   getSuccessMicroSkilling,
   getUtilisedMoney,
 } from '../metrics';
+import {
+  DISTRICT_SHAPE_FEATURES,
+  STATE_SHAPE_FEATURES,
+  getAreaCoordinates,
+} from '../../pages/pulse/boundaryShapes';
+import {
+  buildAreaTableRows,
+  extractMapValueFromRow,
+} from '../../pages/pulse/pulseAreas';
+import { resolvePlace } from '../../state/filters';
 
 const WOMEN: Woman[] = generateWomen(SEED);
 
@@ -485,5 +495,36 @@ describe('Pulse Phase 0 — Section 6.4 Planted Problems & Simulation Consistenc
     const lowCompC2 = c2Flags.filter((f) => f.rule === 'Low completion');
     expect(lowCompC2.every((f) => f.cohort === 2)).toBe(true);
     expect(c2Flags.some((f) => f.rule === 'Low follow-up')).toBe(true);
+  });
+
+  it('Section 10 & Phase 2: boundary shapes strip stored numbers/colours, reached blocks average centre coords, unreached blocks keep Estimate coords, and map values equal table rows', () => {
+    for (const sf of [...STATE_SHAPE_FEATURES, ...DISTRICT_SHAPE_FEATURES]) {
+      expect(Object.keys(sf.properties)).toEqual(['areaId']);
+    }
+
+    // Reached block Pune City = average of its 4 centres
+    const puneCityCentres = CENTRES.filter((c) => c.blockId === 'mh/pune/pune-city');
+    const expectedLng =
+      puneCityCentres.reduce((s, c) => s + c.lng, 0) / puneCityCentres.length;
+    const expectedLat =
+      puneCityCentres.reduce((s, c) => s + c.lat, 0) / puneCityCentres.length;
+    const coords = getAreaCoordinates('mh/pune/pune-city')!;
+    expect(coords[0]).toBeCloseTo(expectedLng, 6);
+    expect(coords[1]).toBeCloseTo(expectedLat, 6);
+
+    // Unreached blocks use own canonical coords
+    const velhe = getAreaCoordinates('mh/pune/velhe')!;
+    expect(velhe).toEqual([73.6352, 18.2974]);
+
+    // Map value extractor strictly matches table row metrics
+    const model = buildAreaTableRows(WOMEN, WOMEN, resolvePlace(null), {}, false);
+    for (const row of model.children) {
+      const sucVal = extractMapValueFromRow(row, 'success', 'micro-skilling', false, false);
+      expect(sucVal.numericValue).toBe(row.successMs.value);
+      const covVal = extractMapValueFromRow(row, 'coverage', 'micro-skilling', false, false);
+      expect(covVal.numericValue).toBe(row.coverage.value);
+      const costVal = extractMapValueFromRow(row, 'cost', 'micro-skilling', false, false);
+      expect(costVal.numericValue).toBe(row.costMs.value);
+    }
   });
 });

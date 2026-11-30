@@ -1,29 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { AS_OF, MIN_N, PARTNERS, diffDaysUtc } from '../../data/config';
+import { AS_OF, MIN_N } from '../../data/config';
 import type { Woman } from '../../data/generate';
 import {
   BATCHES,
-  BLOCKS,
   CENTRES,
-  DISTRICTS,
   FIELD_OFFICERS,
-  GRANTS,
-  PARTNER_ISSUES,
-  STATES,
-  TRANCHES,
 } from '../../data/reference';
 import {
   type MetricResult,
-  type PulseFilters,
-  filterWomen,
   getCompletion,
-  getCostPerSuccessfulWoman,
   getEnrolled,
   getFollowUpCoverage,
-  getOpenFlags,
-  getSuccessLiteracy,
-  getSuccessMicroSkilling,
   hasUntrackedMoneyFilter,
 } from '../../data/metrics';
 import { useFilters } from '../../state/filters';
@@ -36,6 +24,9 @@ import {
   formatPtsDelta,
   formatShortDate,
 } from './format';
+import type { AreaSummaryRow } from './pulseAreas';
+
+import { diffDaysUtc } from '../../data/config';
 
 export type SortKey =
   | 'name'
@@ -57,25 +48,6 @@ export interface TableSortState {
   dir: 'asc' | 'desc';
 }
 
-interface AreaSummaryRow {
-  id: string;
-  label: string;
-  subLabel?: string;
-  drillPlace: string | null;
-  isUnreached: boolean;
-  unreachedEstimate: number | null;
-  enrolled: MetricResult;
-  completion: MetricResult;
-  coverage: MetricResult;
-  successMs: MetricResult;
-  successLit: MetricResult;
-  vsParentMs: number | null;
-  vsParentLit: number | null;
-  costMs: MetricResult;
-  costLit: MetricResult;
-  flags: MetricResult;
-}
-
 interface BatchSummaryRow {
   id: string;
   label: string;
@@ -90,12 +62,17 @@ interface BatchSummaryRow {
 }
 
 interface PulseAreaTableProps {
-  allWomen: readonly Woman[];
+  areaModel: {
+    parentRow: AreaSummaryRow;
+    children: AreaSummaryRow[];
+  };
   scopedParentWomen: readonly Woman[];
   showMicroCol: boolean;
   showLitCol: boolean;
   sortState: TableSortState;
   onSortChange: (next: TableSortState) => void;
+  highlightedId: string | null;
+  onHoverArea: (areaId: string | null) => void;
 }
 
 const BATCHES_PAGE_SIZE = 25;
@@ -207,12 +184,14 @@ const SortHeaderButton: React.FC<SortHeaderButtonProps> = ({
 };
 
 export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
-  allWomen,
+  areaModel,
   scopedParentWomen,
   showMicroCol,
   showLitCol,
   sortState,
   onSortChange,
+  highlightedId,
+  onHoverArea,
 }) => {
   const {
     place,
@@ -285,188 +264,12 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
     });
   };
 
-  // Compute Pinned Parent Summary Row & Child Rows for States / Districts / Blocks / Centres
+  // Sort pre-computed area children while keeping unreached blocks cleanly listed below reached rows
   const areaData = useMemo(() => {
     if (isBatchTable) return null;
 
-    const buildAreaSummary = (
-      id: string,
-      label: string,
-      rowWomen: readonly Woman[],
-      rowFilters: PulseFilters,
-      drillPlace: string | null,
-      parentMsVal: number | null,
-      parentLitVal: number | null,
-      subLabel?: string
-    ): AreaSummaryRow => {
-      const enrolled = getEnrolled(rowWomen);
-      const completion = getCompletion(rowWomen, AS_OF);
-      const coverage = getFollowUpCoverage(rowWomen, AS_OF);
-      const successMs = getSuccessMicroSkilling(rowWomen, AS_OF);
-      const successLit = getSuccessLiteracy(rowWomen, AS_OF);
-      const costMs = getCostPerSuccessfulWoman(
-        allWomen,
-        GRANTS,
-        rowFilters,
-        'micro-skilling',
-        1,
-        AS_OF
-      );
-      const costLit = getCostPerSuccessfulWoman(
-        allWomen,
-        GRANTS,
-        rowFilters,
-        'literacy',
-        1,
-        AS_OF
-      );
-      const flags = getOpenFlags(
-        allWomen,
-        CENTRES,
-        GRANTS,
-        PARTNER_ISSUES,
-        TRANCHES,
-        rowFilters,
-        AS_OF
-      );
-
-      const msVal = getNumericSortValue(successMs);
-      const litVal = getNumericSortValue(successLit);
-
-      return {
-        id,
-        label,
-        subLabel,
-        drillPlace,
-        isUnreached: false,
-        unreachedEstimate: null,
-        enrolled,
-        completion,
-        coverage,
-        successMs,
-        successLit,
-        vsParentMs:
-          parentMsVal !== null && msVal !== null ? msVal - parentMsVal : null,
-        vsParentLit:
-          parentLitVal !== null && litVal !== null ? litVal - parentLitVal : null,
-        costMs,
-        costLit,
-        flags,
-      };
-    };
-
-    const parentRow = buildAreaSummary(
-      resolvedPlace.raw ?? 'india',
-      `${resolvedPlace.label} · Total`,
-      scopedParentWomen,
-      pulseFilters,
-      null,
-      null,
-      null
-    );
-
-    const parentMsVal = getNumericSortValue(parentRow.successMs);
-    const parentLitVal = getNumericSortValue(parentRow.successLit);
-
-    const reachedChildren: AreaSummaryRow[] = [];
-    const unreachedChildren: AreaSummaryRow[] = [];
-
-    if (level === 'india') {
-      for (const state of STATES) {
-        const rowFilters: PulseFilters = { ...pulseFilters, state: state.id };
-        const rowWomen = filterWomen(scopedParentWomen, { state: state.id });
-        if ((rowWomen.length === 0) && hasActiveFilters) continue;
-        reachedChildren.push(
-          buildAreaSummary(
-            state.id,
-            state.name,
-            rowWomen,
-            rowFilters,
-            state.id,
-            parentMsVal,
-            parentLitVal
-          )
-        );
-      }
-    } else if (level === 'state') {
-      for (const dist of DISTRICTS.filter((d) => d.stateId === resolvedPlace.stateId)) {
-        const rowFilters: PulseFilters = { ...pulseFilters, district: dist.id };
-        const rowWomen = filterWomen(scopedParentWomen, { district: dist.id });
-        if ((rowWomen.length === 0) && hasActiveFilters) continue;
-        reachedChildren.push(
-          buildAreaSummary(
-            dist.id,
-            dist.name,
-            rowWomen,
-            rowFilters,
-            dist.id,
-            parentMsVal,
-            parentLitVal
-          )
-        );
-      }
-    } else if (level === 'district') {
-      const blocks = BLOCKS.filter((b) => b.districtId === resolvedPlace.districtId);
-      for (const block of blocks) {
-        if (block.isUnreached) {
-          // Per Section 8, unreached blocks remain visible for district & personal/cohort/trade filters don't alter unreached estimate
-          unreachedChildren.push({
-            id: block.id,
-            label: block.name,
-            subLabel: 'Estimate · Unreached',
-            drillPlace: null,
-            isUnreached: true,
-            unreachedEstimate: block.unreachedEstimate,
-            enrolled: { value: 0, numerator: 0, denominator: 0, status: 'none' },
-            completion: { value: null, numerator: 0, denominator: 0, status: 'none' },
-            coverage: { value: null, numerator: 0, denominator: 0, status: 'none' },
-            successMs: { value: null, numerator: 0, denominator: 0, status: 'none' },
-            successLit: { value: null, numerator: 0, denominator: 0, status: 'none' },
-            vsParentMs: null,
-            vsParentLit: null,
-            costMs: { value: null, numerator: null, denominator: null, status: 'not_tracked' },
-            costLit: { value: null, numerator: null, denominator: null, status: 'not_tracked' },
-            flags: { value: 0, numerator: 0, denominator: 0, status: 'ok' },
-          });
-        } else {
-          const rowFilters: PulseFilters = { ...pulseFilters, block: block.id };
-          const rowWomen = filterWomen(scopedParentWomen, { block: block.id });
-          if ((rowWomen.length === 0) && hasActiveFilters) continue;
-          reachedChildren.push(
-            buildAreaSummary(
-              block.id,
-              block.name,
-              rowWomen,
-              rowFilters,
-              block.id,
-              parentMsVal,
-              parentLitVal,
-              block.isCityZone ? 'City zone' : 'Block'
-            )
-          );
-        }
-      }
-    } else if (level === 'block') {
-      const blockCentres = CENTRES.filter((c) => c.blockId === resolvedPlace.blockId);
-      for (const centre of blockCentres) {
-        const rowFilters: PulseFilters = { ...pulseFilters, centreId: centre.id };
-        const rowWomen = filterWomen(scopedParentWomen, { centreId: centre.id });
-        if ((rowWomen.length === 0) && hasActiveFilters) continue;
-        const partnerName = PARTNERS[centre.partnerId].displayName;
-        reachedChildren.push(
-          buildAreaSummary(
-            centre.id,
-            centre.name,
-            rowWomen,
-            rowFilters,
-            centre.id,
-            parentMsVal,
-            parentLitVal,
-            partnerName
-          )
-        );
-      }
-    }
+    const reachedChildren = areaModel.children.filter((c) => !c.isUnreached);
+    const unreachedChildren = areaModel.children.filter((c) => c.isUnreached);
 
     const sortedReached = [...reachedChildren].sort((a, b) => {
       const dir = sortState.dir;
@@ -535,23 +338,10 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
     });
 
     return {
-      parentRow,
+      parentRow: areaModel.parentRow,
       children: [...sortedReached, ...unreachedChildren],
     };
-  }, [
-    allWomen,
-    hasActiveFilters,
-    isBatchTable,
-    level,
-    pulseFilters,
-    resolvedPlace.label,
-    resolvedPlace.raw,
-    resolvedPlace.stateId,
-    resolvedPlace.districtId,
-    resolvedPlace.blockId,
-    scopedParentWomen,
-    sortState,
-  ]);
+  }, [areaModel, isBatchTable, sortState]);
 
   // Compute Pinned Parent & Child Rows for Batches Table (Centre or Batch level)
   const batchData = useMemo(() => {
@@ -1284,13 +1074,20 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
             {children.map((row) => {
               const isPinned = pinnedIds.includes(row.id);
               const disablePin = !isPinned && pinnedIds.length >= 3;
+              const isHovered = highlightedId === row.id;
 
               return (
                 <tr
                   key={row.id}
                   data-testid={`area-row-${row.id}`}
+                  onMouseEnter={() => onHoverArea(row.id)}
+                  onMouseLeave={() => onHoverArea(null)}
                   className={`group border-b border-[#E5DFD3] last:border-b-0 transition-colors ${
-                    row.isUnreached ? 'bg-[#F7F4ED]/60' : 'hover:bg-[#F7F4ED]'
+                    isHovered
+                      ? 'bg-[#E7F0F7]/70'
+                      : row.isUnreached
+                      ? 'bg-[#F7F4ED]/60 hover:bg-[#F7F4ED]'
+                      : 'hover:bg-[#F7F4ED]'
                   }`}
                 >
                   <td className="py-2.5 pl-2.5 pr-1.5">
@@ -1309,7 +1106,9 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                   </td>
                   <td
                     className={`py-2.5 px-2.5 sticky left-0 z-10 whitespace-nowrap transition-colors ${
-                      row.isUnreached
+                      isHovered
+                        ? 'bg-[#E7F0F7]'
+                        : row.isUnreached
                         ? 'bg-[#F7F4ED]'
                         : 'bg-[#FCFBF8] group-hover:bg-[#F7F4ED]'
                     }`}
