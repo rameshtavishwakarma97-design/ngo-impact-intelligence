@@ -26,6 +26,7 @@ import {
   PRICE_RISE,
   REAL_INCOME_RISE_FOR_SUCCESS,
   SUCCESS_BELOW_AVERAGE_POINTS,
+  TRADES,
   diffDaysUtc,
 } from './config';
 import type { AgeBand, Woman } from './generate';
@@ -1217,4 +1218,220 @@ export function getRulesIncludingWoman(
     }
   }
   return result;
+}
+
+// ─── PROGRAMMES: BEFORE AND AFTER ────────────────────────────────────────────
+// Every before/after figure compares the same women: those whose 6-month survey
+// is due and was collected. Follow-up coverage is shown beside it on screen.
+
+export type IndicatorKey =
+  | 'businessActive'
+  | 'usesUpi'
+  | 'upiUnaided'
+  | 'readsPassbookUnaided'
+  | 'passesReadingNumbers'
+  | 'managesHouseholdMoney'
+  | 'hasBankAccount'
+  | 'hasFormalCredit';
+
+export interface BeforeAfter {
+  m0: MetricResult;
+  m3: MetricResult;
+  m6: MetricResult;
+  change: number | null; // m6 − m0, only when both are reportable
+}
+
+export function getFollowedUp(women: readonly Woman[], asOf: string = AS_OF): Woman[] {
+  return women.filter((w) => w.m6 !== null && isM6Due(w.cohort, asOf));
+}
+
+function emptyResult(women: readonly Woman[], asOf: string): MetricResult {
+  const status: MetricStatus =
+    women.length > 0 && !women.some((w) => isM6Due(w.cohort, asOf)) ? 'not_due' : 'none';
+  return { value: null, numerator: 0, denominator: 0, status };
+}
+
+function ratioResult(yes: number, base: number): MetricResult {
+  if (base === 0) return { value: null, numerator: 0, denominator: 0, status: 'none' };
+  if (base < MIN_N) return { value: null, numerator: yes, denominator: base, status: 'too_few' };
+  return { value: yes / base, numerator: yes, denominator: base, status: 'ok' };
+}
+
+function changeBetween(before: MetricResult, after: MetricResult): number | null {
+  return before.value !== null && after.value !== null ? after.value - before.value : null;
+}
+
+function beforeAfter(
+  women: readonly Woman[],
+  measure: (rows: Woman[], round: RoundKey) => MetricResult,
+  asOf: string
+): BeforeAfter {
+  const matched = getFollowedUp(women, asOf);
+  if (matched.length === 0) {
+    const empty = emptyResult(women, asOf);
+    return { m0: empty, m3: empty, m6: empty, change: null };
+  }
+  const m0 = measure(matched, 'm0');
+  const m3 = measure(matched, 'm3');
+  const m6 = measure(matched, 'm6');
+  return { m0, m3, m6, change: changeBetween(m0, m6) };
+}
+
+export function getIndicatorBeforeAfter(
+  women: readonly Woman[],
+  indicator: IndicatorKey,
+  asOf: string = AS_OF
+): BeforeAfter {
+  return beforeAfter(
+    women,
+    (rows, round) => {
+      const collected = rows.filter((w) => w[round] !== null);
+      return ratioResult(collected.filter((w) => w[round]![indicator]).length, collected.length);
+    },
+    asOf
+  );
+}
+
+export function getIncomeBeforeAfter(
+  women: readonly Woman[],
+  asOf: string = AS_OF
+): BeforeAfter {
+  return beforeAfter(women, (rows, round) => getMedianMonthlyIncome(rows, round), asOf);
+}
+
+export type IncomeBandKey =
+  | 'down'
+  | 'flat'
+  | 'up_10_30'
+  | 'up_30_50'
+  | 'up_over_50'
+  | 'no_intake_income';
+
+export const INCOME_BANDS: { key: IncomeBandKey; label: string }[] = [
+  { key: 'down', label: 'Down over 10%' },
+  { key: 'flat', label: 'Within 10%' },
+  { key: 'up_10_30', label: 'Up 10–30%' },
+  { key: 'up_30_50', label: 'Up 30–50%' },
+  { key: 'up_over_50', label: 'Up over 50%' },
+  { key: 'no_intake_income', label: 'No income at intake' },
+];
+
+/** Change in own monthly income, intake to 6 months, not adjusted for prices. */
+export function getIncomeBand(woman: Woman): IncomeBandKey | null {
+  if (!woman.m6) return null;
+  const before = woman.m0.monthlyIncome;
+  if (before === 0) return 'no_intake_income';
+  const change = (woman.m6.monthlyIncome - before) / before;
+  if (change < -0.1) return 'down';
+  if (change < 0.1) return 'flat';
+  if (change < 0.3) return 'up_10_30';
+  if (change <= 0.5) return 'up_30_50';
+  return 'up_over_50';
+}
+
+export function getIncomeChangeBands(women: readonly Woman[], asOf: string = AS_OF) {
+  const matched = getFollowedUp(women, asOf);
+  const counts = new Map<IncomeBandKey, number>();
+  for (const w of matched) {
+    const band = getIncomeBand(w)!;
+    counts.set(band, (counts.get(band) ?? 0) + 1);
+  }
+  return {
+    followedUp: matched.length,
+    bands: INCOME_BANDS.map(({ key, label }) => ({
+      key,
+      label,
+      count: counts.get(key) ?? 0,
+      share: ratioResult(counts.get(key) ?? 0, matched.length),
+    })),
+  };
+}
+
+export interface TradeOutcomeRow {
+  trade: Trade;
+  women: number;
+  coverage: MetricResult;
+  income: BeforeAfter;
+  success: MetricResult;
+}
+
+export function getTradeBreakdown(
+  women: readonly Woman[],
+  asOf: string = AS_OF
+): TradeOutcomeRow[] {
+  return TRADES.map((trade) => {
+    const rows = women.filter((w) => w.trade === trade);
+    return {
+      trade,
+      women: rows.length,
+      coverage: getFollowUpCoverage(rows, asOf),
+      income: getIncomeBeforeAfter(rows, asOf),
+      success: getSuccessMicroSkilling(rows, asOf),
+    };
+  });
+}
+
+/** Own business with sales in the last 30 days, intake against 6 months. */
+export function getBusinessTransitions(women: readonly Woman[], asOf: string = AS_OF) {
+  const matched = getFollowedUp(women, asOf);
+  const count = (before: boolean, after: boolean) =>
+    matched.filter((w) => w.m0.businessActive === before && w.m6!.businessActive === after).length;
+  const kept = count(true, true);
+  const started = count(false, true);
+  const closed = count(true, false);
+  const never = count(false, false);
+  return { followedUp: matched.length, kept, started, closed, never, netNew: started - closed };
+}
+
+export function isBusinessClosed(woman: Woman): boolean {
+  return woman.m6 !== null && woman.m0.businessActive && !woman.m6.businessActive;
+}
+
+/** Of women with an active business at 3 months, the share still active at 6 months. */
+export function getBusinessSurvival(
+  women: readonly Woman[],
+  asOf: string = AS_OF
+): MetricResult {
+  const matched = getFollowedUp(women, asOf);
+  if (matched.length === 0) return emptyResult(women, asOf);
+  const activeAtM3 = matched.filter((w) => w.m3?.businessActive);
+  return ratioResult(activeAtM3.filter((w) => w.m6!.businessActive).length, activeAtM3.length);
+}
+
+/** Splits the literacy women who are due, in line with the success definition. */
+export function getLiteracyOutcomes(women: readonly Woman[], asOf: string = AS_OF) {
+  const due = women.filter((w) => w.programme === 'literacy' && isM6Due(w.cohort, asOf));
+  const open = due.filter((w) => !isLiteracyBaselineAlreadyMet(w));
+  const newlyMet = open.filter(isSuccessLiteracy).length;
+  const notSurveyed = open.filter((w) => w.m6 === null).length;
+  return {
+    due: due.length,
+    metAtIntake: due.length - open.length,
+    newlyMet,
+    notMet: open.length - newlyMet - notSurveyed,
+    notSurveyed,
+  };
+}
+
+/** Counts per district among followed-up women, largest first. */
+export function getCountsByDistrict(
+  women: readonly Woman[],
+  matches: (woman: Woman) => boolean,
+  asOf: string = AS_OF
+) {
+  const byDistrict = new Map<string, { count: number; base: number }>();
+  for (const w of getFollowedUp(women, asOf)) {
+    const entry = byDistrict.get(w.district) ?? { count: 0, base: 0 };
+    entry.base += 1;
+    if (matches(w)) entry.count += 1;
+    byDistrict.set(w.district, entry);
+  }
+  return [...byDistrict.entries()]
+    .map(([district, { count, base }]) => ({
+      district,
+      count,
+      base,
+      share: ratioResult(count, base),
+    }))
+    .sort((a, b) => b.count - a.count || a.district.localeCompare(b.district));
 }

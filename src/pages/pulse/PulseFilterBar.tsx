@@ -44,7 +44,12 @@ const SEARCH_ENTRIES: SearchEntry[] = [
   })),
 ];
 
-export const PulseFilterBar: React.FC = () => {
+interface PulseFilterBarProps {
+  /** Set on tabs that show one programme at a time: replaces the "All" choice. */
+  shownProgramme?: ProgrammeId;
+}
+
+export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }) => {
   const {
     filters,
     hasActiveFilters,
@@ -134,7 +139,7 @@ export const PulseFilterBar: React.FC = () => {
             <select
               id="pulse-programme-select"
               aria-label="Programme"
-              value={filters.programme}
+              value={shownProgramme ?? filters.programme}
               onChange={(e) =>
                 updateFilters({ programme: e.target.value as 'all' | ProgrammeId })
               }
@@ -144,7 +149,7 @@ export const PulseFilterBar: React.FC = () => {
                   : 'bg-[#FCFBF8] border-[#E5DFD3] text-[#1C1917] hover:border-[#D5CEC0]'
               }`}
             >
-              <option value="all">Programme: All</option>
+              {!shownProgramme && <option value="all">Programme: All</option>}
               <option value="micro-skilling">Micro-skilling</option>
               <option value="literacy">Literacy</option>
             </select>
@@ -320,7 +325,7 @@ export const PulseFilterBar: React.FC = () => {
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-[11px] font-semibold text-[#48443D]">
                     <label htmlFor="pulse-trade-select">Trade</label>
-                    {filters.programme === 'literacy' && (
+                    {(shownProgramme ?? filters.programme) === 'literacy' && (
                       <span className="text-[10px] font-normal text-[#646058]">
                         Micro-skilling only
                       </span>
@@ -329,7 +334,7 @@ export const PulseFilterBar: React.FC = () => {
                   <select
                     id="pulse-trade-select"
                     aria-label="Trade"
-                    disabled={filters.programme === 'literacy'}
+                    disabled={(shownProgramme ?? filters.programme) === 'literacy'}
                     value={filters.trade ?? ''}
                     onChange={(e) =>
                       updateFilters({ trade: (e.target.value || null) as Trade | null })
@@ -525,7 +530,7 @@ export const PulseFilterBar: React.FC = () => {
       {/* Active sub-filter chips when present */}
       {hasActiveFilters && (
         <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-          {filters.programme !== 'all' && (
+          {!shownProgramme && filters.programme !== 'all' && (
             <button
               type="button"
               onClick={() => updateFilters({ programme: 'all' })}

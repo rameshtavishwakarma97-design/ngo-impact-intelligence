@@ -143,12 +143,6 @@ function AppShell() {
   const [perspective, setPerspective] = useState<PerspectiveId>('funder');
   const [erpTab, setErpTab] = useState<'batches' | 'beneficiaries' | 'qa_queue'>('batches');
 
-  // Persistent Programmes Hub Filter State
-  const [programFilter, setProgramFilter] = useState<'micro-skilling' | 'literacy'>('micro-skilling');
-  const [stateFilter, setStateFilter] = useState<string>('All States');
-  const [ngoFilter, setNgoFilter] = useState<string>('All NGOs');
-  const [cohortFilter, setCohortFilter] = useState<string>('All Cohorts');
-
   const activePillar = getActivePillar(activeId);
 
   useEffect(() => {
@@ -218,12 +212,12 @@ function AppShell() {
       case 'operations':       return <OperationsAudits />;
       case 'baseline':         return <BaselineProfile onNavigate={(id) => setActiveId(id as ScreenId)} />;
       case 'training':         return <TrainingEarlySignals onNavigate={(id) => setActiveId(id as ScreenId)} />;
-      case 'income':           return <IncomeChange selectedProgram={programFilter} onNavigate={setActiveId} />;
-      case 'entrepreneurship': return <Entrepreneurship selectedProgram={programFilter} onNavigate={setActiveId} />;
-      case 'sustainability':   return <Entrepreneurship selectedProgram={programFilter} onNavigate={setActiveId} />;
-      case 'digital':          return <DigitalAdoption selectedProgram={programFilter} onNavigate={setActiveId} />;
-      case 'financial':        return <DigitalAdoption selectedProgram={programFilter} onNavigate={setActiveId} />;
-      case 'prepost':          return <PrePostSummary selectedProgram={programFilter} onNavigate={setActiveId} />;
+      case 'income':           return <IncomeChange />;
+      case 'entrepreneurship': return <Entrepreneurship />;
+      case 'sustainability':   return <Entrepreneurship />;
+      case 'digital':          return <DigitalAdoption />;
+      case 'financial':        return <DigitalAdoption />;
+      case 'prepost':          return <PrePostSummary />;
       case 'geographic':       return <PulsePage />;
       case 'ngo':              return <NGOPerformance />;
       case 'training-outcome': return <TrainingEarlySignals onNavigate={(id) => setActiveId(id as ScreenId)} />;
@@ -726,14 +720,6 @@ function AppShell() {
             {/* ── PERSISTENT PROGRAMME CONTEXT BAR ACROSS ALL 4 OUTCOME TABS ── */}
             {activePillar === 'programmes' && perspective === 'funder' && (
               <ProgrammesContextBar
-                selectedProgram={programFilter}
-                onProgramChange={setProgramFilter}
-                selectedState={stateFilter}
-                onStateChange={setStateFilter}
-                selectedNgo={ngoFilter}
-                onNgoChange={setNgoFilter}
-                selectedCohort={cohortFilter}
-                onCohortChange={setCohortFilter}
                 activeScreen={activeId}
                 onSelectScreen={setActiveId}
               />
