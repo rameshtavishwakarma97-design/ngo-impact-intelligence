@@ -23,7 +23,6 @@ import {
 import { ImpactStoreProvider } from './data/impactStore';
 import { AS_OF } from './data/config';
 import { FiltersProvider, useFilters } from './state/filters';
-import { ProgramOverview } from './pages/ProgramOverview';
 import { ProgrammesContextBar } from './components/ProgrammesContextBar';
 import { SonnerToast, type ToastItem } from './components/SonnerToast';
 
@@ -48,7 +47,6 @@ const FieldOfficerApp = lazy(() => import('./pages/FieldOfficerApp').then(m => (
 export type PerspectiveId = 'funder' | 'ngo_erp' | 'field_app';
 
 export type ScreenId =
-  | 'overview'
   | 'income' | 'entrepreneurship' | 'sustainability'
   | 'digital' | 'financial' | 'prepost'
   | 'ngo'
@@ -68,7 +66,7 @@ const PILLARS: PillarNav[] = [
   { id: 'pulse',       label: 'Pulse',               icon: LayoutDashboard, defaultScreen: 'geographic' },
   { id: 'programmes',  label: 'Programmes',          icon: FolderKanban,    defaultScreen: 'income' },
   { id: 'ngo',         label: 'NGO Partners',        icon: Building2,       defaultScreen: 'ngo' },
-  { id: 'operations',  label: 'NGO Health & Trust',  icon: ShieldCheck,     defaultScreen: 'operations' },
+  { id: 'operations',  label: 'Audit & Payments',  icon: ShieldCheck,     defaultScreen: 'operations' },
 ];
 
 const PROGRAMME_TABS: { id: ScreenId; label: string }[] = [
@@ -79,28 +77,25 @@ const PROGRAMME_TABS: { id: ScreenId; label: string }[] = [
 ];
 
 const OPERATIONS_TABS: { id: ScreenId; label: string }[] = [
-  { id: 'operations', label: 'Audit Cases & Tranche Governance' },
-  { id: 'training',   label: 'Training & Execution Quality' },
-  { id: 'baseline',   label: 'Intake Baseline (M0)' },
+  { id: 'operations', label: 'Flags and payments' },
+  { id: 'training',   label: 'Training' },
+  { id: 'baseline',   label: 'Intake baseline' },
 ];
 
 const SEARCHABLE_ITEMS: { id: ScreenId; label: string; pillar: string }[] = [
-  { id: 'overview',         label: 'Portfolio Overview',              pillar: 'Executive Summary' },
-  { id: 'income',           label: 'Income Lift & Trajectory',        pillar: 'Programmes' },
-  { id: 'entrepreneurship', label: 'Enterprise Setup & QR Pay',       pillar: 'Programmes' },
-  { id: 'sustainability',   label: '6-Month Business Survival',       pillar: 'Programmes' },
-  { id: 'digital',          label: 'Digital Payments Adoption',       pillar: 'Programmes' },
-  { id: 'financial',        label: 'Banking & Formal Credit',         pillar: 'Programmes' },
-  { id: 'prepost',          label: 'Pre vs. Post Endline Summary',    pillar: 'Programmes' },
-  { id: 'ngo',              label: 'NGO 1:1 Comparative Arena',       pillar: 'NGO Partners' },
-  { id: 'geographic',       label: 'State & District Saturation',     pillar: 'Geographies' },
-  { id: 'operations',       label: 'Audit Cases & Tranche Governance',pillar: 'Operations & Audits' },
-  { id: 'training',         label: 'Training & Execution Quality',    pillar: 'Operations & Audits' },
-  { id: 'baseline',         label: 'Beneficiary Intake Baseline (M0)',pillar: 'Operations & Audits' },
+  { id: 'geographic', label: 'Pulse', pillar: 'Pulse' },
+  { id: 'income', label: 'Earnings and income', pillar: 'Programmes' },
+  { id: 'entrepreneurship', label: 'Enterprise', pillar: 'Programmes' },
+  { id: 'digital', label: 'Financial and digital', pillar: 'Programmes' },
+  { id: 'prepost', label: 'Before and after', pillar: 'Programmes' },
+  { id: 'ngo', label: 'NGO partners', pillar: 'NGO Partners' },
+  { id: 'operations', label: 'Flags and payments', pillar: 'Audit & Payments' },
+  { id: 'training', label: 'Training', pillar: 'Audit & Payments' },
+  { id: 'baseline', label: 'Intake baseline', pillar: 'Audit & Payments' },
 ];
 
 function getActivePillar(screenId: ScreenId): PillarId {
-  if (screenId === 'geographic' || screenId === 'overview') return 'pulse';
+  if (screenId === 'geographic') return 'pulse';
   if (['income', 'entrepreneurship', 'sustainability', 'digital', 'financial', 'prepost'].includes(screenId)) {
     return 'programmes';
   }
@@ -196,7 +191,6 @@ function AppShell() {
   };
 
   const handleExport = () => {
-    addToast('Executive Brief Generated', 'FY 2024–25 Portfolio summary exported for Board review.');
     window.print();
   };
 
@@ -208,10 +202,9 @@ function AppShell() {
       return <FieldOfficerApp />;
     }
     switch (activeId) {
-      case 'overview':         return <ProgramOverview onNavigate={setActiveId} />;
       case 'operations':       return <OperationsAudits />;
-      case 'baseline':         return <BaselineProfile onNavigate={(id) => setActiveId(id as ScreenId)} />;
-      case 'training':         return <TrainingEarlySignals onNavigate={(id) => setActiveId(id as ScreenId)} />;
+      case 'baseline':         return <BaselineProfile />;
+      case 'training':         return <TrainingEarlySignals />;
       case 'income':           return <IncomeChange />;
       case 'entrepreneurship': return <Entrepreneurship />;
       case 'sustainability':   return <Entrepreneurship />;
@@ -220,8 +213,8 @@ function AppShell() {
       case 'prepost':          return <PrePostSummary />;
       case 'geographic':       return <PulsePage />;
       case 'ngo':              return <NGOPerformance />;
-      case 'training-outcome': return <TrainingEarlySignals onNavigate={(id) => setActiveId(id as ScreenId)} />;
-      default:                 return <ProgramOverview onNavigate={setActiveId} />;
+      case 'training-outcome': return <TrainingEarlySignals />;
+      default:                 return <PulsePage />;
     }
   };
 

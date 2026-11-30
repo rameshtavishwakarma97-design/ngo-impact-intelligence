@@ -3,6 +3,7 @@ import { AlertTriangle, Map as MapIcon, PanelRightOpen, Table2 } from 'lucide-re
 import type { ProgrammeId } from '../../data/config';
 import { filterWomen } from '../../data/metrics';
 import { useFilters } from '../../state/filters';
+import { useLedger } from '../../state/ledger';
 import { PulseAreaTable, type TableSortState } from './PulseAreaTable';
 import { PulseAttentionView } from './PulseAttentionView';
 import type { BatchSortState } from './PulseBatchTable';
@@ -30,7 +31,11 @@ export const PulsePage: React.FC = () => {
     isLoadingWomen,
     drillToPlace,
     hasActiveFilters,
+    setScreen,
   } = useFilters();
+
+  // Re-read money and flags after a change on the Audit tab
+  const ledger = useLedger();
 
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
@@ -109,7 +114,7 @@ export const PulsePage: React.FC = () => {
       pulseFilters,
       hasActiveFilters
     );
-  }, [women, scopedWomen, resolvedPlace, pulseFilters, hasActiveFilters]);
+  }, [women, scopedWomen, resolvedPlace, pulseFilters, hasActiveFilters, ledger]);
 
   const isCentreMapView =
     areaModel !== null && areaModel.displayChildrenKind === 'batches';
@@ -219,6 +224,8 @@ export const PulsePage: React.FC = () => {
     setView('table');
   };
 
+  const openScreen = (screen: 'income' | 'prepost' | 'ngo' | 'operations') => setScreen(screen);
+
   if (isLoadingWomen || !women || !areaModel) {
     return (
       <div className="w-full space-y-2.5" aria-busy="true" aria-label="Loading Pulse">
@@ -288,11 +295,33 @@ export const PulsePage: React.FC = () => {
         }
         onSortCoverageLowest={handleOpenCoverageTableLowest}
         onOpenAttention={() => setView('attention')}
+        onOpenScreen={openScreen}
       />
 
       {/* Bar: Breadcrumb left + Three-view switcher right */}
       <div className="flex flex-wrap items-center justify-between gap-2 min-h-[28px]">
-        <PulseBreadcrumb />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <PulseBreadcrumb />
+          <div data-testid="open-in" className="flex items-center gap-2 text-xs">
+            <span className="text-[#646058]">Open in</span>
+            {(
+              [
+                ['income', 'Programmes'],
+                ['ngo', 'NGO Partners'],
+                ['operations', 'Audit'],
+              ] as const
+            ).map(([screen, label]) => (
+              <button
+                key={screen}
+                type="button"
+                onClick={() => openScreen(screen)}
+                className="font-medium text-[#0B4A7D] hover:underline cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div
           role="tablist"

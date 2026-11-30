@@ -1,4 +1,4 @@
-// Pulse's filter bar plus a State select, for tabs that show one programme at a time.
+// Pulse's filter bar plus a State select. Pass `programme` on tabs that show one at a time.
 
 import React from 'react';
 import { ChevronDown } from 'lucide-react';
@@ -8,7 +8,7 @@ import { PulseBreadcrumb } from '../../pages/pulse/PulseBreadcrumb';
 import { PulseFilterBar } from '../../pages/pulse/PulseFilterBar';
 import { useFilters } from '../../state/filters';
 
-export const SharedFilters: React.FC<{ programme: ProgrammeId }> = ({ programme }) => {
+export const SharedFilters: React.FC<{ programme?: ProgrammeId }> = ({ programme }) => {
   const { resolvedPlace, drillToPlace } = useFilters();
   const isDeeperThanState = !['india', 'state'].includes(resolvedPlace.level);
 

@@ -28,7 +28,6 @@ import {
   getSuccess,
   getUtilisedMoney,
 } from '../data/metrics';
-import { GRANTS } from '../data/reference';
 import { VerticalCompareWorkbench } from '../components/VerticalCompareWorkbench';
 import {
   CostValue,
@@ -183,7 +182,7 @@ const PartnerSelect: React.FC<{
 const WhatIf: React.FC<{ data: PartnerData }> = ({ data }) => {
   const [edits, setEdits] = useState<Partial<Record<PartnerId, number>>>({});
   const rows = data.summaries.map((s) => {
-    const committed = filterGrants(GRANTS, { ...data.filters, partnerIds: [s.partnerId] }).reduce(
+    const committed = filterGrants(data.ledger.grants, { ...data.filters, partnerIds: [s.partnerId] }).reduce(
       (sum, g) => sum + g.committedInr,
       0
     );
@@ -275,9 +274,9 @@ const Summary: React.FC<{ data: PartnerData }> = ({ data }) => {
   const completion = getCompletion(data.scoped);
   const coverage = getFollowUpCoverage(data.scoped);
   const success = getSuccess(data.scoped, programme);
-  const released = getReleasedMoney(GRANTS, filters);
-  const utilised = getUtilisedMoney(GRANTS, filters);
-  const cost = getCostPerSuccessfulWoman(data.women ?? [], GRANTS, filters, programme);
+  const released = getReleasedMoney(data.ledger.grants, filters);
+  const utilised = getUtilisedMoney(data.ledger.grants, filters);
+  const cost = getCostPerSuccessfulWoman(data.women ?? [], data.ledger.grants, filters, programme);
 
   const success$ = (s: PartnerSummary) => (
     <StatusValue measure="success" result={s.success} baseline={data.successBaseline} />

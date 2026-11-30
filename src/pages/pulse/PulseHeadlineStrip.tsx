@@ -20,6 +20,7 @@ interface PulseHeadlineStripProps {
   isCoverageSortedAsc: boolean;
   onSortCoverageLowest: () => void;
   onOpenAttention: () => void;
+  onOpenScreen: (screen: 'prepost' | 'ngo' | 'operations') => void;
 }
 
 export const PulseHeadlineStrip: React.FC<PulseHeadlineStripProps> = ({
@@ -30,6 +31,7 @@ export const PulseHeadlineStrip: React.FC<PulseHeadlineStripProps> = ({
   isCoverageSortedAsc,
   onSortCoverageLowest,
   onOpenAttention,
+  onOpenScreen,
 }) => {
   const [openPopover, setOpenPopover] = useState<'money' | 'women' | 'success' | null>(null);
   const stripRef = useRef<HTMLElement>(null);
@@ -65,6 +67,21 @@ export const PulseHeadlineStrip: React.FC<PulseHeadlineStripProps> = ({
   const noWomen = (parentRow.enrolled.value ?? 0) === 0;
   const bothProgrammes = showMicroCol && showLitCol;
 
+  // The whole tile opens its tab, except its "i" button and popover
+  const tileClick = (screen: 'prepost' | 'ngo' | 'operations') => (e: React.MouseEvent) => {
+    if ((e.target as HTMLElement).closest('button,[role="dialog"]')) return;
+    onOpenScreen(screen);
+  };
+  const tileLink = (screen: 'prepost' | 'ngo' | 'operations', label: string) => (
+    <button
+      type="button"
+      onClick={() => onOpenScreen(screen)}
+      className="text-[11px] font-medium text-[#0B4A7D] truncate text-left hover:underline cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
+    >
+      {label}
+    </button>
+  );
+
   const renderDueShortLine = () => {
     if (noWomen) return '—';
     if (bothProgrammes) {
@@ -88,12 +105,11 @@ export const PulseHeadlineStrip: React.FC<PulseHeadlineStripProps> = ({
       {/* 1. Money released */}
       <div
         data-testid="headline-tile-money"
-        className="relative py-1.5 pr-2.5 lg:px-2.5 lg:pl-0 border-b lg:border-b-0 border-r border-[#E5DFD3] space-y-0.5 min-w-0"
+        onClick={tileClick('operations')}
+        className="cursor-pointer hover:bg-[#EFECE3]/60 relative py-1.5 pr-2.5 lg:px-2.5 lg:pl-0 border-b lg:border-b-0 border-r border-[#E5DFD3] space-y-0.5 min-w-0"
       >
         <div className="flex items-center justify-between gap-1">
-          <span className="text-[11px] font-medium text-[#646058] truncate">
-            Money released
-          </span>
+          {tileLink('operations', 'Money released')}
           <button
             type="button"
             aria-label="Money and period details"
@@ -160,10 +176,11 @@ export const PulseHeadlineStrip: React.FC<PulseHeadlineStripProps> = ({
       {/* 2. Women */}
       <div
         data-testid="headline-tile-women"
-        className="relative py-1.5 pl-2.5 lg:px-2.5 border-b lg:border-b-0 lg:border-r border-[#E5DFD3] space-y-0.5 min-w-0"
+        onClick={tileClick('prepost')}
+        className="cursor-pointer hover:bg-[#EFECE3]/60 relative py-1.5 pl-2.5 lg:px-2.5 border-b lg:border-b-0 lg:border-r border-[#E5DFD3] space-y-0.5 min-w-0"
       >
         <div className="flex items-center justify-between gap-1">
-          <span className="text-[11px] font-medium text-[#646058] truncate">Women</span>
+          {tileLink('prepost', 'Women')}
           <button
             type="button"
             aria-label="Women completion breakdown"
@@ -210,12 +227,11 @@ export const PulseHeadlineStrip: React.FC<PulseHeadlineStripProps> = ({
       {/* 3. Met success mark */}
       <div
         data-testid="headline-tile-success"
-        className="relative py-1.5 pr-2.5 lg:px-2.5 border-b lg:border-b-0 border-r border-[#E5DFD3] space-y-0.5 min-w-0"
+        onClick={tileClick('prepost')}
+        className="cursor-pointer hover:bg-[#EFECE3]/60 relative py-1.5 pr-2.5 lg:px-2.5 border-b lg:border-b-0 border-r border-[#E5DFD3] space-y-0.5 min-w-0"
       >
         <div className="flex items-center justify-between gap-1">
-          <span className="text-[11px] font-medium text-[#646058] truncate">
-            Met success mark
-          </span>
+          {tileLink('prepost', 'Met success mark')}
           <button
             type="button"
             aria-label="Definition of Met success mark"
@@ -319,11 +335,10 @@ export const PulseHeadlineStrip: React.FC<PulseHeadlineStripProps> = ({
       {/* 4. Cost per successful woman */}
       <div
         data-testid="headline-tile-cost"
-        className="py-1.5 pl-2.5 lg:px-2.5 border-b lg:border-b-0 lg:border-r border-[#E5DFD3] space-y-0.5 min-w-0"
+        onClick={tileClick('ngo')}
+        className="cursor-pointer hover:bg-[#EFECE3]/60 py-1.5 pl-2.5 lg:px-2.5 border-b lg:border-b-0 lg:border-r border-[#E5DFD3] space-y-0.5 min-w-0"
       >
-        <div className="text-[11px] font-medium text-[#646058] truncate">
-          Cost per successful woman
-        </div>
+        {tileLink('ngo', 'Cost per successful woman')}
         {moneyUntracked ? (
           <>
             <div className="text-xs font-semibold text-[#646058] leading-snug">

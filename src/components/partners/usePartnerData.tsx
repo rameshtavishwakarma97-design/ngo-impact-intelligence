@@ -14,16 +14,18 @@ import {
   comparisonFilters,
   stripPlaceFromFilters,
 } from '../../data/metrics';
-import { CENTRES, GRANTS, PARTNER_ISSUES, TRANCHES } from '../../data/reference';
+import { CENTRES } from '../../data/reference';
 import { STATE_LABELS, formatInrExact, formatMetricResult } from '../../pages/pulse/format';
 import { getFlagBadgeClass, getStatusBadgeClass } from '../../pages/pulse/statusStyles';
 import { useFilters } from '../../state/filters';
+import { useLedger } from '../../state/ledger';
 import { useProgrammeData } from '../programmes/useProgrammeData';
 
 export function usePartnerData() {
   const data = useProgrammeData();
   const { women, pulseFilters, resolvedPlace } = useFilters();
   const { programme, scoped } = data;
+  const ledger = useLedger();
 
   const filters = useMemo(() => ({ ...pulseFilters, programme }), [pulseFilters, programme]);
 
@@ -34,22 +36,31 @@ export function usePartnerData() {
 
   const summaries = useMemo(
     () =>
-      women ? partnerIds.map((id) => getPartnerSummary(women, GRANTS, filters, id, programme)) : [],
-    [women, partnerIds, filters, programme]
+      women
+        ? partnerIds.map((id) => getPartnerSummary(women, ledger.grants, filters, id, programme))
+        : [],
+    [women, partnerIds, filters, programme, ledger]
   );
 
   // Same comparison base as Pulse
   const costBaseline: MetricResult = useMemo(() => {
     const base = comparisonFilters(filters);
-    return getCostPerSuccessfulWoman(women ? filterWomen(women, base) : [], GRANTS, base, programme);
-  }, [women, filters, programme]);
+    return getCostPerSuccessfulWoman(women ? filterWomen(women, base) : [], ledger.grants, base, programme);
+  }, [women, filters, programme, ledger]);
 
   const allFlags = useMemo(
     () =>
       women
-        ? getFlags(women, CENTRES, GRANTS, PARTNER_ISSUES, TRANCHES, stripPlaceFromFilters(filters))
+        ? getFlags(
+            women,
+            CENTRES,
+            ledger.grants,
+            ledger.issues,
+            ledger.tranches,
+            stripPlaceFromFilters(filters)
+          )
         : [],
-    [women, filters]
+    [women, filters, ledger]
   );
 
   const flagsFor = (id: PartnerId) =>
@@ -66,7 +77,7 @@ export function usePartnerData() {
   const districtsOf = (id: PartnerId) =>
     [...new Set(scoped.filter((w) => w.partnerId === id).map((w) => w.district))].join(', ');
 
-  return { ...data, women, filters, partnerIds, summaries, costBaseline, flagsFor, districtsOf };
+  return { ...data, women, ledger, filters, partnerIds, summaries, costBaseline, flagsFor, districtsOf };
 }
 
 export type PartnerData = ReturnType<typeof usePartnerData>;

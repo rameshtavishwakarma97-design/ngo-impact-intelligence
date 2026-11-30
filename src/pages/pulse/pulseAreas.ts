@@ -6,10 +6,7 @@ import {
   CENTRES,
   DISTRICTS,
   FIELD_OFFICERS,
-  GRANTS,
-  PARTNER_ISSUES,
   STATES,
-  TRANCHES,
 } from '../../data/reference';
 import {
   type AttentionFlag,
@@ -40,6 +37,7 @@ import {
   stripPlaceFromFilters,
 } from '../../data/metrics';
 import type { PlaceLevel, ResolvedPlace } from '../../state/filters';
+import { getLedger } from '../../state/ledger';
 import { getAreaCoordinates } from './boundaryShapes';
 
 export interface AreaSummaryRow {
@@ -177,6 +175,7 @@ function getCachedPortfolioFlags(
     PORTFOLIO_FLAGS_CACHE.set(allWomen, byKey);
   }
   const cacheKey = [
+    getLedger().version,
     portfolioFilters.programme ?? 'all',
     (portfolioFilters.partnerIds ?? []).join(','),
     (portfolioFilters.cohorts ?? []).join(','),
@@ -187,9 +186,9 @@ function getCachedPortfolioFlags(
     cached = getFlags(
       allWomen,
       CENTRES,
-      GRANTS,
-      PARTNER_ISSUES,
-      TRANCHES,
+      getLedger().grants,
+      getLedger().issues,
+      getLedger().tranches,
       portfolioFilters,
       AS_OF
     );
@@ -209,7 +208,7 @@ export function computePortfolioBaselines(
     successLit: getSuccessLiteracy(compareWomen, AS_OF),
     costMs: getCostPerSuccessfulWoman(
       compareWomen,
-      GRANTS,
+      getLedger().grants,
       compareFilters,
       'micro-skilling',
       1,
@@ -217,7 +216,7 @@ export function computePortfolioBaselines(
     ),
     costLit: getCostPerSuccessfulWoman(
       compareWomen,
-      GRANTS,
+      getLedger().grants,
       compareFilters,
       'literacy',
       1,
@@ -278,7 +277,7 @@ function computeAreaSummary(params: {
 
   const costMs = getCostPerSuccessfulWoman(
     rowWomen,
-    GRANTS,
+    getLedger().grants,
     rowFilters,
     'micro-skilling',
     1,
@@ -286,7 +285,7 @@ function computeAreaSummary(params: {
   );
   const costLit = getCostPerSuccessfulWoman(
     rowWomen,
-    GRANTS,
+    getLedger().grants,
     rowFilters,
     'literacy',
     1,
@@ -942,10 +941,10 @@ export function buildAreaModel(
       : unwrapped.centreId;
 
   const moneyUntracked = hasUntrackedMoneyFilter(pulseFilters);
-  const committed = getCommittedMoney(GRANTS, pulseFilters);
-  const released = getReleasedMoney(GRANTS, pulseFilters);
-  const utilised = getUtilisedMoney(GRANTS, pulseFilters);
-  const held = getHeldTranches(TRANCHES, pulseFilters);
+  const committed = getCommittedMoney(getLedger().grants, pulseFilters);
+  const released = getReleasedMoney(getLedger().grants, pulseFilters);
+  const utilised = getUtilisedMoney(getLedger().grants, pulseFilters);
+  const held = getHeldTranches(getLedger().tranches, pulseFilters);
   const elapsed = getGrantPeriodElapsed(AS_OF);
 
   return {

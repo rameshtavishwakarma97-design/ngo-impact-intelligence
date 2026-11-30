@@ -498,8 +498,9 @@ export function getUtilisedMoney(
   return { value: util, numerator: util, denominator: comm, status: 'ok' };
 }
 
-export function getHeldTranches(
+export function getTrancheTotal(
   tranches: readonly TrancheRecord[],
+  status: TrancheRecord['status'],
   filters: PulseFilters = {}
 ): MetricResult {
   if (hasUntrackedMoneyFilter(filters)) {
@@ -509,9 +510,9 @@ export function getHeldTranches(
     filters.partnerIds && filters.partnerIds.length > 0 ? new Set(filters.partnerIds) : null;
   const activeCohorts = new Set(getActiveCohorts(filters));
 
-  const heldSum = tranches
+  const total = tranches
     .filter((t) => {
-      if (t.status !== 'held') return false;
+      if (t.status !== status) return false;
       if (filters.programme && filters.programme !== 'all' && t.programme !== filters.programme) {
         return false;
       }
@@ -528,7 +529,14 @@ export function getHeldTranches(
     })
     .reduce((acc, t) => acc + t.amountInr, 0);
 
-  return { value: heldSum, numerator: heldSum, denominator: null, status: 'ok' };
+  return { value: total, numerator: total, denominator: null, status: 'ok' };
+}
+
+export function getHeldTranches(
+  tranches: readonly TrancheRecord[],
+  filters: PulseFilters = {}
+): MetricResult {
+  return getTrancheTotal(tranches, 'held', filters);
 }
 
 export function getCostPerEnrolled(
@@ -1545,4 +1553,35 @@ export function getBatchCompletionBands(women: readonly Woman[], asOf: string = 
 /** What-if only: assumes the cohort 1 cost per successful woman holds at any budget. */
 export function getProjectedSuccesses(budgetInr: number, cost: MetricResult): number | null {
   return cost.status === 'ok' && cost.value ? Math.floor(budgetInr / cost.value) : null;
+}
+
+// ─── TRAINING AND INTAKE ─────────────────────────────────────────────────────
+
+/** Share of the rows that match. */
+export function getShareOfWomen(
+  women: readonly Woman[],
+  matches: (woman: Woman) => boolean
+): MetricResult {
+  return ratioResult(women.filter(matches).length, women.length);
+}
+
+export function getMeanAttendance(women: readonly Woman[]): MetricResult {
+  if (women.length === 0) return { value: null, numerator: 0, denominator: 0, status: 'none' };
+  const total = women.reduce((sum, w) => sum + w.attendancePct, 0);
+  if (women.length < MIN_N) {
+    return { value: null, numerator: total, denominator: women.length, status: 'too_few' };
+  }
+  return { value: total / 100 / women.length, numerator: total, denominator: women.length, status: 'ok' };
+}
+
+/** Share with a yes answer at 3 months, among women who have that survey. */
+export function getShareAtThreeMonths(
+  women: readonly Woman[],
+  indicator: IndicatorKey
+): MetricResult {
+  const surveyed = women.filter((w) => w.m3 !== null);
+  if (surveyed.length === 0 && women.length > 0) {
+    return { value: null, numerator: 0, denominator: 0, status: 'not_due' };
+  }
+  return ratioResult(surveyed.filter((w) => w.m3![indicator]).length, surveyed.length);
 }
