@@ -16,6 +16,11 @@ export interface Row {
   flags: AttentionFlag[];
 }
 
+export const MARK = {
+  red: { symbol: '▲', className: 'bg-[var(--red-subtle)] text-[var(--red)]' },
+  amber: { symbol: '●', className: 'bg-[var(--gold-subtle)] text-[var(--gold)]' },
+} as const;
+
 export const SECONDARY = 'text-[var(--text-secondary)]';
 
 export const NameCell: React.FC<{ row: Row; extra?: React.ReactNode }> = ({ row, extra }) =>

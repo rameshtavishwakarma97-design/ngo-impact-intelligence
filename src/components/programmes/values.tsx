@@ -28,7 +28,9 @@ export function formatValue(result: MetricResult, kind: ValueKind): string {
 
 export function formatChange(change: number | null, kind: ValueKind): string {
   if (change === null) return '—';
-  const sign = change > 0 ? '+' : change < 0 ? '−' : '';
+  // No sign on a change that rounds to nothing, so it never reads "−0.0 pts".
+  const shown = kind === 'pct' ? Math.round(change * 1000) : Math.round(change);
+  const sign = shown > 0 ? '+' : shown < 0 ? '−' : '';
   const size = Math.abs(change);
   return kind === 'pct'
     ? `${sign}${(size * 100).toFixed(1)} pts`

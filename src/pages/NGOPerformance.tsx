@@ -15,7 +15,8 @@ import {
 import { CENTRES } from '../data/reference';
 import { BeforeAfterBlock } from '../components/partners/BeforeAfterBlock';
 import { type PartnerColumn, PartnerTable } from '../components/partners/PartnerTable';
-import { Key, NameCell, type Row, SECONDARY, Section, Sub } from '../components/partners/shared';
+import { DeliveryBlock } from '../components/partners/DeliveryBlock';
+import { Key, MARK, NameCell, type Row, SECONDARY, Section, Sub } from '../components/partners/shared';
 import { SharedFilters } from '../components/programmes/SharedFilters';
 import { DEFINITIONS, InfoButton, OutcomeScreen } from '../components/programmes/parts';
 import { useProgrammeData } from '../components/programmes/useProgrammeData';
@@ -29,11 +30,6 @@ import {
   formatMetricResult,
   formatPct,
 } from './pulse/format';
-
-const MARK = {
-  red: { symbol: '▲', className: 'bg-[var(--red-subtle)] text-[var(--red)]' },
-  amber: { symbol: '●', className: 'bg-[var(--gold-subtle)] text-[var(--gold)]' },
-} as const;
 
 const Unavailable: React.FC<{ result: MetricResult }> = ({ result }) => (
   <span className={SECONDARY}>
@@ -326,6 +322,8 @@ export const NGOPerformance: React.FC = () => {
         </Section>
 
         <BeforeAfterBlock women={women ?? []} groups={allGroups} isMicro={isMicro} />
+
+        <DeliveryBlock women={women ?? []} groups={allGroups} isMicro={isMicro} />
 
         <Section
           id="open-flags"

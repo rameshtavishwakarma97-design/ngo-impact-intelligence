@@ -320,7 +320,7 @@ function evolveFlag(m0Flag: boolean, m0Rate: number, m6TargetRate: number, rand:
   return rand < Math.min(0.98, Math.max(0, neededConversion));
 }
 
-// ─── THE 3-MONTH ROUND OF A WOMAN WHO ALSO HAS A 6-MONTH ROUND ───────────────
+// ─── THE 3-MONTH ROUND ───────────────────────────────────────────────────────
 // Her 3-month answers lie on the way from intake to 6 months: an answer that is the
 // same at both ends stays the same, and one that differs changes only once. The
 // shares below are invented for the simulation.
@@ -375,6 +375,7 @@ export function generateWomen(seed: number = SEED): Woman[] {
   const rand = mulberry32(seed);
   // Separate stream, so placing 3-month rounds leaves intake and 6-month data unchanged
   const pathRand = mulberry32(seed ^ 0x3d5a1c7b);
+  const unseenRand = mulberry32(seed ^ 0x5b2f9e31);
 
   const stateById = new Map(STATES.map((s) => [s.id, s]));
   const districtById = new Map(DISTRICTS.map((d) => [d.id, d]));
@@ -514,82 +515,100 @@ export function generateWomen(seed: number = SEED): Woman[] {
         };
       }
 
+      // Where she stands six months on. Only the random stream differs between a
+      // survey that was collected and one that was not (or is not yet due).
+      const sixMonthsOn = (draw: () => number) => {
+      // Adjust outcome probability cleanly for completers vs dropouts
+      const statusScale = completed ? 1.04 : 0.45;
+      const m6Biz = evolveFlag(
+        m0Biz,
+        target.businessActiveM0,
+        Math.min(0.95, target.businessActiveM6 * statusScale),
+        draw()
+      );
+
+      let m6Income: number;
+      const priceFactor = 1 + PRICE_RISE[1];
+      const minSuccessRatio = priceFactor * (1 + REAL_INCOME_RISE_FOR_SUCCESS); // ~1.1495
+
+      if (m0Income === 0) {
+        m6Income = m6Biz
+          ? Math.round((target.m6MedianIncome * (0.55 + draw() * 0.40)) / 50) * 50
+          : Math.round((draw() < 0.4 ? 0 : 1200 + draw() * 1400) / 50) * 50;
+      } else if (m6Biz) {
+        // Active business draws around target ratio (scaled up so combined active+closed hits target m6MedianIncome)
+        const targetOverallRatio = target.m6MedianIncome / target.m0MedianIncome;
+        const activeRatioBoost =
+          (targetOverallRatio - (1 - target.businessActiveM6) * 0.94) /
+          Math.max(0.2, target.businessActiveM6);
+        const jitter = (draw() + draw() - 1) * 0.24;
+        const realizedRatio = Math.max(
+          isKalwa ? 0.96 : minSuccessRatio * 0.98,
+          activeRatioBoost + jitter
+        );
+        m6Income = Math.max(1000, Math.round((m0Income * realizedRatio) / 50) * 50);
+      } else {
+        // Spec Section 6.4 line 176: "Women whose business has closed draw lower M6 incomes."
+        const closedRatio = 0.80 + draw() * 0.24; // [0.80, 1.04], always below M6 active & below 15% lift threshold
+        m6Income = Math.max(500, Math.round((m0Income * closedRatio) / 50) * 50);
+      }
+
+      // Literacy & financial indicators at M6
+      const m6Reading = evolveFlag(
+        m0Reading,
+        target.readingM0,
+        Math.min(0.96, target.readingM6 * (completed ? 1.02 : 0.40)),
+        draw()
+      );
+      const m6UpiUnaided = evolveFlag(
+        m0UpiUnaided,
+        target.upiUnaidedM0,
+        Math.min(0.95, target.upiUnaidedM6 * (completed ? 1.02 : 0.35)),
+        draw()
+      );
+      const m6Passbook = evolveFlag(
+        m0Passbook,
+        target.passbookM0,
+        Math.min(0.95, target.passbookM6 * (completed ? 1.02 : 0.38)),
+        draw()
+      );
+      const m6Household = evolveFlag(
+        m0Household,
+        target.householdMoneyM0,
+        Math.min(0.95, target.householdMoneyM6 * (completed ? 1.02 : 0.45)),
+        draw()
+      );
+      const m6Upi =
+        batch.programme === 'literacy'
+          ? m6UpiUnaided
+          : evolveFlag(
+              m0Upi,
+              target.upiM0,
+              Math.min(0.95, target.upiM6 * (completed ? 1.02 : 0.40)),
+              draw()
+            );
+      const m6Bank = evolveFlag(m0Bank, target.bankM0, target.bankM6, draw());
+      const m6Credit = m6Bank && evolveFlag(m0Credit, target.creditM0, target.creditM6, draw());
+
+        return {
+          monthlyIncome: m6Income,
+          businessActive: m6Biz,
+          usesUpi: m6Upi,
+          upiUnaided: m6UpiUnaided,
+          readsPassbookUnaided: m6Passbook,
+          passesReadingNumbers: m6Reading,
+          managesHouseholdMoney: m6Household,
+          hasBankAccount: m6Bank,
+          hasFormalCredit: m6Credit,
+        };
+      };
+
       // ── M6 ROUND (Cohort 1 only, past M6_OFFSET_DAYS) ──
       let m6: Round | null = null;
       if (cohort === 1) {
         const reachProb = completed ? completerFollowupProb : dropoutFollowupProb;
         if (rand() < reachProb) {
-          // Adjust outcome probability cleanly for completers vs dropouts
-          const statusScale = completed ? 1.04 : 0.45;
-          const m6Biz = evolveFlag(
-            m0Biz,
-            target.businessActiveM0,
-            Math.min(0.95, target.businessActiveM6 * statusScale),
-            rand()
-          );
-
-          let m6Income: number;
-          const priceFactor = 1 + PRICE_RISE[1];
-          const minSuccessRatio = priceFactor * (1 + REAL_INCOME_RISE_FOR_SUCCESS); // ~1.1495
-
-          if (m0Income === 0) {
-            m6Income = m6Biz
-              ? Math.round((target.m6MedianIncome * (0.55 + rand() * 0.40)) / 50) * 50
-              : Math.round((rand() < 0.4 ? 0 : 1200 + rand() * 1400) / 50) * 50;
-          } else if (m6Biz) {
-            // Active business draws around target ratio (scaled up so combined active+closed hits target m6MedianIncome)
-            const targetOverallRatio = target.m6MedianIncome / target.m0MedianIncome;
-            const activeRatioBoost =
-              (targetOverallRatio - (1 - target.businessActiveM6) * 0.94) /
-              Math.max(0.2, target.businessActiveM6);
-            const jitter = (rand() + rand() - 1) * 0.24;
-            const realizedRatio = Math.max(
-              isKalwa ? 0.96 : minSuccessRatio * 0.98,
-              activeRatioBoost + jitter
-            );
-            m6Income = Math.max(1000, Math.round((m0Income * realizedRatio) / 50) * 50);
-          } else {
-            // Spec Section 6.4 line 176: "Women whose business has closed draw lower M6 incomes."
-            const closedRatio = 0.80 + rand() * 0.24; // [0.80, 1.04], always below M6 active & below 15% lift threshold
-            m6Income = Math.max(500, Math.round((m0Income * closedRatio) / 50) * 50);
-          }
-
-          // Literacy & financial indicators at M6
-          const m6Reading = evolveFlag(
-            m0Reading,
-            target.readingM0,
-            Math.min(0.96, target.readingM6 * (completed ? 1.02 : 0.40)),
-            rand()
-          );
-          const m6UpiUnaided = evolveFlag(
-            m0UpiUnaided,
-            target.upiUnaidedM0,
-            Math.min(0.95, target.upiUnaidedM6 * (completed ? 1.02 : 0.35)),
-            rand()
-          );
-          const m6Passbook = evolveFlag(
-            m0Passbook,
-            target.passbookM0,
-            Math.min(0.95, target.passbookM6 * (completed ? 1.02 : 0.38)),
-            rand()
-          );
-          const m6Household = evolveFlag(
-            m0Household,
-            target.householdMoneyM0,
-            Math.min(0.95, target.householdMoneyM6 * (completed ? 1.02 : 0.45)),
-            rand()
-          );
-          const m6Upi =
-            batch.programme === 'literacy'
-              ? m6UpiUnaided
-              : evolveFlag(
-                  m0Upi,
-                  target.upiM0,
-                  Math.min(0.95, target.upiM6 * (completed ? 1.02 : 0.40)),
-                  rand()
-                );
-          const m6Bank = evolveFlag(m0Bank, target.bankM0, target.bankM6, rand());
-          const m6Credit = m6Bank && evolveFlag(m0Credit, target.creditM0, target.creditM6, rand());
+          const answers = sixMonthsOn(rand);
 
           // Planted problem (Section 6.4 line 180):
           // "magic-bus, Kalwa: ... 142 surveys by one officer within 10 m of a point away from the centre."
@@ -622,18 +641,18 @@ export function generateWomen(seed: number = SEED): Woman[] {
             officerId: batch.officerId,
             atCentre,
             clusterId,
-            monthlyIncome: m6Income,
-            businessActive: m6Biz,
-            usesUpi: m6Upi,
-            upiUnaided: m6UpiUnaided,
-            readsPassbookUnaided: m6Passbook,
-            passesReadingNumbers: m6Reading,
-            managesHouseholdMoney: m6Household,
-            hasBankAccount: m6Bank,
-            hasFormalCredit: m6Credit,
+            ...answers,
           };
         }
       }
+
+      // Every 3-month round is made the same way, so cohorts can be compared. Where no
+      // 6-month survey exists, the end point is drawn, used and thrown away.
+      const placed3 = !m3
+        ? null
+        : m6
+          ? placeBetween(m0, m3, m6, batch.programme, pathRand)
+          : placeBetween(m0, m3, { ...m3, ...sixMonthsOn(unseenRand) }, batch.programme, unseenRand);
 
       women.push({
         id,
@@ -652,7 +671,7 @@ export function generateWomen(seed: number = SEED): Woman[] {
         attendancePct,
         completed,
         m0,
-        m3: m3 && m6 ? placeBetween(m0, m3, m6, batch.programme, pathRand) : m3,
+        m3: placed3,
         m6,
       });
     }
