@@ -36,6 +36,7 @@ import {
   getFollowUpDue,
   getGrantPeriodElapsed,
   getHeldTranches,
+  getMeasureStatus,
   getMedianMonthlyIncome,
   getOpenFlags,
   getOverdueCount,
@@ -44,6 +45,7 @@ import {
   getSuccessLiteracy,
   getSuccessMicroSkilling,
   getUtilisedMoney,
+  rollupFlagsForScope,
 } from '../metrics';
 import {
   DISTRICT_SHAPE_FEATURES,
@@ -51,7 +53,7 @@ import {
   getAreaCoordinates,
 } from '../../pages/pulse/boundaryShapes';
 import {
-  buildAreaTableRows,
+  buildAreaModel,
   extractMapValueFromRow,
 } from '../../pages/pulse/pulseAreas';
 import { resolvePlace } from '../../state/filters';
@@ -517,7 +519,7 @@ describe('Pulse Phase 0 — Section 6.4 Planted Problems & Simulation Consistenc
     expect(velhe).toEqual([73.6352, 18.2974]);
 
     // Map value extractor strictly matches table row metrics
-    const model = buildAreaTableRows(WOMEN, WOMEN, resolvePlace(null), {}, false);
+    const model = buildAreaModel(WOMEN, WOMEN, resolvePlace(null), {}, false);
     for (const row of model.children) {
       const sucVal = extractMapValueFromRow(row, 'success', 'micro-skilling', false, false);
       expect(sucVal.numericValue).toBe(row.successMs.value);
@@ -525,6 +527,134 @@ describe('Pulse Phase 0 — Section 6.4 Planted Problems & Simulation Consistenc
       expect(covVal.numericValue).toBe(row.coverage.value);
       const costVal = extractMapValueFromRow(row, 'cost', 'micro-skilling', false, false);
       expect(costVal.numericValue).toBe(row.costMs.value);
+      const flagVal = extractMapValueFromRow(row, 'flags', 'micro-skilling', false, false);
+      expect(flagVal.flagCount).toBe(row.flagsRollup.count);
+    }
+  });
+
+  it('Section 11.3: getMeasureStatus evaluates red, amber, neutral and muted bounds consistently', () => {
+    // Completion: < 85% red, 85..88% amber, >= 88% on track
+    expect(
+      getMeasureStatus('completion', { value: 0.849, numerator: 849, denominator: 1000, status: 'ok' })
+        .tone
+    ).toBe('red');
+    expect(
+      getMeasureStatus('completion', { value: 0.85, numerator: 850, denominator: 1000, status: 'ok' })
+        .tone
+    ).toBe('amber');
+    expect(
+      getMeasureStatus('completion', { value: 0.879, numerator: 879, denominator: 1000, status: 'ok' })
+        .tone
+    ).toBe('amber');
+    expect(
+      getMeasureStatus('completion', { value: 0.88, numerator: 880, denominator: 1000, status: 'ok' })
+        .tone
+    ).toBe('neutral');
+    expect(
+      getMeasureStatus('completion', { value: null, numerator: 10, denominator: 12, status: 'too_few' })
+        .tone
+    ).toBe('muted');
+
+    // Follow-up: < 80% red (with due >= 20), 80..83% amber, >= 83% on track
+    expect(
+      getMeasureStatus('coverage', { value: 0.772, numerator: 772, denominator: 1000, status: 'ok' })
+        .tone
+    ).toBe('red');
+    expect(
+      getMeasureStatus('coverage', { value: 0.75, numerator: 12, denominator: 16, status: 'ok' })
+        .tone
+    ).toBe('muted');
+    expect(
+      getMeasureStatus('coverage', { value: 0.80, numerator: 80, denominator: 100, status: 'ok' })
+        .tone
+    ).toBe('amber');
+    expect(
+      getMeasureStatus('coverage', { value: 0.829, numerator: 829, denominator: 1000, status: 'ok' })
+        .tone
+    ).toBe('amber');
+    expect(
+      getMeasureStatus('coverage', { value: 0.83, numerator: 83, denominator: 100, status: 'ok' })
+        .tone
+    ).toBe('neutral');
+
+    // Success: NEVER red, > 5 pts below portfolio baseline -> amber
+    const baseSuc = { value: 0.707, numerator: 100, denominator: 141, status: 'ok' as const };
+    expect(
+      getMeasureStatus(
+        'success',
+        { value: 0.432, numerator: 432, denominator: 1000, status: 'ok' },
+        baseSuc
+      ).tone
+    ).toBe('amber');
+    expect(
+      getMeasureStatus(
+        'success',
+        { value: 0.66, numerator: 66, denominator: 100, status: 'ok' },
+        baseSuc
+      ).tone
+    ).toBe('neutral');
+
+    // Cost: NEVER red, > 15% above portfolio figure -> amber
+    const baseCost = { value: 13948, numerator: 1394800, denominator: 100, status: 'ok' as const };
+    expect(
+      getMeasureStatus(
+        'cost',
+        { value: 26797, numerator: 2679700, denominator: 100, status: 'ok' },
+        baseCost
+      ).tone
+    ).toBe('amber');
+    expect(
+      getMeasureStatus(
+        'cost',
+        { value: 15484, numerator: 1548400, denominator: 100, status: 'ok' },
+        baseCost
+      ).tone
+    ).toBe('neutral');
+  });
+
+  it('Section 11.2 & Seeded Spot Checks: MH 5 red, MP 1 red, TN 1 amber; Thane 77.2% red, 82.1% red, 43.2% amber, 4 red flags; single-child unwrapping', () => {
+    const allFlags = getFlags(WOMEN, CENTRES, GRANTS, PARTNER_ISSUES, TRANCHES, {}, AS_OF);
+
+    const mhRollup = rollupFlagsForScope(allFlags, { stateId: 'mh' });
+    const mpRollup = rollupFlagsForScope(allFlags, { stateId: 'mp' });
+    const tnRollup = rollupFlagsForScope(allFlags, { stateId: 'tn' });
+    const thaneRollup = rollupFlagsForScope(allFlags, { districtId: 'mh/thane' });
+    const nashikRollup = rollupFlagsForScope(allFlags, { districtId: 'mh/nashik' });
+    const igatpuriRollup = rollupFlagsForScope(allFlags, { blockId: 'mh/nashik/igatpuri' });
+
+    expect(mhRollup).toMatchObject({ count: 5, status: 'red', symbol: '▲', label: '▲ 5 inside' });
+    expect(mpRollup).toMatchObject({ count: 1, status: 'red', symbol: '▲', label: '▲ 1 inside' });
+    expect(tnRollup).toMatchObject({ count: 1, status: 'amber', symbol: '●', label: '● 1 inside' });
+    expect(thaneRollup).toMatchObject({ count: 4, status: 'red', symbol: '▲', label: '▲ 4 inside' });
+    expect(nashikRollup).toMatchObject({ count: 1, status: 'amber', symbol: '●', label: '● 1 inside' });
+    expect(igatpuriRollup).toMatchObject({ count: 0, status: 'none', symbol: '✓', label: '✓ None' });
+
+    // Thane single-child unwrap keeps selectedPlace at district mh/thane (district money retained) while children list Kalwa & Mumbra
+    const thaneWomen = filterWomen(WOMEN, { district: 'mh/thane' });
+    const thaneModel = buildAreaModel(WOMEN, thaneWomen, resolvePlace('mh/thane'), { district: 'mh/thane' }, false);
+    expect(thaneModel.selectedPlace.raw).toBe('mh/thane');
+    expect(thaneModel.isSingleChildUnwrapped).toBe(true);
+    expect(thaneModel.children.map((c) => c.id)).toEqual([
+      'cnt-magicbus-kalwa',
+      'cnt-magicbus-mumbra',
+    ]);
+    expect(thaneModel.parentRow.coverage.value!).toBeCloseTo(0.7721, 3);
+    expect(thaneModel.parentRow.coverageStatus.tone).toBe('red');
+    expect(thaneModel.parentRow.completion.value!).toBeCloseTo(0.8207, 3);
+    expect(thaneModel.parentRow.completionStatus.tone).toBe('red');
+    expect(thaneModel.parentRow.successMs.value!).toBeCloseTo(0.4321, 3);
+    expect(thaneModel.parentRow.successMsStatus.tone).toBe('amber');
+    expect(thaneModel.parentRow.costMs.status).toBe('ok');
+    expect(thaneModel.parentRow.flagsRollup.count).toBe(4);
+
+    // Check 18: No non-leaf area list has 1 row that itself has children
+    for (const pid of [null, 'mh', 'mp', 'tn', 'mh/pune', 'mh/thane', 'mh/nashik', 'mh/pune/khed']) {
+      const rp = resolvePlace(pid);
+      const sw = filterWomen(WOMEN, rp.raw ? { state: rp.stateId, district: rp.districtId, block: rp.blockId, centreId: rp.centreId } : {});
+      const m = buildAreaModel(WOMEN, sw, rp, rp.raw ? { state: rp.stateId, district: rp.districtId, block: rp.blockId, centreId: rp.centreId } : {}, false);
+      if (m.displayChildrenKind === 'areas' && m.children.length === 1) {
+        expect(m.children[0].hasExpandableChildren).toBe(false);
+      }
     }
   });
 });

@@ -3,6 +3,7 @@ import {
   BLOCKS,
   COHORTS,
   DISTRICTS,
+  FIELD_OFFICERS,
   STATES,
   type CentreRecord,
   type GrantRecord,
@@ -16,11 +17,15 @@ import {
   type Trade,
   AS_OF,
   CORPUS_INR,
+  COST_ABOVE_AVERAGE_SHARE,
   FLAG_RULES,
   GRANT_PERIOD,
   MIN_N,
+  NEAR_LIMIT_POINTS,
+  PARTNERS,
   PRICE_RISE,
   REAL_INCOME_RISE_FOR_SUCCESS,
+  SUCCESS_BELOW_AVERAGE_POINTS,
   diffDaysUtc,
 } from './config';
 import type { AgeBand, Woman } from './generate';
@@ -92,6 +97,17 @@ export function hasUntrackedMoneyFilter(filters: PulseFilters = {}): boolean {
       filters.ageBand ||
       (filters.hasSmartphone !== null && filters.hasSmartphone !== undefined)
   );
+}
+
+export function stripPlaceFromFilters(filters: PulseFilters = {}): PulseFilters {
+  return {
+    ...filters,
+    state: null,
+    district: null,
+    block: null,
+    centreId: null,
+    batchId: null,
+  };
 }
 
 export function matchesIncomeBand(monthlyIncome: number, band: IncomeBandFilter): boolean {
@@ -660,9 +676,21 @@ export type FlagRuleName =
   | 'Issue waiting'
   | 'Survey location cluster';
 
+export type FlagColour = 'red' | 'amber';
+
+export const FLAG_RULE_COLOUR: Record<FlagRuleName, FlagColour> = {
+  'Low follow-up': 'red',
+  'Low completion': 'red',
+  'Spend behind': 'red',
+  'Survey location cluster': 'red',
+  'No recent data': 'amber',
+  'Issue waiting': 'amber',
+};
+
 export interface AttentionFlag {
   id: string;
   rule: FlagRuleName;
+  severity: FlagColour;
   level: 'Centre' | 'Centre & cohort' | 'Grant' | 'Partner' | 'Officer';
   where: string;
   stateId: string;
@@ -774,6 +802,7 @@ export function getFlags(
       flags.push({
         id: `flag-followup-${centre.id}`,
         rule: 'Low follow-up',
+        severity: FLAG_RULE_COLOUR['Low follow-up'],
         level: 'Centre',
         where: `${centre.name} · ${centre.districtName}`,
         stateId: centre.stateId,
@@ -807,6 +836,7 @@ export function getFlags(
         flags.push({
           id: `flag-completion-${centre.id}-c${cNum}`,
           rule: 'Low completion',
+          severity: FLAG_RULE_COLOUR['Low completion'],
           level: 'Centre & cohort',
           where: `${centre.name} · Cohort ${cNum}`,
           stateId: centre.stateId,
@@ -831,6 +861,7 @@ export function getFlags(
       flags.push({
         id: `flag-sync-${centre.id}`,
         rule: 'No recent data',
+        severity: FLAG_RULE_COLOUR['No recent data'],
         level: 'Centre',
         where: `${centre.name} · ${centre.districtName}`,
         stateId: centre.stateId,
@@ -871,11 +902,14 @@ export function getFlags(
       const sorted = [...group.dates].sort();
       const span = diffDaysUtc(sorted[0], sorted[sorted.length - 1]);
       if (span <= FLAG_RULES.surveyClusterWindowDays) {
+        const officerName =
+          FIELD_OFFICERS.find((o) => o.id === group.officerId)?.name ?? group.officerId;
         flags.push({
           id: `flag-cluster-${centre.id}-${group.officerId}-${group.clusterId}`,
           rule: 'Survey location cluster',
+          severity: FLAG_RULE_COLOUR['Survey location cluster'],
           level: 'Officer',
-          where: `${centre.name} · ${group.officerId}`,
+          where: `${centre.name} · ${officerName}`,
           stateId: centre.stateId,
           districtId: centre.districtId,
           blockId: centre.blockId,
@@ -893,83 +927,72 @@ export function getFlags(
     }
   }
 
-  // Scope partner-district pairs for grant/issue rules when sub-district place filters are active
+  // Per Section 11.2, Grant and partner flags attach at district level (they roll up to state and India, not blocks/centres)
   const hasSubDistrictScope = Boolean(filters.block || filters.centreId || filters.batchId);
-  const subDistrictPartnerDistricts = new Set(
-    matchedCentres.map((c) => `${c.partnerId}::${c.districtId}`)
-  );
 
-  // Rule 3: Spend behind (Grant level)
-  const matchedGrants = filterGrants(grants, filters);
-  for (const grant of matchedGrants) {
-    if (
-      hasSubDistrictScope &&
-      !subDistrictPartnerDistricts.has(`${grant.partnerId}::${grant.districtId}`)
-    ) {
-      continue;
+  if (!hasSubDistrictScope) {
+    // Rule 3: Spend behind (Grant level)
+    const matchedGrants = filterGrants(grants, filters);
+    for (const grant of matchedGrants) {
+      if (grant.committedInr <= 0) continue;
+      const utilisedRatio = grant.utilisedInr / grant.committedInr;
+      if (utilisedRatio < elapsedPct - FLAG_RULES.spendBehindPointsLimit) {
+        flags.push({
+          id: `flag-spend-${grant.id}`,
+          rule: 'Spend behind',
+          severity: FLAG_RULE_COLOUR['Spend behind'],
+          level: 'Grant',
+          where: `${grant.districtName} · ${PARTNERS[grant.partnerId]?.displayName ?? grant.partnerId}`,
+          stateId: grant.stateId,
+          districtId: grant.districtId,
+          blockId: null,
+          centreId: null,
+          partnerId: grant.partnerId,
+          programme: grant.programme,
+          cohort: null,
+          officerId: null,
+          valueLabel: `${Math.round(utilisedRatio * 100)}% utilised`,
+          limitLabel: `${Math.round((elapsedPct - FLAG_RULES.spendBehindPointsLimit) * 100)}% (${Math.round(elapsedPct * 100)}% − 10 pts)`,
+          heldInr: getHeldForScope(tranches, grant.partnerId, grant.districtId),
+          daysOpen: Math.max(0, diffDaysUtc(GRANT_PERIOD.start, asOf)),
+        });
+      }
     }
-    if (grant.committedInr <= 0) continue;
-    const utilisedRatio = grant.utilisedInr / grant.committedInr;
-    if (utilisedRatio < elapsedPct - FLAG_RULES.spendBehindPointsLimit) {
-      flags.push({
-        id: `flag-spend-${grant.id}`,
-        rule: 'Spend behind',
-        level: 'Grant',
-        where: `${grant.districtName} · ${grant.partnerId}`,
-        stateId: grant.stateId,
-        districtId: grant.districtId,
-        blockId: null,
-        centreId: null,
-        partnerId: grant.partnerId,
-        programme: grant.programme,
-        cohort: null,
-        officerId: null,
-        valueLabel: `${Math.round(utilisedRatio * 100)}% utilised`,
-        limitLabel: `${Math.round((elapsedPct - FLAG_RULES.spendBehindPointsLimit) * 100)}% (${Math.round(elapsedPct * 100)}% − 10 pts)`,
-        heldInr: getHeldForScope(tranches, grant.partnerId, grant.districtId),
-        daysOpen: Math.max(0, diffDaysUtc(GRANT_PERIOD.start, asOf)),
-      });
-    }
-  }
 
-  // Rule 5: Issue waiting (Partner level)
-  for (const issue of issues) {
-    if (issue.status !== 'open') continue;
-    const dist = DISTRICTS.find((d) => d.id === issue.districtId);
-    if (!dist) continue;
-    if (filters.state && !matchStateId(filters.state, dist.stateId)) continue;
-    if (filters.district && !matchDistrictId(filters.district, issue.districtId)) continue;
-    if (activePartners && !activePartners.has(issue.partnerId)) continue;
-    const issueProg = grants.find((g) => g.partnerId === issue.partnerId)?.programme ?? 'micro-skilling';
-    if (filters.programme && filters.programme !== 'all' && issueProg !== filters.programme) {
-      continue;
-    }
-    if (
-      hasSubDistrictScope &&
-      !subDistrictPartnerDistricts.has(`${issue.partnerId}::${issue.districtId}`)
-    ) {
-      continue;
-    }
-    const openDays = diffDaysUtc(issue.openedDate, asOf);
-    if (openDays > FLAG_RULES.issueWaitingDaysLimit) {
-      flags.push({
-        id: `flag-issue-${issue.id}`,
-        rule: 'Issue waiting',
-        level: 'Partner',
-        where: `${dist.name} · ${issue.partnerId}`,
-        stateId: dist.stateId,
-        districtId: issue.districtId,
-        blockId: null,
-        centreId: null,
-        partnerId: issue.partnerId,
-        programme: issueProg,
-        cohort: null,
-        officerId: null,
-        valueLabel: `${openDays} days`,
-        limitLabel: `> ${FLAG_RULES.issueWaitingDaysLimit} days`,
-        heldInr: getHeldForScope(tranches, issue.partnerId, issue.districtId),
-        daysOpen: openDays,
-      });
+    // Rule 5: Issue waiting (Partner level)
+    for (const issue of issues) {
+      if (issue.status !== 'open') continue;
+      const dist = DISTRICTS.find((d) => d.id === issue.districtId);
+      if (!dist) continue;
+      if (filters.state && !matchStateId(filters.state, dist.stateId)) continue;
+      if (filters.district && !matchDistrictId(filters.district, issue.districtId)) continue;
+      if (activePartners && !activePartners.has(issue.partnerId)) continue;
+      const issueProg = grants.find((g) => g.partnerId === issue.partnerId)?.programme ?? 'micro-skilling';
+      if (filters.programme && filters.programme !== 'all' && issueProg !== filters.programme) {
+        continue;
+      }
+      const openDays = diffDaysUtc(issue.openedDate, asOf);
+      if (openDays > FLAG_RULES.issueWaitingDaysLimit) {
+        flags.push({
+          id: `flag-issue-${issue.id}`,
+          rule: 'Issue waiting',
+          severity: FLAG_RULE_COLOUR['Issue waiting'],
+          level: 'Partner',
+          where: `${dist.name} · ${PARTNERS[issue.partnerId]?.displayName ?? issue.partnerId}`,
+          stateId: dist.stateId,
+          districtId: issue.districtId,
+          blockId: null,
+          centreId: null,
+          partnerId: issue.partnerId,
+          programme: issueProg,
+          cohort: null,
+          officerId: null,
+          valueLabel: `${openDays} days`,
+          limitLabel: `> ${FLAG_RULES.issueWaitingDaysLimit} days`,
+          heldInr: getHeldForScope(tranches, issue.partnerId, issue.districtId),
+          daysOpen: openDays,
+        });
+      }
     }
   }
 
@@ -992,4 +1015,148 @@ export function getOpenFlags(
     denominator: flags.length,
     status: 'ok',
   };
+}
+
+// ─── SECTION 11.2: FLAG ROLL-UP ──────────────────────────────────────────────
+
+export type FlagRollupStatus = 'red' | 'amber' | 'none';
+
+export interface FlagRollupScope {
+  stateId?: string | null;
+  districtId?: string | null;
+  blockId?: string | null;
+  centreId?: string | null;
+}
+
+export interface FlagRollupResult {
+  count: number;
+  status: FlagRollupStatus;
+  symbol: '▲' | '●' | '✓';
+  label: string;
+  flags: AttentionFlag[];
+}
+
+export function rollupFlagsForScope(
+  flags: readonly AttentionFlag[],
+  scope: FlagRollupScope = {}
+): FlagRollupResult {
+  const uniqueById = new Map<string, AttentionFlag>();
+  for (const flag of flags) {
+    if (scope.centreId) {
+      if (flag.centreId !== scope.centreId) continue;
+    } else if (scope.blockId) {
+      if (flag.blockId !== scope.blockId) continue;
+    } else if (scope.districtId) {
+      if (flag.districtId !== scope.districtId) continue;
+    } else if (scope.stateId) {
+      if (flag.stateId !== scope.stateId) continue;
+    }
+    if (!uniqueById.has(flag.id)) {
+      uniqueById.set(flag.id, flag);
+    }
+  }
+
+  const matched = Array.from(uniqueById.values());
+  if (matched.length === 0) {
+    return {
+      count: 0,
+      status: 'none',
+      symbol: '✓',
+      label: '✓ None',
+      flags: [],
+    };
+  }
+
+  const hasRed = matched.some((f) => f.severity === 'red');
+  if (hasRed) {
+    return {
+      count: matched.length,
+      status: 'red',
+      symbol: '▲',
+      label: `▲ ${matched.length} inside`,
+      flags: matched,
+    };
+  }
+
+  return {
+    count: matched.length,
+    status: 'amber',
+    symbol: '●',
+    label: `● ${matched.length} inside`,
+    flags: matched,
+  };
+}
+
+// ─── SECTION 11.3: SINGLE CELL STATUS FUNCTION ───────────────────────────────
+
+export type MeasureKind = 'completion' | 'coverage' | 'success' | 'cost';
+export type CellStatusTone = 'red' | 'amber' | 'neutral' | 'muted';
+
+export interface CellStatusResult {
+  tone: CellStatusTone;
+  symbol: '▼' | '●' | '';
+  label: string;
+  baselineValue: number | null;
+}
+
+export function getMeasureStatus(
+  measure: MeasureKind,
+  result: MetricResult,
+  portfolioBaseline?: MetricResult | null
+): CellStatusResult {
+  if (result.status !== 'ok' || result.value === null) {
+    return {
+      tone: 'muted',
+      symbol: '',
+      label: result.status,
+      baselineValue: null,
+    };
+  }
+
+  if (measure === 'completion') {
+    const amberCeiling =
+      Math.round((FLAG_RULES.lowCompletionLimit + NEAR_LIMIT_POINTS) * 1e9) / 1e9;
+    if (result.value < FLAG_RULES.lowCompletionLimit) {
+      return { tone: 'red', symbol: '▼', label: 'Limit broken', baselineValue: FLAG_RULES.lowCompletionLimit };
+    }
+    if (result.value < amberCeiling) {
+      return { tone: 'amber', symbol: '●', label: 'Worth a look', baselineValue: FLAG_RULES.lowCompletionLimit };
+    }
+    return { tone: 'neutral', symbol: '', label: 'On track', baselineValue: FLAG_RULES.lowCompletionLimit };
+  }
+
+  if (measure === 'coverage') {
+    const due = result.denominator ?? 0;
+    const amberCeiling =
+      Math.round((FLAG_RULES.lowFollowupCoverageLimit + NEAR_LIMIT_POINTS) * 1e9) / 1e9;
+    if (due < FLAG_RULES.lowFollowupMinDue) {
+      return { tone: 'muted', symbol: '', label: 'too_few', baselineValue: null };
+    }
+    if (result.value < FLAG_RULES.lowFollowupCoverageLimit) {
+      return { tone: 'red', symbol: '▼', label: 'Limit broken', baselineValue: FLAG_RULES.lowFollowupCoverageLimit };
+    }
+    if (result.value < amberCeiling) {
+      return { tone: 'amber', symbol: '●', label: 'Worth a look', baselineValue: FLAG_RULES.lowFollowupCoverageLimit };
+    }
+    return { tone: 'neutral', symbol: '', label: 'On track', baselineValue: FLAG_RULES.lowFollowupCoverageLimit };
+  }
+
+  if (measure === 'success') {
+    const baseVal =
+      portfolioBaseline && portfolioBaseline.status === 'ok' ? portfolioBaseline.value : null;
+    if (baseVal !== null && baseVal - result.value > SUCCESS_BELOW_AVERAGE_POINTS) {
+      return { tone: 'amber', symbol: '●', label: 'Worth a look', baselineValue: baseVal };
+    }
+    return { tone: 'neutral', symbol: '', label: 'On track', baselineValue: baseVal };
+  }
+
+  // measure === 'cost'
+  const baseVal =
+    portfolioBaseline && portfolioBaseline.status === 'ok' && portfolioBaseline.value && portfolioBaseline.value > 0
+      ? portfolioBaseline.value
+      : null;
+  if (baseVal !== null && (result.value - baseVal) / baseVal > COST_ABOVE_AVERAGE_SHARE) {
+    return { tone: 'amber', symbol: '●', label: 'Worth a look', baselineValue: baseVal };
+  }
+  return { tone: 'neutral', symbol: '', label: 'On track', baselineValue: baseVal };
 }

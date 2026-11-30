@@ -122,10 +122,10 @@ export const PulseFilterBar: React.FC = () => {
   };
 
   return (
-    <div ref={barRef} className="space-y-2.5">
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
+    <div ref={barRef} className="space-y-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Left: Primary Filters + More filters popover */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {/* Programme */}
           <div className="relative">
             <label htmlFor="pulse-programme-select" className="sr-only">
@@ -138,7 +138,7 @@ export const PulseFilterBar: React.FC = () => {
               onChange={(e) =>
                 updateFilters({ programme: e.target.value as 'all' | ProgrammeId })
               }
-              className={`appearance-none min-h-[36px] pl-3 pr-8 py-1.5 rounded-lg border text-xs font-medium cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D] ${
+              className={`appearance-none min-h-[32px] pl-2.5 pr-7 py-1 rounded-lg border text-xs font-medium cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D] ${
                 filters.programme !== 'all'
                   ? 'bg-[#E7F0F7] border-[#0B4A7D]/40 text-[#0B4A7D]'
                   : 'bg-[#FCFBF8] border-[#E5DFD3] text-[#1C1917] hover:border-[#D5CEC0]'
@@ -166,7 +166,7 @@ export const PulseFilterBar: React.FC = () => {
                 setCohortOpen(false);
                 setMoreOpen(false);
               }}
-              className={`min-h-[36px] px-3 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-2 cursor-pointer transition-colors ${
+              className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
                 filters.partnerIds.length > 0
                   ? 'bg-[#E7F0F7] border-[#0B4A7D]/40 text-[#0B4A7D]'
                   : 'bg-[#FCFBF8] border-[#E5DFD3] text-[#1C1917] hover:border-[#D5CEC0]'
@@ -231,7 +231,7 @@ export const PulseFilterBar: React.FC = () => {
                 setPartnerOpen(false);
                 setMoreOpen(false);
               }}
-              className={`min-h-[36px] px-3 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-2 cursor-pointer transition-colors ${
+              className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
                 filters.cohorts.length > 0
                   ? 'bg-[#E7F0F7] border-[#0B4A7D]/40 text-[#0B4A7D]'
                   : 'bg-[#FCFBF8] border-[#E5DFD3] text-[#1C1917] hover:border-[#D5CEC0]'
@@ -294,7 +294,7 @@ export const PulseFilterBar: React.FC = () => {
                 setPartnerOpen(false);
                 setCohortOpen(false);
               }}
-              className={`min-h-[36px] px-3 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
+              className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
                 moreActiveCount > 0
                   ? 'bg-[#E7F0F7] border-[#0B4A7D]/40 text-[#0B4A7D]'
                   : 'bg-[#FCFBF8] border-[#E5DFD3] text-[#1C1917] hover:border-[#D5CEC0]'
@@ -463,7 +463,7 @@ export const PulseFilterBar: React.FC = () => {
                   handleSelectSearch(searchMatches[activeIdx]);
                 }
               }}
-              className="w-full min-h-[36px] pl-8 pr-7 py-1.5 rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] text-xs text-[#1C1917] placeholder-[#646058] focus:outline-none focus:border-[#0B4A7D]"
+              className="w-full min-h-[32px] pl-8 pr-7 py-1 rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] text-xs text-[#1C1917] placeholder-[#646058] focus:outline-none focus:border-[#0B4A7D]"
             />
             {placeQuery && (
               <button
@@ -510,7 +510,7 @@ export const PulseFilterBar: React.FC = () => {
             onClick={resetFilters}
             disabled={!hasActiveFilters}
             aria-label="Reset filters"
-            className={`min-h-[36px] px-3 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors flex-shrink-0 ${
+            className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors flex-shrink-0 ${
               hasActiveFilters
                 ? 'bg-[#FCFBF8] border-[#D5CEC0] text-[#1C1917] hover:border-[#0B4A7D] hover:text-[#0B4A7D] cursor-pointer'
                 : 'bg-[#F7F4ED] border-[#E5DFD3] text-[#646058]/60 cursor-not-allowed'

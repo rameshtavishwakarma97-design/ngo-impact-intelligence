@@ -1,20 +1,23 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { AS_OF, MIN_N } from '../../data/config';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronDown,
+  ChevronRight,
+  X,
+} from 'lucide-react';
+import type { ProgrammeId } from '../../data/config';
 import type { Woman } from '../../data/generate';
-import {
-  BATCHES,
-  CENTRES,
-  FIELD_OFFICERS,
-} from '../../data/reference';
-import {
-  type MetricResult,
-  getCompletion,
-  getEnrolled,
-  getFollowUpCoverage,
-  hasUntrackedMoneyFilter,
-} from '../../data/metrics';
+import type { MetricResult } from '../../data/metrics';
 import { useFilters } from '../../state/filters';
+import {
+  type AreaModel,
+  type AreaSummaryRow,
+  buildInlineExpandedRows,
+} from './pulseAreas';
+import { PulseBatchTable, type BatchSortState } from './PulseBatchTable';
+import { getFlagBadgeClass, getStatusBadgeClass } from './statusStyles';
 import {
   STATE_LABELS,
   formatCount,
@@ -22,75 +25,33 @@ import {
   formatMetricResult,
   formatPct,
   formatPtsDelta,
-  formatShortDate,
 } from './format';
-import type { AreaSummaryRow } from './pulseAreas';
 
-import { diffDaysUtc } from '../../data/config';
-
-export type SortKey =
+export type AreaSortKey =
   | 'name'
-  | 'officer'
+  | 'flags'
   | 'enrolled'
-  | 'attendance'
   | 'completion'
   | 'coverage'
-  | 'successMs'
-  | 'successLit'
-  | 'vsParent'
-  | 'costMs'
-  | 'costLit'
-  | 'flags'
-  | 'lastData';
+  | 'success'
+  | 'cost';
 
 export interface TableSortState {
-  key: SortKey;
+  key: AreaSortKey;
   dir: 'asc' | 'desc';
 }
 
-interface BatchSummaryRow {
-  id: string;
-  label: string;
-  drillPlace: string | null;
-  officerLabel: string;
-  enrolled: MetricResult;
-  attendance: MetricResult;
-  completion: MetricResult;
-  coverage: MetricResult;
-  lastDataIso: string;
-  staleDays: number;
-}
-
 interface PulseAreaTableProps {
-  areaModel: {
-    parentRow: AreaSummaryRow;
-    children: AreaSummaryRow[];
-  };
+  areaModel: AreaModel;
+  allWomen: readonly Woman[];
   scopedParentWomen: readonly Woman[];
-  showMicroCol: boolean;
-  showLitCol: boolean;
+  showProgrammeSwitch: boolean;
+  activeProgramme: ProgrammeId;
+  onProgrammeChange: (next: ProgrammeId) => void;
   sortState: TableSortState;
   onSortChange: (next: TableSortState) => void;
-  highlightedId: string | null;
-  onHoverArea: (areaId: string | null) => void;
-}
-
-const BATCHES_PAGE_SIZE = 25;
-
-function computeAttendanceMetric(women: readonly Woman[]): MetricResult {
-  if (women.length === 0) {
-    return { value: null, numerator: 0, denominator: 0, status: 'none' };
-  }
-  const sum = women.reduce((acc, w) => acc + w.attendancePct, 0);
-  if (women.length < MIN_N) {
-    return { value: null, numerator: sum, denominator: women.length, status: 'too_few' };
-  }
-  return {
-    value: sum / 100 / women.length,
-    numerator: sum,
-    denominator: women.length,
-    status: 'ok',
-  };
+  batchSortState: BatchSortState;
+  onBatchSortChange: (next: BatchSortState) => void;
 }
 
 function getNumericSortValue(res: MetricResult): number | null {
@@ -108,64 +69,19 @@ function compareNullableNumbers(
   return dir === 'asc' ? a - b : b - a;
 }
 
-function renderVsParentCell(
-  vsMs: number | null,
-  vsLit: number | null,
-  showMicroCol: boolean,
-  showLitCol: boolean,
-  childMs: MetricResult,
-  childLit: MetricResult
-): React.ReactNode {
-  const parts: string[] = [];
-  if (showMicroCol) {
-    if (vsMs !== null) {
-      parts.push(
-        showLitCol ? `Micro ${formatPtsDelta(vsMs)}` : formatPtsDelta(vsMs)
-      );
-    } else if (childMs.status === 'too_few') {
-      parts.push(showLitCol ? `Micro ${STATE_LABELS.tooFew}` : STATE_LABELS.tooFew);
-    }
-  }
-  if (showLitCol) {
-    if (vsLit !== null) {
-      parts.push(
-        showMicroCol ? `Lit ${formatPtsDelta(vsLit)}` : formatPtsDelta(vsLit)
-      );
-    } else if (childLit.status === 'too_few') {
-      parts.push(showMicroCol ? `Lit ${STATE_LABELS.tooFew}` : STATE_LABELS.tooFew);
-    }
-  }
-  if (parts.length === 0) return <span className="text-[#646058]">—</span>;
-  return (
-    <div className="space-y-0.5 tabular-nums">
-      {parts.map((line, i) => (
-        <div key={i}>{line}</div>
-      ))}
-    </div>
-  );
-}
-
-interface SortHeaderButtonProps {
-  colKey: SortKey;
+const SortHeaderButton: React.FC<{
+  colKey: AreaSortKey;
   label: string;
   alignRight?: boolean;
   sortState: TableSortState;
-  onSort: (colKey: SortKey) => void;
-}
-
-const SortHeaderButton: React.FC<SortHeaderButtonProps> = ({
-  colKey,
-  label,
-  alignRight = false,
-  sortState,
-  onSort,
-}) => {
+  onSort: (colKey: AreaSortKey) => void;
+}> = ({ colKey, label, alignRight = false, sortState, onSort }) => {
   const isActive = sortState.key === colKey;
   return (
     <button
       type="button"
       onClick={() => onSort(colKey)}
-      className={`inline-flex items-center gap-1 font-semibold text-[11px] uppercase tracking-wider cursor-pointer hover:text-[#0B4A7D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D] rounded ${
+      className={`inline-flex items-center gap-1 font-semibold text-[11px] uppercase tracking-wider cursor-pointer hover:text-[#0B4A7D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D] rounded whitespace-nowrap ${
         isActive ? 'text-[#0B4A7D]' : 'text-[#646058]'
       } ${alignRight ? 'justify-end ml-auto' : ''}`}
     >
@@ -185,13 +101,15 @@ const SortHeaderButton: React.FC<SortHeaderButtonProps> = ({
 
 export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
   areaModel,
+  allWomen,
   scopedParentWomen,
-  showMicroCol,
-  showLitCol,
+  showProgrammeSwitch,
+  activeProgramme,
+  onProgrammeChange,
   sortState,
   onSortChange,
-  highlightedId,
-  onHoverArea,
+  batchSortState,
+  onBatchSortChange,
 }) => {
   const {
     place,
@@ -208,52 +126,38 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
     key: scopeKey,
     ids: [],
   });
-  const [pageState, setPageState] = useState<{ key: string; page: number }>({
+  const [expandState, setExpandState] = useState<{ key: string; ids: string[] }>({
     key: scopeKey,
-    page: 0,
+    ids: [],
   });
 
   const pinnedIds = useMemo(
     () => (pinState.key === scopeKey ? pinState.ids : []),
     [pinState, scopeKey]
   );
-  const batchPage = pageState.key === scopeKey ? pageState.page : 0;
+  const expandedIds = useMemo(
+    () => (expandState.key === scopeKey ? expandState.ids : []),
+    [expandState, scopeKey]
+  );
 
   const setPinnedIds = (updater: string[] | ((prev: string[]) => string[])) => {
     setPinState((prev) => {
       const current = prev.key === scopeKey ? prev.ids : [];
-      const nextIds = typeof updater === 'function' ? updater(current) : updater;
+      return {
+        key: scopeKey,
+        ids: typeof updater === 'function' ? updater(current) : updater,
+      };
+    });
+  };
+
+  const toggleExpand = (rowId: string) => {
+    setExpandState((prev) => {
+      const current = prev.key === scopeKey ? prev.ids : [];
+      const nextIds = current.includes(rowId)
+        ? current.filter((id) => id !== rowId)
+        : [...current, rowId];
       return { key: scopeKey, ids: nextIds };
     });
-  };
-
-  const setBatchPage = (updater: number | ((prev: number) => number)) => {
-    setPageState((prev) => {
-      const current = prev.key === scopeKey ? prev.page : 0;
-      const nextPage = typeof updater === 'function' ? updater(current) : updater;
-      return { key: scopeKey, page: nextPage };
-    });
-  };
-
-  const level = resolvedPlace.level;
-  const isBatchTable = level === 'centre' || level === 'batch';
-  const showCostCols = level === 'india' || level === 'state';
-  const officerNameById = useMemo(
-    () => new Map(FIELD_OFFICERS.map((o) => [o.id, o.name])),
-    []
-  );
-  const centreById = useMemo(() => new Map(CENTRES.map((c) => [c.id, c])), []);
-
-  const toggleSort = (key: SortKey) => {
-    if (sortState.key === key) {
-      onSortChange({ key, dir: sortState.dir === 'asc' ? 'desc' : 'asc' });
-    } else {
-      onSortChange({
-        key,
-        dir: key === 'name' || key === 'officer' ? 'asc' : 'desc',
-      });
-    }
-    setBatchPage(0);
   };
 
   const togglePin = (rowId: string) => {
@@ -264,219 +168,97 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
     });
   };
 
-  // Sort pre-computed area children while keeping unreached blocks cleanly listed below reached rows
-  const areaData = useMemo(() => {
-    if (isBatchTable) return null;
-
-    const reachedChildren = areaModel.children.filter((c) => !c.isUnreached);
-    const unreachedChildren = areaModel.children.filter((c) => c.isUnreached);
-
-    const sortedReached = [...reachedChildren].sort((a, b) => {
-      const dir = sortState.dir;
-      switch (sortState.key) {
-        case 'name':
-          return dir === 'asc'
-            ? a.label.localeCompare(b.label)
-            : b.label.localeCompare(a.label);
-        case 'enrolled':
-          return compareNullableNumbers(
-            getNumericSortValue(a.enrolled),
-            getNumericSortValue(b.enrolled),
-            dir
-          );
-        case 'completion':
-          return compareNullableNumbers(
-            getNumericSortValue(a.completion),
-            getNumericSortValue(b.completion),
-            dir
-          );
-        case 'coverage':
-          return compareNullableNumbers(
-            getNumericSortValue(a.coverage),
-            getNumericSortValue(b.coverage),
-            dir
-          );
-        case 'successMs':
-          return compareNullableNumbers(
-            getNumericSortValue(a.successMs),
-            getNumericSortValue(b.successMs),
-            dir
-          );
-        case 'successLit':
-          return compareNullableNumbers(
-            getNumericSortValue(a.successLit),
-            getNumericSortValue(b.successLit),
-            dir
-          );
-        case 'vsParent':
-          return compareNullableNumbers(
-            a.vsParentMs ?? a.vsParentLit,
-            b.vsParentMs ?? b.vsParentLit,
-            dir
-          );
-        case 'costMs':
-          return compareNullableNumbers(
-            getNumericSortValue(a.costMs),
-            getNumericSortValue(b.costMs),
-            dir
-          );
-        case 'costLit':
-          return compareNullableNumbers(
-            getNumericSortValue(a.costLit),
-            getNumericSortValue(b.costLit),
-            dir
-          );
-        case 'flags':
-          return compareNullableNumbers(
-            getNumericSortValue(a.flags),
-            getNumericSortValue(b.flags),
-            dir
-          );
-        default:
-          return 0;
-      }
-    });
-
-    return {
-      parentRow: areaModel.parentRow,
-      children: [...sortedReached, ...unreachedChildren],
-    };
-  }, [areaModel, isBatchTable, sortState]);
-
-  // Compute Pinned Parent & Child Rows for Batches Table (Centre or Batch level)
-  const batchData = useMemo(() => {
-    if (!isBatchTable) return null;
-
-    const centreRec = resolvedPlace.centreId
-      ? centreById.get(resolvedPlace.centreId)
-      : undefined;
-
-    const womenByBatch = new Map<string, Woman[]>();
-    for (const w of scopedParentWomen) {
-      let arr = womenByBatch.get(w.batchId);
-      if (!arr) {
-        arr = [];
-        womenByBatch.set(w.batchId, arr);
-      }
-      arr.push(w);
+  const toggleSort = (key: AreaSortKey) => {
+    if (sortState.key === key) {
+      onSortChange({ key, dir: sortState.dir === 'asc' ? 'desc' : 'asc' });
+    } else {
+      onSortChange({
+        key,
+        dir: key === 'name' || key === 'cost' ? 'asc' : 'desc',
+      });
     }
+  };
 
-    const parentOfficerIds = new Set(scopedParentWomen.map((w) => w.m0.officerId));
-    const singleBatch =
-      level === 'batch' && resolvedPlace.batchId
-        ? BATCHES.find((b) => b.id === resolvedPlace.batchId)
-        : undefined;
+  const isBatchTable = areaModel.displayChildrenKind === 'batches';
 
-    const lastSyncIso = centreRec?.lastSyncDate ?? AS_OF;
-    const parentRow: BatchSummaryRow = {
-      id: resolvedPlace.raw ?? 'centre-total',
-      label: `${resolvedPlace.label} · Total`,
-      drillPlace: null,
-      officerLabel: singleBatch
-        ? officerNameById.get(singleBatch.officerId) ?? singleBatch.officerId
-        : `${parentOfficerIds.size} officers`,
-      enrolled: getEnrolled(scopedParentWomen),
-      attendance: computeAttendanceMetric(scopedParentWomen),
-      completion: getCompletion(scopedParentWomen, AS_OF),
-      coverage: getFollowUpCoverage(scopedParentWomen, AS_OF),
-      lastDataIso: lastSyncIso,
-      staleDays: diffDaysUtc(lastSyncIso, AS_OF),
-    };
+  const sortAreaRows = useMemo(() => {
+    return (rows: AreaSummaryRow[]): AreaSummaryRow[] => {
+      const reached = rows.filter((c) => !c.isUnreached);
+      const unreached = rows.filter((c) => c.isUnreached);
 
-    const children: BatchSummaryRow[] = [];
-    if (level === 'centre' && resolvedPlace.centreId) {
-      const batches = BATCHES.filter((b) => b.centreId === resolvedPlace.centreId);
-      for (const batch of batches) {
-        const bWomen = womenByBatch.get(batch.id) ?? [];
-        if (bWomen.length === 0 && hasActiveFilters) continue;
-        // Hide cohorts excluded by cohort filter
-        if (filters.cohorts.length > 0 && !filters.cohorts.includes(batch.cohort)) {
-          continue;
-        }
-        let maxDate = '';
-        for (const w of bWomen) {
-          for (const r of [w.m0, w.m3, w.m6]) {
-            if (r && r.date > maxDate) maxDate = r.date;
+      const sortedReached = [...reached].sort((a, b) => {
+        const dir = sortState.dir;
+        switch (sortState.key) {
+          case 'name':
+            return dir === 'asc'
+              ? a.label.localeCompare(b.label)
+              : b.label.localeCompare(a.label);
+          case 'flags':
+            return compareNullableNumbers(
+              getNumericSortValue(a.flags),
+              getNumericSortValue(b.flags),
+              dir
+            );
+          case 'enrolled':
+            return compareNullableNumbers(
+              getNumericSortValue(a.enrolled),
+              getNumericSortValue(b.enrolled),
+              dir
+            );
+          case 'completion':
+            return compareNullableNumbers(
+              getNumericSortValue(a.completion),
+              getNumericSortValue(b.completion),
+              dir
+            );
+          case 'coverage':
+            return compareNullableNumbers(
+              getNumericSortValue(a.coverage),
+              getNumericSortValue(b.coverage),
+              dir
+            );
+          case 'success': {
+            const aRes = activeProgramme === 'micro-skilling' ? a.successMs : a.successLit;
+            const bRes = activeProgramme === 'micro-skilling' ? b.successMs : b.successLit;
+            return compareNullableNumbers(
+              getNumericSortValue(aRes),
+              getNumericSortValue(bRes),
+              dir
+            );
+          }
+          case 'cost': {
+            const aRes = activeProgramme === 'micro-skilling' ? a.costMs : a.costLit;
+            const bRes = activeProgramme === 'micro-skilling' ? b.costMs : b.costLit;
+            return compareNullableNumbers(
+              getNumericSortValue(aRes),
+              getNumericSortValue(bRes),
+              dir
+            );
           }
         }
-        const batchLastIso = maxDate || lastSyncIso;
-        children.push({
-          id: batch.id,
-          label: batch.name,
-          drillPlace: batch.id,
-          officerLabel: officerNameById.get(batch.officerId) ?? batch.officerId,
-          enrolled: getEnrolled(bWomen),
-          attendance: computeAttendanceMetric(bWomen),
-          completion: getCompletion(bWomen, AS_OF),
-          coverage: getFollowUpCoverage(bWomen, AS_OF),
-          lastDataIso: batchLastIso,
-          staleDays: diffDaysUtc(batchLastIso, AS_OF),
-        });
-      }
-    }
+      });
 
-    const sortedChildren = [...children].sort((a, b) => {
-      const dir = sortState.dir;
-      switch (sortState.key) {
-        case 'name':
-          return dir === 'asc'
-            ? a.label.localeCompare(b.label)
-            : b.label.localeCompare(a.label);
-        case 'officer':
-          return dir === 'asc'
-            ? a.officerLabel.localeCompare(b.officerLabel)
-            : b.officerLabel.localeCompare(a.officerLabel);
-        case 'enrolled':
-          return compareNullableNumbers(
-            getNumericSortValue(a.enrolled),
-            getNumericSortValue(b.enrolled),
-            dir
-          );
-        case 'attendance':
-          return compareNullableNumbers(
-            getNumericSortValue(a.attendance),
-            getNumericSortValue(b.attendance),
-            dir
-          );
-        case 'completion':
-          return compareNullableNumbers(
-            getNumericSortValue(a.completion),
-            getNumericSortValue(b.completion),
-            dir
-          );
-        case 'coverage':
-          return compareNullableNumbers(
-            getNumericSortValue(a.coverage),
-            getNumericSortValue(b.coverage),
-            dir
-          );
-        case 'lastData':
-          return dir === 'asc'
-            ? a.lastDataIso.localeCompare(b.lastDataIso)
-            : b.lastDataIso.localeCompare(a.lastDataIso);
-        default:
-          return a.label.localeCompare(b.label);
-      }
-    });
-
-    return {
-      parentRow,
-      children: sortedChildren,
+      return [...sortedReached, ...unreached];
     };
-  }, [
-    centreById,
-    filters.cohorts,
-    hasActiveFilters,
-    isBatchTable,
-    level,
-    officerNameById,
-    resolvedPlace.batchId,
-    resolvedPlace.centreId,
-    resolvedPlace.label,
-    resolvedPlace.raw,
-    scopedParentWomen,
-    sortState,
-  ]);
+  }, [sortState, activeProgramme]);
+
+  const sortedChildren = useMemo(
+    () => (isBatchTable ? [] : sortAreaRows(areaModel.children)),
+    [areaModel.children, isBatchTable, sortAreaRows]
+  );
+
+  // Delegate batch levels to dedicated PulseBatchTable (6 columns)
+  if (isBatchTable) {
+    return (
+      <PulseBatchTable
+        scopedParentWomen={scopedParentWomen}
+        resolvedPlace={resolvedPlace}
+        effectiveCentreId={areaModel.effectiveCentreId}
+        sortState={batchSortState}
+        onSortChange={onBatchSortChange}
+      />
+    );
+  }
 
   if (scopedParentWomen.length === 0) {
     return (
@@ -498,336 +280,284 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
     );
   }
 
-  const headerSortProps = { sortState, onSort: toggleSort };
+  const { parentRow } = areaModel;
+  // Section 9.3: 7 columns for States & Districts; 6 columns for Blocks & Centres
+  const showCostCol =
+    areaModel.displayLevel === 'india' || areaModel.displayLevel === 'state';
+  const pinnedComparisonRows = sortedChildren.filter((r) => pinnedIds.includes(r.id));
 
-  // Render Batch Table (Centre / Batch levels)
-  if (isBatchTable && batchData) {
-    const totalBatches = batchData.children.length;
-    const totalPages = Math.max(1, Math.ceil(totalBatches / BATCHES_PAGE_SIZE));
-    const safePage = Math.min(batchPage, totalPages - 1);
-    const pagedBatches = batchData.children.slice(
-      safePage * BATCHES_PAGE_SIZE,
-      (safePage + 1) * BATCHES_PAGE_SIZE
-    );
-    const pinnedComparisonRows = batchData.children.filter((r) => pinnedIds.includes(r.id));
+  const renderSuccessCell = (row: AreaSummaryRow, isParent: boolean) => {
+    if (row.isUnreached) {
+      return <span className="text-[#646058]">{STATE_LABELS.noProgramme}</span>;
+    }
+    const res = activeProgramme === 'micro-skilling' ? row.successMs : row.successLit;
+    const st =
+      activeProgramme === 'micro-skilling' ? row.successMsStatus : row.successLitStatus;
+    const vsParent =
+      activeProgramme === 'micro-skilling' ? row.vsParentMs : row.vsParentLit;
+
+    if (res.status !== 'ok' || res.value === null) {
+      return (
+        <span className="text-[#646058]">
+          {formatMetricResult(res, (v) => formatPct(v))}
+        </span>
+      );
+    }
 
     return (
-      <div id="pulse-area-table" className="space-y-3">
-        {pinnedComparisonRows.length > 0 && (
-          <div
-            data-testid="pinned-comparison-panel"
-            className="border border-[#E5DFD3] rounded-xl bg-[#FCFBF8] p-4 space-y-3"
-          >
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#181D24]">
-                Comparison ({pinnedComparisonRows.length}/3)
-              </span>
-              <button
-                type="button"
-                onClick={() => setPinnedIds([])}
-                className="text-[#0B4A7D] hover:underline flex items-center gap-1 cursor-pointer"
-              >
-                <X size={12} aria-hidden="true" />
-                <span>Clear</span>
-              </button>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E5DFD3]">
-              {pinnedComparisonRows.map((item) => (
-                <div key={item.id} className="pt-2 sm:pt-0 sm:pl-3 first:sm:pl-0 first:pt-0 space-y-1.5 text-xs">
-                  <div className="font-semibold text-[#181D24]">{item.label}</div>
-                  <div className="text-[11px] text-[#646058]">{item.officerLabel}</div>
-                  <div className="grid grid-cols-2 gap-1 tabular-nums text-[11px] pt-1">
-                    <span className="text-[#646058]">Enrolled</span>
-                    <span className="text-right font-medium text-[#181D24]">
-                      {formatCount(item.enrolled.value)}
-                    </span>
-                    <span className="text-[#646058]">Attendance</span>
-                    <span className="text-right font-medium text-[#181D24]">
-                      {formatMetricResult(item.attendance, (v) => formatPct(v))}
-                    </span>
-                    <span className="text-[#646058]">Completion</span>
-                    <span className="text-right font-medium text-[#181D24]">
-                      {formatMetricResult(item.completion, (v) => formatPct(v))}
-                    </span>
-                    <span className="text-[#646058]">Surveys</span>
-                    <span className="text-right font-medium text-[#181D24]">
-                      {item.coverage.status === 'ok'
-                        ? `${formatCount(item.coverage.numerator)}/${formatCount(item.coverage.denominator)}`
-                        : formatMetricResult(item.coverage, (v) => formatPct(v))}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="w-full overflow-x-auto border border-[#E5DFD3] rounded-xl bg-[#FCFBF8]">
-          <table className="w-full min-w-[760px] text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-[#E5DFD3] bg-[#F7F4ED]">
-                {level === 'centre' && (
-                  <th scope="col" className="py-2.5 pl-2.5 pr-1.5 w-8 text-[11px] font-semibold uppercase tracking-wider text-[#646058]">
-                    Pin
-                  </th>
-                )}
-                <th
-                  scope="col"
-                  aria-sort={sortState.key === 'name' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="py-2.5 px-2.5 sticky left-0 bg-[#F7F4ED] z-10"
-                >
-                  <SortHeaderButton {...headerSortProps} colKey="name" label="Batch" />
-                </th>
-                <th
-                  scope="col"
-                  aria-sort={sortState.key === 'officer' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="py-2.5 px-2.5"
-                >
-                  <SortHeaderButton {...headerSortProps} colKey="officer" label="Field officer" />
-                </th>
-                <th
-                  scope="col"
-                  aria-sort={sortState.key === 'enrolled' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="py-2.5 px-2.5 text-right"
-                >
-                  <SortHeaderButton {...headerSortProps} colKey="enrolled" label="Enrolled" alignRight />
-                </th>
-                <th
-                  scope="col"
-                  aria-sort={sortState.key === 'attendance' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="py-2.5 px-2.5 text-right"
-                >
-                  <SortHeaderButton {...headerSortProps} colKey="attendance" label="Attendance" alignRight />
-                </th>
-                <th
-                  scope="col"
-                  aria-sort={sortState.key === 'completion' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="py-2.5 px-2.5 text-right"
-                >
-                  <SortHeaderButton {...headerSortProps} colKey="completion" label="Completion" alignRight />
-                </th>
-                <th
-                  scope="col"
-                  aria-sort={sortState.key === 'coverage' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="py-2.5 px-2.5 text-right"
-                >
-                  <SortHeaderButton {...headerSortProps} colKey="coverage" label="Surveys done/due" alignRight />
-                </th>
-                <th
-                  scope="col"
-                  aria-sort={sortState.key === 'lastData' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="py-2.5 px-2.5 text-right"
-                >
-                  <SortHeaderButton {...headerSortProps} colKey="lastData" label="Last data" alignRight />
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {/* Pinned Parent Total Row */}
-              <tr
-                data-testid="pinned-parent-row"
-                className="border-b-2 border-[#D5CEC0] bg-[#EFECE3] font-semibold text-[#181D24]"
-              >
-                {level === 'centre' && <td className="py-3 pl-3 pr-2 text-[#646058]">—</td>}
-                <td className="py-3 px-3 sticky left-0 bg-[#EFECE3] z-10 whitespace-nowrap">
-                  {batchData.parentRow.label}
-                </td>
-                <td className="py-3 px-3 text-[#48443D] font-normal">
-                  {batchData.parentRow.officerLabel}
-                </td>
-                <td className="py-3 px-3 text-right tabular-nums">
-                  {formatCount(batchData.parentRow.enrolled.value)}
-                </td>
-                <td className="py-3 px-3 text-right tabular-nums">
-                  {formatMetricResult(batchData.parentRow.attendance, (v) => formatPct(v))}
-                </td>
-                <td className="py-3 px-3 text-right tabular-nums">
-                  <div>{formatMetricResult(batchData.parentRow.completion, (v) => formatPct(v))}</div>
-                  <div className="text-[10px] font-normal text-[#646058]">
-                    {formatCount(batchData.parentRow.completion.numerator)} completed
-                  </div>
-                </td>
-                <td className="py-3 px-3 text-right tabular-nums">
-                  {batchData.parentRow.coverage.status === 'ok' ? (
-                    <>
-                      <div>{formatPct(batchData.parentRow.coverage.value!)}</div>
-                      <div className="text-[10px] font-normal text-[#646058]">
-                        {formatCount(batchData.parentRow.coverage.numerator)} /{' '}
-                        {formatCount(batchData.parentRow.coverage.denominator)}
-                      </div>
-                    </>
-                  ) : (
-                    formatMetricResult(batchData.parentRow.coverage, (v) => formatPct(v))
-                  )}
-                </td>
-                <td className="py-3 px-3 text-right tabular-nums whitespace-nowrap">
-                  <span>{formatShortDate(batchData.parentRow.lastDataIso)}</span>
-                  {batchData.parentRow.staleDays > 14 && (
-                    <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-[#EFECE4] border border-[#D5CEC0] text-[#48443D]">
-                      {batchData.parentRow.staleDays}d
-                    </span>
-                  )}
-                </td>
-              </tr>
-
-              {/* Child Batch Rows */}
-              {pagedBatches.map((row) => {
-                const isPinned = pinnedIds.includes(row.id);
-                const disablePin = !isPinned && pinnedIds.length >= 3;
-                return (
-                  <tr
-                    key={row.id}
-                    data-testid={`area-row-${row.id}`}
-                    className="group border-b border-[#E5DFD3] last:border-b-0 hover:bg-[#F7F4ED] transition-colors"
-                  >
-                    {level === 'centre' && (
-                      <td className="py-2.5 pl-2.5 pr-1.5">
-                        <input
-                          type="checkbox"
-                          checked={isPinned}
-                          disabled={disablePin}
-                          aria-label={`Compare ${row.label}`}
-                          onChange={() => togglePin(row.id)}
-                          className="rounded border-[#D5CEC0] text-[#0B4A7D] focus:ring-[#0B4A7D] cursor-pointer disabled:opacity-35"
-                        />
-                      </td>
-                    )}
-                    <td className="py-2.5 px-2.5 sticky left-0 bg-[#FCFBF8] group-hover:bg-[#F7F4ED] transition-colors whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => row.drillPlace && drillToPlace(row.drillPlace)}
-                        className="font-medium text-[#0B4A7D] hover:underline text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D] rounded"
-                      >
-                        {row.label}
-                      </button>
-                    </td>
-                    <td className="py-2.5 px-3 text-[#48443D] whitespace-nowrap">
-                      {row.officerLabel}
-                    </td>
-                    <td className="py-2.5 px-3 text-right tabular-nums font-medium text-[#181D24]">
-                      {formatCount(row.enrolled.value)}
-                    </td>
-                    <td className="py-2.5 px-3 text-right tabular-nums text-[#181D24]">
-                      {formatMetricResult(row.attendance, (v) => formatPct(v))}
-                    </td>
-                    <td className="py-2.5 px-3 text-right tabular-nums text-[#181D24]">
-                      {formatMetricResult(row.completion, (v) => formatPct(v))}
-                    </td>
-                    <td className="py-2.5 px-3 text-right tabular-nums text-[#181D24]">
-                      {row.coverage.status === 'ok' ? (
-                        <div>
-                          <span>{formatPct(row.coverage.value!)}</span>{' '}
-                          <span className="text-[11px] text-[#646058]">
-                            ({formatCount(row.coverage.numerator)}/{formatCount(row.coverage.denominator)})
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-[#646058]">
-                          {formatMetricResult(row.coverage, (v) => formatPct(v))}
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-3 text-right tabular-nums text-[#48443D] whitespace-nowrap">
-                      {formatShortDate(row.lastDataIso)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Pagination for Batches */}
-        {level === 'centre' && totalBatches > BATCHES_PAGE_SIZE && (
-          <div className="flex items-center justify-between text-xs text-[#646058] px-1">
-            <span className="tabular-nums">
-              {safePage * BATCHES_PAGE_SIZE + 1}–
-              {Math.min((safePage + 1) * BATCHES_PAGE_SIZE, totalBatches)} of {totalBatches} batches
-            </span>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                disabled={safePage === 0}
-                onClick={() => setBatchPage((p) => Math.max(0, p - 1))}
-                className="px-2.5 py-1 rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] text-[#181D24] disabled:opacity-40 hover:border-[#0B4A7D] cursor-pointer disabled:cursor-not-allowed flex items-center gap-1"
-              >
-                <ChevronLeft size={13} aria-hidden="true" />
-                <span>Previous</span>
-              </button>
-              <button
-                type="button"
-                disabled={safePage >= totalPages - 1}
-                onClick={() => setBatchPage((p) => Math.min(totalPages - 1, p + 1))}
-                className="px-2.5 py-1 rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] text-[#181D24] disabled:opacity-40 hover:border-[#0B4A7D] cursor-pointer disabled:cursor-not-allowed flex items-center gap-1"
-              >
-                <span>Next</span>
-                <ChevronRight size={13} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
+      <div
+        className="inline-flex items-baseline justify-end gap-1.5 tabular-nums whitespace-nowrap"
+        title={`${formatCount(res.numerator)} of ${formatCount(res.denominator)} due`}
+      >
+        <span className={getStatusBadgeClass(st.tone)}>
+          {st.symbol && <span aria-hidden="true">{st.symbol}</span>}
+          <span>{formatPct(res.value)}</span>
+        </span>
+        {!isParent && vsParent !== null && (
+          <span className="text-[11px] text-[#646058]">{formatPtsDelta(vsParent)}</span>
         )}
       </div>
     );
-  }
+  };
 
-  // Render Area Table (States, Districts, Blocks, Centres)
-  if (!areaData) return null;
-  const { parentRow, children } = areaData;
-  const pinnedComparisonRows = children.filter((r) => pinnedIds.includes(r.id));
-  const moneyUntracked = hasUntrackedMoneyFilter(pulseFilters);
-  const levelColumnTitle =
-    level === 'india'
-      ? 'State'
-      : level === 'state'
-      ? 'District'
-      : level === 'district'
-      ? 'Block or zone'
-      : 'Centre';
+  const renderCostCell = (row: AreaSummaryRow) => {
+    if (areaModel.moneyUntracked || row.rowLevel === 'block' || row.rowLevel === 'centre') {
+      return <span className="text-[#646058]">{STATE_LABELS.notTracked}</span>;
+    }
+    if (row.isUnreached) {
+      return <span className="text-[#646058]">{STATE_LABELS.noProgramme}</span>;
+    }
+    const res = activeProgramme === 'micro-skilling' ? row.costMs : row.costLit;
+    const st =
+      activeProgramme === 'micro-skilling' ? row.costMsStatus : row.costLitStatus;
 
-  const renderSuccessCell = (res: MetricResult, isEmptyArea: boolean) => {
-    if (isEmptyArea) return <span className="text-[#646058]">{STATE_LABELS.noProgramme}</span>;
-    if (res.status === 'ok' && res.value !== null) {
+    if (res.status !== 'ok' || res.value === null) {
       return (
-        <div className="tabular-nums">
-          <span>{formatPct(res.value)}</span>
-          <div className="text-[10px] font-normal text-[#646058]">
-            {formatCount(res.numerator)} of {formatCount(res.denominator)} due
-          </div>
-        </div>
+        <span className="text-[#646058]">
+          {formatMetricResult(res, formatInrExact)}
+        </span>
       );
     }
     return (
-      <span className="text-[#646058]">
-        {formatMetricResult(res, (v) => formatPct(v))}
+      <span
+        className={`tabular-nums whitespace-nowrap ${getStatusBadgeClass(st.tone)}`}
+        title={`${formatCount(res.denominator)} succeeded · Cohort 1`}
+      >
+        {st.symbol && <span aria-hidden="true">{st.symbol}</span>}
+        <span>{formatInrExact(res.value)}</span>
       </span>
     );
   };
 
-  const renderCostCell = (res: MetricResult, isEmptyArea: boolean) => {
-    if (moneyUntracked) return <span className="text-[#646058]">{STATE_LABELS.notTracked}</span>;
-    if (isEmptyArea) return <span className="text-[#646058]">{STATE_LABELS.noProgramme}</span>;
-    if (res.status === 'ok' && res.value !== null) {
-      return (
-        <div className="tabular-nums">
-          <span>{formatInrExact(res.value)}</span>
-          <div className="text-[10px] font-normal text-[#646058]">Cohort 1</div>
-        </div>
-      );
-    }
+  const renderDataRow = (row: AreaSummaryRow, isExpandedChild: boolean) => {
+    const isPinned = pinnedIds.includes(row.id);
+    const disablePin = !isPinned && pinnedIds.length >= 3;
+    const isExpanded = !isExpandedChild && expandedIds.includes(row.id);
+    const expandedChildren = isExpanded
+      ? sortAreaRows(
+          buildInlineExpandedRows(
+            row,
+            allWomen,
+            pulseFilters,
+            areaModel.baselines,
+            hasActiveFilters
+          )
+        )
+      : [];
+
     return (
-      <span className="text-[#646058]">
-        {formatMetricResult(res, formatInrExact)}
-      </span>
+      <React.Fragment key={row.id}>
+        <tr
+          data-testid={`area-row-${row.id}`}
+          className={`h-11 border-b border-[#E5DFD3] last:border-b-0 transition-colors ${
+            row.isUnreached
+              ? 'bg-[#F7F4ED]/65 hover:bg-[#F7F4ED]'
+              : isExpandedChild
+              ? 'bg-[#FCFBF8]/60 hover:bg-[#F7F4ED]'
+              : 'hover:bg-[#F7F4ED]'
+          }`}
+        >
+          {/* 1. Area (Pin checkbox + Expand chevron inside cell + Drill button) */}
+          <td
+            className={`px-3 whitespace-nowrap ${isExpandedChild ? 'pl-8' : ''}`}
+          >
+            {row.isUnreached ? (
+              <div className="flex items-center gap-2">
+                <span className="font-medium text-[#181D24]">{row.label}</span>
+                <span className="px-1.5 py-0.2 rounded bg-[#EFECE4] border border-[#D5CEC0] text-[10px] font-medium text-[#48443D]">
+                  Estimate
+                </span>
+                <span className="text-[11px] text-[#646058] tabular-nums">
+                  {formatCount(row.unreachedEstimate)} unreached
+                </span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                {!isExpandedChild && (
+                  <input
+                    type="checkbox"
+                    checked={isPinned}
+                    disabled={disablePin}
+                    aria-label={`Compare ${row.label}`}
+                    onChange={() => togglePin(row.id)}
+                    className="rounded border-[#D5CEC0] text-[#0B4A7D] focus:ring-[#0B4A7D] cursor-pointer disabled:opacity-35 flex-shrink-0"
+                  />
+                )}
+                {!isExpandedChild && row.hasExpandableChildren ? (
+                  <button
+                    type="button"
+                    data-testid={`expand-${row.id}`}
+                    aria-expanded={isExpanded}
+                    aria-label={isExpanded ? `Collapse ${row.label}` : `Expand ${row.label}`}
+                    onClick={() => toggleExpand(row.id)}
+                    className="p-0.5 rounded text-[#646058] hover:text-[#181D24] hover:bg-[#EFECE3] cursor-pointer flex-shrink-0"
+                  >
+                    {isExpanded ? (
+                      <ChevronDown size={13} aria-hidden="true" />
+                    ) : (
+                      <ChevronRight size={13} aria-hidden="true" />
+                    )}
+                  </button>
+                ) : (
+                  <span className="w-4 inline-block flex-shrink-0" aria-hidden="true" />
+                )}
+                <button
+                  type="button"
+                  onClick={() => row.drillPlace && drillToPlace(row.drillPlace)}
+                  className="font-medium text-[#0B4A7D] hover:underline text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D] rounded"
+                  title={row.subLabel}
+                >
+                  {row.label}
+                </button>
+              </div>
+            )}
+          </td>
+
+          {/* 2. Flags */}
+          <td className="px-3 text-right tabular-nums">
+            {row.isUnreached ? (
+              <span className="text-[#646058]">—</span>
+            ) : (
+              <span className={getFlagBadgeClass(row.flagsRollup.status)}>
+                <span aria-hidden="true">{row.flagsRollup.symbol}</span>
+                <span>
+                  {row.flagsRollup.count > 0
+                    ? `${row.flagsRollup.count} inside`
+                    : 'None'}
+                </span>
+              </span>
+            )}
+          </td>
+
+          {/* 3. Women */}
+          <td className="px-3 text-right tabular-nums font-medium text-[#181D24]">
+            {row.isUnreached ? '0' : formatCount(row.enrolled.value)}
+          </td>
+
+          {/* 4. Completion */}
+          <td
+            className="px-3 text-right tabular-nums"
+            title={
+              row.isUnreached
+                ? undefined
+                : `${formatCount(row.completion.numerator)} of ${formatCount(
+                    row.completion.denominator
+                  )} completed`
+            }
+          >
+            {row.isUnreached ? (
+              <span className="text-[#646058]">{STATE_LABELS.noProgramme}</span>
+            ) : (
+              <span className={getStatusBadgeClass(row.completionStatus.tone)}>
+                {row.completionStatus.symbol && (
+                  <span aria-hidden="true">{row.completionStatus.symbol}</span>
+                )}
+                <span>{formatMetricResult(row.completion, (v) => formatPct(v))}</span>
+              </span>
+            )}
+          </td>
+
+          {/* 5. Follow-up */}
+          <td
+            className="px-3 text-right tabular-nums"
+            title={
+              row.isUnreached
+                ? undefined
+                : `${formatCount(row.coverage.numerator)} of ${formatCount(
+                    row.coverage.denominator
+                  )} due`
+            }
+          >
+            {row.isUnreached ? (
+              <span className="text-[#646058]">{STATE_LABELS.noProgramme}</span>
+            ) : (
+              <span className={getStatusBadgeClass(row.coverageStatus.tone)}>
+                {row.coverageStatus.symbol && (
+                  <span aria-hidden="true">{row.coverageStatus.symbol}</span>
+                )}
+                <span>{formatMetricResult(row.coverage, (v) => formatPct(v))}</span>
+              </span>
+            )}
+          </td>
+
+          {/* 6. Success */}
+          <td className="px-3 text-right">{renderSuccessCell(row, false)}</td>
+
+          {/* 7. Cost per success (States & Districts only) */}
+          {showCostCol && (
+            <td className="px-3 text-right">{renderCostCell(row)}</td>
+          )}
+        </tr>
+
+        {isExpanded &&
+          expandedChildren.map((childRow) => renderDataRow(childRow, true))}
+      </React.Fragment>
     );
   };
 
   return (
-    <div id="pulse-area-table" className="space-y-3">
+    <div id="pulse-area-table" className="space-y-3 w-full">
+      {/* Programme switch above table (when both programmes present; does not change filter) */}
+      {showProgrammeSwitch && (
+        <div className="flex items-center justify-between gap-2">
+          <div
+            role="group"
+            aria-label="Success and cost programme"
+            className="inline-flex items-center rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] p-0.5 text-xs"
+          >
+            <button
+              type="button"
+              data-testid="table-programme-micro"
+              onClick={() => onProgrammeChange('micro-skilling')}
+              className={`px-2.5 py-1 rounded-md font-medium cursor-pointer transition-colors ${
+                activeProgramme === 'micro-skilling'
+                  ? 'bg-[#0B4A7D] text-white'
+                  : 'text-[#48443D] hover:text-[#181D24]'
+              }`}
+            >
+              Micro-skilling
+            </button>
+            <button
+              type="button"
+              data-testid="table-programme-literacy"
+              onClick={() => onProgrammeChange('literacy')}
+              className={`px-2.5 py-1 rounded-md font-medium cursor-pointer transition-colors ${
+                activeProgramme === 'literacy'
+                  ? 'bg-[#0B4A7D] text-white'
+                  : 'text-[#48443D] hover:text-[#181D24]'
+              }`}
+            >
+              Literacy
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Pinned Sibling Comparison Strip (up to 3 rows) */}
       {pinnedComparisonRows.length > 0 && (
         <div
           data-testid="pinned-comparison-panel"
-          className="border border-[#E5DFD3] rounded-xl bg-[#FCFBF8] p-4 space-y-3"
+          className="border border-[#E5DFD3] rounded-xl bg-[#FCFBF8] p-3.5 space-y-2.5"
         >
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-[#181D24]">
@@ -842,61 +572,54 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
               <span>Clear</span>
             </button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E5DFD3]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 divide-y md:divide-y-0 md:divide-x divide-[#E5DFD3]">
             {pinnedComparisonRows.map((item) => (
-              <div key={item.id} className="pt-2 sm:pt-0 sm:pl-3 first:sm:pl-0 first:pt-0 space-y-1.5 text-xs">
+              <div
+                key={item.id}
+                className="pt-2 md:pt-0 md:pl-3 first:md:pl-0 first:pt-0 space-y-1 text-xs"
+              >
                 <div className="font-semibold text-[#181D24]">{item.label}</div>
                 <div className="grid grid-cols-2 gap-1 tabular-nums text-[11px]">
-                  <span className="text-[#646058]">Enrolled</span>
+                  <span className="text-[#646058]">Flags</span>
+                  <span className="text-right">
+                    <span className={getFlagBadgeClass(item.flagsRollup.status)}>
+                      {item.flagsRollup.label}
+                    </span>
+                  </span>
+                  <span className="text-[#646058]">Women</span>
                   <span className="text-right font-medium text-[#181D24]">
                     {formatCount(item.enrolled.value)}
                   </span>
                   <span className="text-[#646058]">Completion</span>
-                  <span className="text-right font-medium text-[#181D24]">
-                    {formatMetricResult(item.completion, (v) => formatPct(v))}
+                  <span className="text-right font-medium">
+                    <span className={getStatusBadgeClass(item.completionStatus.tone)}>
+                      {item.completionStatus.symbol && (
+                        <span aria-hidden="true">{item.completionStatus.symbol}</span>
+                      )}
+                      <span>
+                        {formatMetricResult(item.completion, (v) => formatPct(v))}
+                      </span>
+                    </span>
                   </span>
-                  <span className="text-[#646058]">Coverage</span>
-                  <span className="text-right font-medium text-[#181D24]">
-                    {formatMetricResult(item.coverage, (v) => formatPct(v))}
+                  <span className="text-[#646058]">Follow-up</span>
+                  <span className="text-right font-medium">
+                    <span className={getStatusBadgeClass(item.coverageStatus.tone)}>
+                      {item.coverageStatus.symbol && (
+                        <span aria-hidden="true">{item.coverageStatus.symbol}</span>
+                      )}
+                      <span>
+                        {formatMetricResult(item.coverage, (v) => formatPct(v))}
+                      </span>
+                    </span>
                   </span>
-                  {showMicroCol && (
+                  <span className="text-[#646058]">Success</span>
+                  <span className="text-right">{renderSuccessCell(item, true)}</span>
+                  {showCostCol && (
                     <>
-                      <span className="text-[#646058]">
-                        {showLitCol ? 'Micro-skilling' : 'Met success mark'}
-                      </span>
-                      <span className="text-right font-medium text-[#181D24]">
-                        {formatMetricResult(item.successMs, (v) => formatPct(v))}
-                      </span>
+                      <span className="text-[#646058]">Cost per success</span>
+                      <span className="text-right">{renderCostCell(item)}</span>
                     </>
                   )}
-                  {showLitCol && (
-                    <>
-                      <span className="text-[#646058]">
-                        {showMicroCol ? 'Literacy' : 'Met success mark'}
-                      </span>
-                      <span className="text-right font-medium text-[#181D24]">
-                        {formatMetricResult(item.successLit, (v) => formatPct(v))}
-                      </span>
-                    </>
-                  )}
-                  {showCostCols && (
-                    <>
-                      <span className="text-[#646058]">Cost / success</span>
-                      <span className="text-right font-medium text-[#181D24]">
-                        {moneyUntracked
-                          ? STATE_LABELS.notTracked
-                          : showMicroCol && !showLitCol
-                          ? formatMetricResult(item.costMs, formatInrExact)
-                          : showLitCol && !showMicroCol
-                          ? formatMetricResult(item.costLit, formatInrExact)
-                          : `${formatMetricResult(item.costMs, formatInrExact)} · ${formatMetricResult(item.costLit, formatInrExact)}`}
-                      </span>
-                    </>
-                  )}
-                  <span className="text-[#646058]">Open flags</span>
-                  <span className="text-right font-medium text-[#181D24]">
-                    {formatCount(item.flags.value)}
-                  </span>
                 </div>
               </div>
             ))}
@@ -904,308 +627,420 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
         </div>
       )}
 
-      {/* Main Full-Width Area Table */}
-      <div className="w-full overflow-x-auto border border-[#E5DFD3] rounded-xl bg-[#FCFBF8]">
-        <table className="w-full min-w-[820px] text-left border-collapse text-xs">
+      {/* Desktop Full-Width Table: 6 or 7 cols, zero horizontal scroll at >= 1280px, sticky header & parent row */}
+      <div className="hidden lg:block w-full max-h-[calc(100vh-300px)] overflow-y-auto overflow-x-hidden border border-[#E5DFD3] rounded-xl bg-[#FCFBF8]">
+        <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="border-b border-[#E5DFD3] bg-[#F7F4ED]">
-              <th scope="col" className="py-2.5 pl-2.5 pr-1.5 w-8 text-[11px] font-semibold uppercase tracking-wider text-[#646058]">
-                Pin
+            <tr className="h-[38px] border-b border-[#E5DFD3] bg-[#F7F4ED]">
+              <th
+                scope="col"
+                aria-sort={
+                  sortState.key === 'name'
+                    ? sortState.dir === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none'
+                }
+                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2"
+              >
+                <SortHeaderButton
+                  colKey="name"
+                  label="Area"
+                  sortState={sortState}
+                  onSort={toggleSort}
+                />
               </th>
               <th
                 scope="col"
-                aria-sort={sortState.key === 'name' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                className="py-2.5 px-2.5 sticky left-0 bg-[#F7F4ED] z-10"
+                aria-sort={
+                  sortState.key === 'flags'
+                    ? sortState.dir === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none'
+                }
+                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2 text-right"
               >
-                <SortHeaderButton {...headerSortProps} colKey="name" label={levelColumnTitle} />
+                <SortHeaderButton
+                  colKey="flags"
+                  label="Flags"
+                  alignRight
+                  sortState={sortState}
+                  onSort={toggleSort}
+                />
               </th>
               <th
                 scope="col"
-                aria-sort={sortState.key === 'enrolled' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                className="py-2.5 px-2.5 text-right"
+                aria-sort={
+                  sortState.key === 'enrolled'
+                    ? sortState.dir === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none'
+                }
+                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2 text-right"
               >
-                <SortHeaderButton {...headerSortProps} colKey="enrolled" label="Enrolled" alignRight />
+                <SortHeaderButton
+                  colKey="enrolled"
+                  label="Women"
+                  alignRight
+                  sortState={sortState}
+                  onSort={toggleSort}
+                />
               </th>
               <th
                 scope="col"
-                aria-sort={sortState.key === 'completion' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                className="py-2.5 px-2.5 text-right"
+                aria-sort={
+                  sortState.key === 'completion'
+                    ? sortState.dir === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none'
+                }
+                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2 text-right"
               >
-                <SortHeaderButton {...headerSortProps} colKey="completion" label="Completion" alignRight />
+                <SortHeaderButton
+                  colKey="completion"
+                  label="Completion"
+                  alignRight
+                  sortState={sortState}
+                  onSort={toggleSort}
+                />
               </th>
               <th
                 scope="col"
-                aria-sort={sortState.key === 'coverage' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                className="py-2.5 px-2.5 text-right"
+                aria-sort={
+                  sortState.key === 'coverage'
+                    ? sortState.dir === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none'
+                }
+                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2 text-right"
               >
-                <SortHeaderButton {...headerSortProps} colKey="coverage" label="Coverage" alignRight />
+                <SortHeaderButton
+                  colKey="coverage"
+                  label="Follow-up"
+                  alignRight
+                  sortState={sortState}
+                  onSort={toggleSort}
+                />
               </th>
-
-              {showMicroCol && (
+              <th
+                scope="col"
+                aria-sort={
+                  sortState.key === 'success'
+                    ? sortState.dir === 'asc'
+                      ? 'ascending'
+                      : 'descending'
+                    : 'none'
+                }
+                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2 text-right"
+              >
+                <SortHeaderButton
+                  colKey="success"
+                  label="Success"
+                  alignRight
+                  sortState={sortState}
+                  onSort={toggleSort}
+                />
+              </th>
+              {showCostCol && (
                 <th
                   scope="col"
-                  aria-sort={sortState.key === 'successMs' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="py-2.5 px-2.5 text-right"
+                  aria-sort={
+                    sortState.key === 'cost'
+                      ? sortState.dir === 'asc'
+                        ? 'ascending'
+                        : 'descending'
+                      : 'none'
+                  }
+                  className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2 text-right"
                 >
                   <SortHeaderButton
-                    {...headerSortProps}
-                    colKey="successMs"
-                    label={showLitCol ? 'Success · Micro' : 'Met success mark'}
+                    colKey="cost"
+                    label="Cost per success"
                     alignRight
+                    sortState={sortState}
+                    onSort={toggleSort}
                   />
                 </th>
               )}
-
-              {showLitCol && (
-                <th
-                  scope="col"
-                  aria-sort={sortState.key === 'successLit' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="py-2.5 px-2.5 text-right"
-                >
-                  <SortHeaderButton
-                    {...headerSortProps}
-                    colKey="successLit"
-                    label={showMicroCol ? 'Success · Literacy' : 'Met success mark'}
-                    alignRight
-                  />
-                </th>
-              )}
-
-              <th
-                scope="col"
-                aria-sort={sortState.key === 'vsParent' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                className="py-2.5 px-2.5 text-right"
-              >
-                <SortHeaderButton {...headerSortProps} colKey="vsParent" label="vs parent" alignRight />
-              </th>
-
-              {showCostCols && showMicroCol && (
-                <th
-                  scope="col"
-                  aria-sort={sortState.key === 'costMs' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="py-2.5 px-2.5 text-right"
-                >
-                  <SortHeaderButton
-                    {...headerSortProps}
-                    colKey="costMs"
-                    label={showLitCol ? 'Cost / success · Micro' : 'Cost per success'}
-                    alignRight
-                  />
-                </th>
-              )}
-
-              {showCostCols && showLitCol && (
-                <th
-                  scope="col"
-                  aria-sort={sortState.key === 'costLit' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                  className="py-2.5 px-2.5 text-right"
-                >
-                  <SortHeaderButton
-                    {...headerSortProps}
-                    colKey="costLit"
-                    label={showMicroCol ? 'Cost / success · Literacy' : 'Cost per success'}
-                    alignRight
-                  />
-                </th>
-              )}
-
-              <th
-                scope="col"
-                aria-sort={sortState.key === 'flags' ? (sortState.dir === 'asc' ? 'ascending' : 'descending') : 'none'}
-                className="py-2.5 px-2.5 text-right"
-              >
-                <SortHeaderButton {...headerSortProps} colKey="flags" label="Flags" alignRight />
-              </th>
             </tr>
           </thead>
 
           <tbody>
-            {/* Pinned Parent Total Row (Check 9: equals headline figures for that place) */}
+            {/* Sticky Pinned Parent Row (Check 9: matches headline figures for that place) */}
             <tr
               data-testid="pinned-parent-row"
-              className="border-b-2 border-[#D5CEC0] bg-[#EFECE3] font-semibold text-[#181D24]"
+              className="h-11 font-semibold text-[#181D24]"
             >
-              <td className="py-3 pl-3 pr-2 text-[#646058]">—</td>
-              <td className="py-3 px-3 sticky left-0 bg-[#EFECE3] z-10 whitespace-nowrap">
+              <td className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 whitespace-nowrap">
                 {parentRow.label}
               </td>
-              <td className="py-3 px-3 text-right tabular-nums">
+              <td className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-right tabular-nums">
+                <span className={getFlagBadgeClass(parentRow.flagsRollup.status)}>
+                  <span aria-hidden="true">{parentRow.flagsRollup.symbol}</span>
+                  <span>
+                    {parentRow.flagsRollup.count > 0
+                      ? `${parentRow.flagsRollup.count} inside`
+                      : 'None'}
+                  </span>
+                </span>
+              </td>
+              <td className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-right tabular-nums">
                 {formatCount(parentRow.enrolled.value)}
               </td>
-              <td className="py-3 px-3 text-right tabular-nums">
-                <div>{formatMetricResult(parentRow.completion, (v) => formatPct(v))}</div>
-                <div className="text-[10px] font-normal text-[#646058]">
-                  {formatCount(parentRow.completion.numerator)} completed
-                </div>
+              <td
+                className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-right tabular-nums"
+                title={`${formatCount(parentRow.completion.numerator)} completed`}
+              >
+                <span className={getStatusBadgeClass(parentRow.completionStatus.tone)}>
+                  {parentRow.completionStatus.symbol && (
+                    <span aria-hidden="true">{parentRow.completionStatus.symbol}</span>
+                  )}
+                  <span>
+                    {formatMetricResult(parentRow.completion, (v) => formatPct(v))}
+                  </span>
+                </span>
               </td>
-              <td className="py-3 px-3 text-right tabular-nums">
-                <div>{formatMetricResult(parentRow.coverage, (v) => formatPct(v))}</div>
-                <div className="text-[10px] font-normal text-[#646058]">
-                  {formatCount(parentRow.coverage.numerator)} followed up
-                </div>
+              <td
+                className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-right tabular-nums"
+                title={`${formatCount(parentRow.coverage.numerator)} followed up`}
+              >
+                <span className={getStatusBadgeClass(parentRow.coverageStatus.tone)}>
+                  {parentRow.coverageStatus.symbol && (
+                    <span aria-hidden="true">{parentRow.coverageStatus.symbol}</span>
+                  )}
+                  <span>
+                    {formatMetricResult(parentRow.coverage, (v) => formatPct(v))}
+                  </span>
+                </span>
               </td>
-              {showMicroCol && (
-                <td className="py-3 px-3 text-right">
-                  {renderSuccessCell(parentRow.successMs, false)}
-                </td>
-              )}
-              {showLitCol && (
-                <td className="py-3 px-3 text-right">
-                  {renderSuccessCell(parentRow.successLit, false)}
-                </td>
-              )}
-              <td className="py-3 px-3 text-right tabular-nums text-[#646058]">—</td>
-              {showCostCols && showMicroCol && (
-                <td className="py-3 px-3 text-right">
-                  {renderCostCell(parentRow.costMs, false)}
-                </td>
-              )}
-              {showCostCols && showLitCol && (
-                <td className="py-3 px-3 text-right">
-                  {renderCostCell(parentRow.costLit, false)}
-                </td>
-              )}
-              <td className="py-3 px-3 text-right tabular-nums">
-                {formatCount(parentRow.flags.value)}
+              <td className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-right">
+                {renderSuccessCell(parentRow, true)}
               </td>
+              {showCostCol && (
+                <td className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-right">
+                  {renderCostCell(parentRow)}
+                </td>
+              )}
             </tr>
 
-            {/* Child Rows */}
-            {children.map((row) => {
-              const isPinned = pinnedIds.includes(row.id);
-              const disablePin = !isPinned && pinnedIds.length >= 3;
-              const isHovered = highlightedId === row.id;
-
-              return (
-                <tr
-                  key={row.id}
-                  data-testid={`area-row-${row.id}`}
-                  onMouseEnter={() => onHoverArea(row.id)}
-                  onMouseLeave={() => onHoverArea(null)}
-                  className={`group border-b border-[#E5DFD3] last:border-b-0 transition-colors ${
-                    isHovered
-                      ? 'bg-[#E7F0F7]/70'
-                      : row.isUnreached
-                      ? 'bg-[#F7F4ED]/60 hover:bg-[#F7F4ED]'
-                      : 'hover:bg-[#F7F4ED]'
-                  }`}
-                >
-                  <td className="py-2.5 pl-2.5 pr-1.5">
-                    {row.isUnreached ? (
-                      <span className="text-[#646058]">—</span>
-                    ) : (
-                      <input
-                        type="checkbox"
-                        checked={isPinned}
-                        disabled={disablePin}
-                        aria-label={`Compare ${row.label}`}
-                        onChange={() => togglePin(row.id)}
-                        className="rounded border-[#D5CEC0] text-[#0B4A7D] focus:ring-[#0B4A7D] cursor-pointer disabled:opacity-35"
-                      />
-                    )}
-                  </td>
-                  <td
-                    className={`py-2.5 px-2.5 sticky left-0 z-10 whitespace-nowrap transition-colors ${
-                      isHovered
-                        ? 'bg-[#E7F0F7]'
-                        : row.isUnreached
-                        ? 'bg-[#F7F4ED]'
-                        : 'bg-[#FCFBF8] group-hover:bg-[#F7F4ED]'
-                    }`}
-                  >
-                    {row.isUnreached ? (
-                      <div>
-                        <span className="font-medium text-[#181D24]">{row.label}</span>
-                        <span className="ml-2 px-1.5 py-0.5 rounded bg-[#EFECE4] border border-[#D5CEC0] text-[10px] font-medium text-[#48443D]">
-                          Estimate
-                        </span>
-                        <div className="text-[11px] text-[#646058] tabular-nums">
-                          {formatCount(row.unreachedEstimate)} unreached
-                        </div>
-                      </div>
-                    ) : (
-                      <div>
-                        <button
-                          type="button"
-                          onClick={() => row.drillPlace && drillToPlace(row.drillPlace)}
-                          className="font-medium text-[#0B4A7D] hover:underline text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D] rounded"
-                        >
-                          {row.label}
-                        </button>
-                        {row.subLabel && (
-                          <div className="text-[10px] text-[#646058]">{row.subLabel}</div>
-                        )}
-                      </div>
-                    )}
-                  </td>
-
-                  <td className="py-2.5 px-3 text-right tabular-nums font-medium text-[#181D24]">
-                    {row.isUnreached ? '0' : formatCount(row.enrolled.value)}
-                  </td>
-
-                  <td className="py-2.5 px-3 text-right tabular-nums text-[#181D24]">
-                    {row.isUnreached ? (
-                      <span className="text-[#646058]">{STATE_LABELS.noProgramme}</span>
-                    ) : (
-                      formatMetricResult(row.completion, (v) => formatPct(v))
-                    )}
-                  </td>
-
-                  <td className="py-2.5 px-3 text-right tabular-nums text-[#181D24]">
-                    {row.isUnreached ? (
-                      <span className="text-[#646058]">{STATE_LABELS.noProgramme}</span>
-                    ) : (
-                      formatMetricResult(row.coverage, (v) => formatPct(v))
-                    )}
-                  </td>
-
-                  {showMicroCol && (
-                    <td className="py-2.5 px-3 text-right text-[#181D24]">
-                      {renderSuccessCell(row.successMs, row.isUnreached)}
-                    </td>
-                  )}
-
-                  {showLitCol && (
-                    <td className="py-2.5 px-3 text-right text-[#181D24]">
-                      {renderSuccessCell(row.successLit, row.isUnreached)}
-                    </td>
-                  )}
-
-                  <td className="py-2.5 px-3 text-right text-[#181D24]">
-                    {row.isUnreached ? (
-                      <span className="text-[#646058]">—</span>
-                    ) : (
-                      renderVsParentCell(
-                        row.vsParentMs,
-                        row.vsParentLit,
-                        showMicroCol,
-                        showLitCol,
-                        row.successMs,
-                        row.successLit
-                      )
-                    )}
-                  </td>
-
-                  {showCostCols && showMicroCol && (
-                    <td className="py-2.5 px-3 text-right text-[#181D24]">
-                      {renderCostCell(row.costMs, row.isUnreached)}
-                    </td>
-                  )}
-
-                  {showCostCols && showLitCol && (
-                    <td className="py-2.5 px-3 text-right text-[#181D24]">
-                      {renderCostCell(row.costLit, row.isUnreached)}
-                    </td>
-                  )}
-
-                  <td className="py-2.5 px-3 text-right tabular-nums text-[#181D24]">
-                    {row.isUnreached ? '0' : formatCount(row.flags.value)}
-                  </td>
-                </tr>
-              );
-            })}
+            {sortedChildren.map((row) => renderDataRow(row, false))}
           </tbody>
         </table>
+      </div>
+
+      {/* Mobile (< 1024px) Stacked Area Cards */}
+      <div className="lg:hidden space-y-2.5">
+        <div
+          data-testid="mobile-pinned-parent-card"
+          className="rounded-xl border border-[#D5CEC0] bg-[#EFECE3] p-3 text-xs space-y-2"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-semibold text-[#181D24]">{parentRow.label}</span>
+            <span className={getFlagBadgeClass(parentRow.flagsRollup.status)}>
+              {parentRow.flagsRollup.label}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5 tabular-nums text-[11px]">
+            <span className="text-[#646058]">Women</span>
+            <span className="text-right font-semibold text-[#181D24]">
+              {formatCount(parentRow.enrolled.value)}
+            </span>
+            <span className="text-[#646058]">Completion</span>
+            <span className="text-right">
+              <span className={getStatusBadgeClass(parentRow.completionStatus.tone)}>
+                {parentRow.completionStatus.symbol && (
+                  <span aria-hidden="true">{parentRow.completionStatus.symbol}</span>
+                )}
+                <span>
+                  {formatMetricResult(parentRow.completion, (v) => formatPct(v))}
+                </span>
+              </span>
+            </span>
+            <span className="text-[#646058]">Follow-up</span>
+            <span className="text-right">
+              <span className={getStatusBadgeClass(parentRow.coverageStatus.tone)}>
+                {parentRow.coverageStatus.symbol && (
+                  <span aria-hidden="true">{parentRow.coverageStatus.symbol}</span>
+                )}
+                <span>
+                  {formatMetricResult(parentRow.coverage, (v) => formatPct(v))}
+                </span>
+              </span>
+            </span>
+            <span className="text-[#646058]">Success</span>
+            <span className="text-right">{renderSuccessCell(parentRow, true)}</span>
+            {showCostCol && (
+              <>
+                <span className="text-[#646058]">Cost per success</span>
+                <span className="text-right">{renderCostCell(parentRow)}</span>
+              </>
+            )}
+          </div>
+        </div>
+
+        {sortedChildren.map((row) => {
+          const isPinned = pinnedIds.includes(row.id);
+          const disablePin = !isPinned && pinnedIds.length >= 3;
+          const isExpanded = expandedIds.includes(row.id);
+          const expandedChildren = isExpanded
+            ? sortAreaRows(
+                buildInlineExpandedRows(
+                  row,
+                  allWomen,
+                  pulseFilters,
+                  areaModel.baselines,
+                  hasActiveFilters
+                )
+              )
+            : [];
+
+          return (
+            <div
+              key={row.id}
+              data-testid={`mobile-area-card-${row.id}`}
+              className={`rounded-xl border p-3 text-xs space-y-2 ${
+                row.isUnreached
+                  ? 'border-[#D5CEC0] bg-[#F7F4ED]/70'
+                  : 'border-[#E5DFD3] bg-[#FCFBF8]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  {!row.isUnreached && (
+                    <input
+                      type="checkbox"
+                      checked={isPinned}
+                      disabled={disablePin}
+                      aria-label={`Compare ${row.label}`}
+                      onChange={() => togglePin(row.id)}
+                      className="rounded border-[#D5CEC0] text-[#0B4A7D]"
+                    />
+                  )}
+                  {row.hasExpandableChildren && !row.isUnreached && (
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      aria-label={isExpanded ? `Collapse ${row.label}` : `Expand ${row.label}`}
+                      onClick={() => toggleExpand(row.id)}
+                      className="p-0.5 rounded text-[#646058] hover:bg-[#EFECE3]"
+                    >
+                      {isExpanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+                    </button>
+                  )}
+                  {row.drillPlace ? (
+                    <button
+                      type="button"
+                      onClick={() => drillToPlace(row.drillPlace)}
+                      className="font-semibold text-[#0B4A7D] hover:underline truncate cursor-pointer"
+                    >
+                      {row.label}
+                    </button>
+                  ) : (
+                    <span className="font-semibold text-[#181D24] truncate">{row.label}</span>
+                  )}
+                  {row.isUnreached && (
+                    <span className="px-1.5 py-0.2 rounded bg-[#EFECE4] border border-[#D5CEC0] text-[10px]">
+                      Estimate
+                    </span>
+                  )}
+                </div>
+
+                {!row.isUnreached && (
+                  <span className={getFlagBadgeClass(row.flagsRollup.status)}>
+                    {row.flagsRollup.label}
+                  </span>
+                )}
+              </div>
+
+              {row.isUnreached ? (
+                <div className="text-[11px] text-[#48443D] tabular-nums">
+                  {formatCount(row.unreachedEstimate)} unreached · {STATE_LABELS.noProgramme}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-1.5 tabular-nums text-[11px]">
+                  <span className="text-[#646058]">Women</span>
+                  <span className="text-right font-medium text-[#181D24]">
+                    {formatCount(row.enrolled.value)}
+                  </span>
+                  <span className="text-[#646058]">Completion</span>
+                  <span className="text-right">
+                    <span className={getStatusBadgeClass(row.completionStatus.tone)}>
+                      {row.completionStatus.symbol && (
+                        <span aria-hidden="true">{row.completionStatus.symbol}</span>
+                      )}
+                      <span>
+                        {formatMetricResult(row.completion, (v) => formatPct(v))}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="text-[#646058]">Follow-up</span>
+                  <span className="text-right">
+                    <span className={getStatusBadgeClass(row.coverageStatus.tone)}>
+                      {row.coverageStatus.symbol && (
+                        <span aria-hidden="true">{row.coverageStatus.symbol}</span>
+                      )}
+                      <span>
+                        {formatMetricResult(row.coverage, (v) => formatPct(v))}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="text-[#646058]">Success</span>
+                  <span className="text-right">{renderSuccessCell(row, false)}</span>
+                  {showCostCol && (
+                    <>
+                      <span className="text-[#646058]">Cost per success</span>
+                      <span className="text-right">{renderCostCell(row)}</span>
+                    </>
+                  )}
+                </div>
+              )}
+
+              {isExpanded && expandedChildren.length > 0 && (
+                <div className="pt-2 border-t border-[#E5DFD3] space-y-1.5">
+                  {expandedChildren.map((child) => (
+                    <div
+                      key={child.id}
+                      className="rounded-lg border border-[#E5DFD3] bg-[#F7F4ED] px-2.5 py-2 flex items-center justify-between gap-2 text-[11px]"
+                    >
+                      <div className="min-w-0">
+                        {child.drillPlace ? (
+                          <button
+                            type="button"
+                            onClick={() => drillToPlace(child.drillPlace)}
+                            className="font-medium text-[#0B4A7D] hover:underline truncate cursor-pointer"
+                          >
+                            {child.label}
+                          </button>
+                        ) : (
+                          <span className="font-medium text-[#181D24] truncate">
+                            {child.label} · Estimate
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 flex-shrink-0 tabular-nums">
+                        {!child.isUnreached && (
+                          <span className={getFlagBadgeClass(child.flagsRollup.status)}>
+                            <span aria-hidden="true">{child.flagsRollup.symbol}</span>
+                            <span>
+                              {child.flagsRollup.count > 0
+                                ? child.flagsRollup.count
+                                : 'None'}
+                            </span>
+                          </span>
+                        )}
+                        <span>{renderSuccessCell(child, false)}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

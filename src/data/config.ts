@@ -23,6 +23,10 @@ export const M6_OFFSET_DAYS = 180;
 export const FOLLOWUP_GRACE_DAYS = 30;
 export const MIN_N = 20;
 
+export const NEAR_LIMIT_POINTS = 0.03;
+export const SUCCESS_BELOW_AVERAGE_POINTS = 0.05;
+export const COST_ABOVE_AVERAGE_SHARE = 0.15;
+
 export const REAL_INCOME_RISE_FOR_SUCCESS = 0.10;
 
 export const PRICE_RISE: Record<CohortNumber, number> = {

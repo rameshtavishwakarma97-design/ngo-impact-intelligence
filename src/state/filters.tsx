@@ -209,17 +209,24 @@ export function combinePlaceAndFilters(
   };
 }
 
+export type PulseView = 'map' | 'table' | 'attention';
+
 interface ParsedUrlState {
   screen: string;
   place: string | null;
+  view: PulseView | null;
   filters: FilterState;
 }
+
+const VALID_VIEWS = new Set<string>(['map', 'table', 'attention']);
 
 export function parseUrlState(search: string, hash = ''): ParsedUrlState {
   const params = new URLSearchParams(search);
   const hashScreen = hash ? hash.replace('#', '') : '';
   const screen = params.get('screen') || hashScreen || 'geographic';
   const resolvedPlace = resolvePlace(params.get('place'));
+  const viewRaw = params.get('view');
+  const view: PulseView | null = viewRaw && VALID_VIEWS.has(viewRaw) ? (viewRaw as PulseView) : null;
 
   const progParam = params.get('programme');
   const programme: FilterState['programme'] =
@@ -262,6 +269,7 @@ export function parseUrlState(search: string, hash = ''): ParsedUrlState {
   return {
     screen,
     place: resolvedPlace.raw,
+    view,
     filters: {
       programme,
       partnerIds,
@@ -281,6 +289,9 @@ export function serializeUrlState(state: ParsedUrlState): string {
   }
   if (state.place) {
     params.set('place', state.place);
+  }
+  if (state.view) {
+    params.set('view', state.view);
   }
   if (state.filters.programme !== 'all') {
     params.set('programme', state.filters.programme);
@@ -312,12 +323,14 @@ export interface FiltersContextValue {
   screen: string;
   setScreen: (screen: string) => void;
   place: string | null;
+  view: PulseView;
+  setView: (view: PulseView) => void;
   resolvedPlace: ResolvedPlace;
   breadcrumbs: BreadcrumbItem[];
   filters: FilterState;
   pulseFilters: PulseFilters;
   hasActiveFilters: boolean;
-  drillToPlace: (nextPlace: string | null) => void;
+  drillToPlace: (nextPlace: string | null, nextView?: PulseView) => void;
   updateFilters: (patch: Partial<FilterState>) => void;
   togglePartner: (partnerId: PartnerId) => void;
   toggleCohort: (cohort: CohortNumber) => void;
@@ -342,13 +355,26 @@ export const FiltersProvider: React.FC<{
 }> = ({ children }) => {
   const [urlState, setUrlState] = useState<ParsedUrlState>(() => {
     if (typeof window === 'undefined') {
-      return { screen: 'geographic', place: null, filters: DEFAULT_FILTER_STATE };
+      return { screen: 'geographic', place: null, view: null, filters: DEFAULT_FILTER_STATE };
     }
     return parseUrlState(window.location.search, window.location.hash);
   });
 
+  const [isNarrowViewport, setIsNarrowViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 1024 : false
+  );
+
+  useEffect(() => {
+    const onResize = () => setIsNarrowViewport(window.innerWidth < 1024);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   const urlStateRef = useRef<ParsedUrlState>(urlState);
-  urlStateRef.current = urlState;
+
+  useEffect(() => {
+    urlStateRef.current = urlState;
+  }, [urlState]);
 
   const [women, setWomen] = useState<Woman[] | null>(() => cachedWomen);
 
@@ -398,11 +424,21 @@ export const FiltersProvider: React.FC<{
 
   // Drilling adds a history entry (pushState)
   const drillToPlace = useCallback(
-    (nextPlace: string | null) => {
+    (nextPlace: string | null, nextView?: PulseView) => {
       const prev = urlStateRef.current;
       const normalized = resolvePlace(nextPlace).raw;
-      if (prev.place === normalized) return;
-      commitUrl({ ...prev, place: normalized }, 'push');
+      const resolvedNextView = nextView ?? prev.view;
+      if (prev.place === normalized && prev.view === resolvedNextView) return;
+      commitUrl({ ...prev, place: normalized, view: resolvedNextView }, 'push');
+    },
+    [commitUrl]
+  );
+
+  const setView = useCallback(
+    (nextView: PulseView) => {
+      const prev = urlStateRef.current;
+      if (prev.view === nextView) return;
+      commitUrl({ ...prev, view: nextView }, 'push');
     },
     [commitUrl]
   );
@@ -490,10 +526,14 @@ export const FiltersProvider: React.FC<{
     [urlState.filters]
   );
 
+  const activeView: PulseView = urlState.view ?? (isNarrowViewport ? 'table' : 'map');
+
   const value: FiltersContextValue = {
     screen: urlState.screen,
     setScreen,
     place: urlState.place,
+    view: activeView,
+    setView,
     resolvedPlace,
     breadcrumbs,
     filters: urlState.filters,
