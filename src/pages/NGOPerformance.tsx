@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { PARTNERS } from '../data/config';
 import {
-  type AttentionFlag,
   type GrantFigures,
   type MetricResult,
   comparisonFilters,
@@ -16,7 +15,9 @@ import { CENTRES } from '../data/reference';
 import { BeforeAfterBlock } from '../components/partners/BeforeAfterBlock';
 import { type PartnerColumn, PartnerTable } from '../components/partners/PartnerTable';
 import { DeliveryBlock } from '../components/partners/DeliveryBlock';
-import { Key, MARK, NameCell, type Row, SECONDARY, Section, Sub } from '../components/partners/shared';
+import { FlagTable } from '../components/partners/FlagTable';
+import { NgoView } from '../components/partners/NgoView';
+import { FlagCell, Key, MARK, NameCell, OpenNgo, type Row, SECONDARY, Section, Sub } from '../components/partners/shared';
 import { SharedFilters } from '../components/programmes/SharedFilters';
 import { DEFINITIONS, InfoButton, OutcomeScreen } from '../components/programmes/parts';
 import { useProgrammeData } from '../components/programmes/useProgrammeData';
@@ -83,30 +84,11 @@ const Measure: React.FC<{
   );
 };
 
-const FlagCell: React.FC<{ flags: AttentionFlag[] }> = ({ flags }) => {
-  const rollup = rollupFlagsForScope(flags);
-  if (rollup.status === 'none') {
-    return (
-      <span className={`whitespace-nowrap ${SECONDARY}`}>
-        <span aria-hidden="true">✓ </span>None
-      </span>
-    );
-  }
-  const mark = MARK[rollup.status];
-  return (
-    <span className={`whitespace-nowrap rounded px-1.5 py-0.5 font-semibold ${mark.className}`}>
-      <span aria-hidden="true">{mark.symbol} </span>
-      {rollup.count}
-      <span className="sr-only"> open flags</span>
-    </span>
-  );
-};
-
 const info = (label: string, line: string) => <InfoButton label={label} lines={[line]} />;
 
 export const NGOPerformance: React.FC = () => {
   const data = useProgrammeData();
-  const { women, pulseFilters, resolvedPlace } = useFilters();
+  const { women, pulseFilters, resolvedPlace, ngo, openNgo } = useFilters();
   const ledger = useLedger();
   const { programme, isMicro } = data;
   const filters = useMemo(() => ({ ...pulseFilters, programme }), [pulseFilters, programme]);
@@ -258,37 +240,9 @@ export const NGOPerformance: React.FC = () => {
     },
   ];
 
-  const flagGroups = groups
-    .map(({ partnerId }) => ({
-      key: partnerId,
-      rows: openFlags
-        .filter((f) => f.partnerId === partnerId)
-        .sort((a, b) => Number(b.severity === 'red') - Number(a.severity === 'red')),
-    }))
-    .filter((g) => g.rows.length > 0);
-
-  const flagColumns: PartnerColumn<AttentionFlag>[] = [
-    { label: 'NGO', width: '20%', render: (f) => <span className="font-semibold">{PARTNERS[f.partnerId].displayName}</span> },
-    {
-      label: 'Flag',
-      width: '22%',
-      render: (f) => (
-        <span className={`rounded px-1.5 py-0.5 font-medium ${MARK[f.severity].className}`}>
-          <span aria-hidden="true">{MARK[f.severity].symbol} </span>
-          {f.rule}
-        </span>
-      ),
-    },
-    { label: 'Where', width: '26%', render: (f) => f.where },
-    { label: 'Value', align: 'right', width: '11%', render: (f) => f.valueLabel },
-    { label: 'Limit', align: 'right', width: '12%', render: (f) => <span className={SECONDARY}>{f.limitLabel}</span> },
-    {
-      label: 'Days open',
-      align: 'right',
-      width: '9%',
-      render: (f) => `${f.daysOpen}${f.daysOpenIsMinimum ? '+' : ''}`,
-    },
-  ];
+  // The URL may name an NGO the programme or filters leave out; then show all.
+  const openId = groups.some((g) => g.partnerId === ngo) ? ngo : null;
+  const opened = rowGroups.find((g) => g.key === openId);
 
   return (
     // Dark theme: the app shell stays light, so the page carries its own background.
@@ -298,6 +252,25 @@ export const NGOPerformance: React.FC = () => {
       </section>
 
       <OutcomeScreen title="NGO partners" data={data}>
+        <nav aria-label="NGO shown" className="flex flex-wrap gap-1.5">
+          {[null, ...groups.map((g) => g.partnerId)].map((id) => (
+            <button
+              key={id ?? 'all'}
+              type="button"
+              aria-current={id === openId ? 'page' : undefined}
+              onClick={() => id !== openId && openNgo(id)}
+              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                id === openId
+                  ? 'border-transparent bg-[var(--accent)] text-white'
+                  : 'border-[var(--border-visible)] bg-[var(--surface-card)] text-[var(--text-secondary)]'
+              }`}
+            >
+              {id ? PARTNERS[id].displayName : 'All NGOs'}
+            </button>
+          ))}
+        </nav>
+
+        <OpenNgo.Provider value={openId ? null : openNgo}>
         <Section
           id="grant-result"
           title="Grant and result"
@@ -315,33 +288,41 @@ export const NGOPerformance: React.FC = () => {
             caption="Grant and result by NGO and district"
             testId="grant-table"
             columns={columns}
-            groups={allGroups}
+            groups={openId ? allGroups.filter((g) => g.key === 'all' || g.key === openId) : allGroups}
             rowKey={(r) => r.key}
             isReference={(r) => r.level === 'reference'}
           />
         </Section>
 
-        <BeforeAfterBlock women={women ?? []} groups={allGroups} isMicro={isMicro} />
-
-        <DeliveryBlock women={women ?? []} groups={allGroups} isMicro={isMicro} />
-
-        <Section
-          id="open-flags"
-          title="Open flags"
-          legend={<span>{formatCount(openFlags.length)} across all NGOs shown</span>}
-        >
-          {flagGroups.length === 0 ? (
-            <div className={`text-[13px] ${SECONDARY}`}>None</div>
-          ) : (
-            <PartnerTable
-              caption="Open flags by NGO"
-              testId="partner-flags"
-              columns={flagColumns}
-              groups={flagGroups}
-              rowKey={(f) => f.id}
-            />
-          )}
-        </Section>
+        {opened && openId ? (
+          <NgoView
+            partnerId={openId}
+            programme={programme}
+            women={women ?? []}
+            rows={opened.rows}
+            successAll={all.success}
+            flags={openFlags.filter((f) => f.partnerId === openId)}
+            tranches={ledger.tranches.filter(
+              (t) =>
+                t.partnerId === openId &&
+                t.programme === programme &&
+                (!resolvedPlace.districtId || t.districtId === resolvedPlace.districtId)
+            )}
+          />
+        ) : (
+          <>
+            <BeforeAfterBlock women={women ?? []} groups={allGroups} isMicro={isMicro} />
+            <DeliveryBlock women={women ?? []} groups={allGroups} isMicro={isMicro} />
+            <Section
+              id="open-flags"
+              title="Open flags"
+              legend={<span>{formatCount(openFlags.length)} across all NGOs shown</span>}
+            >
+              <FlagTable flags={openFlags} withNgo />
+            </Section>
+          </>
+        )}
+        </OpenNgo.Provider>
       </OutcomeScreen>
     </div>
   );

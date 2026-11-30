@@ -216,6 +216,8 @@ interface ParsedUrlState {
   place: string | null;
   view: PulseView | null;
   filters: FilterState;
+  /** The NGO opened on NGO Partners. */
+  ngo?: PartnerId | null;
 }
 
 const VALID_VIEWS = new Set<string>(['map', 'table', 'attention']);
@@ -266,8 +268,12 @@ export function parseUrlState(search: string, hash = ''): ParsedUrlState {
   const hasSmartphone: boolean | null =
     smartphoneRaw === 'yes' ? true : smartphoneRaw === 'no' ? false : null;
 
+  const ngoParam = params.get('ngo');
+  const ngo = ngoParam && ngoParam in PARTNERS ? (ngoParam as PartnerId) : null;
+
   return {
     screen,
+    ngo,
     place: resolvedPlace.raw,
     view,
     filters: {
@@ -292,6 +298,9 @@ export function serializeUrlState(state: ParsedUrlState): string {
   }
   if (state.view) {
     params.set('view', state.view);
+  }
+  if (state.screen === 'ngo' && state.ngo) {
+    params.set('ngo', state.ngo);
   }
   if (state.filters.programme !== 'all') {
     params.set('programme', state.filters.programme);
@@ -337,6 +346,10 @@ export interface FiltersContextValue {
   resetFilters: () => void;
   women: Woman[] | null;
   isLoadingWomen: boolean;
+  ngo: PartnerId | null;
+  openNgo: (partnerId: PartnerId | null) => void;
+  /** Another tab, narrowed to one NGO and place, as a single history entry. */
+  openIn: (screen: string, target: { partnerId: PartnerId; place: string | null; view?: PulseView }) => void;
 }
 
 const FiltersContext = createContext<FiltersContextValue | null>(null);
@@ -417,7 +430,7 @@ export const FiltersProvider: React.FC<{
     (nextScreen: string) => {
       const prev = urlStateRef.current;
       if (prev.screen === nextScreen) return;
-      commitUrl({ ...prev, screen: nextScreen }, 'push');
+      commitUrl({ ...prev, screen: nextScreen, ngo: null }, 'push');
     },
     [commitUrl]
   );
@@ -430,6 +443,31 @@ export const FiltersProvider: React.FC<{
       const resolvedNextView = nextView ?? prev.view;
       if (prev.place === normalized && prev.view === resolvedNextView) return;
       commitUrl({ ...prev, place: normalized, view: resolvedNextView }, 'push');
+    },
+    [commitUrl]
+  );
+
+  const openNgo = useCallback(
+    (partnerId: PartnerId | null) => {
+      commitUrl({ ...urlStateRef.current, ngo: partnerId }, 'push');
+    },
+    [commitUrl]
+  );
+
+  const openIn = useCallback<FiltersContextValue['openIn']>(
+    (screen, { partnerId, place, view }) => {
+      const prev = urlStateRef.current;
+      commitUrl(
+        {
+          ...prev,
+          screen,
+          ngo: null,
+          place: resolvePlace(place).raw,
+          view: view ?? prev.view,
+          filters: { ...prev.filters, partnerIds: [partnerId] },
+        },
+        'push'
+      );
     },
     [commitUrl]
   );
@@ -531,6 +569,9 @@ export const FiltersProvider: React.FC<{
   const value: FiltersContextValue = {
     screen: urlState.screen,
     setScreen,
+    ngo: urlState.ngo ?? null,
+    openNgo,
+    openIn,
     place: urlState.place,
     view: activeView,
     setView,
