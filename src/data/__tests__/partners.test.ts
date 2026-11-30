@@ -7,8 +7,8 @@ import {
   getCompletion,
   getCostPerSuccessfulWoman,
   getFollowUpCoverage,
+  getPartnerGrantGroups,
   getPartnerSummary,
-  getProjectedSuccesses,
   getStagesOfDue,
   getSuccessMicroSkilling,
 } from '../metrics';
@@ -50,9 +50,17 @@ describe('NGO Partners', () => {
     expect(Object.values(bands.counts).reduce((a, b) => a + b, 0)).toBe(bands.batches);
   });
 
-  it('projects nothing when cost is unavailable', () => {
-    expect(getProjectedSuccesses(1e7, { value: null, numerator: 0, denominator: 0, status: 'not_tracked' })).toBeNull();
-    expect(getProjectedSuccesses(1e7, { value: 10000, numerator: 1, denominator: 1, status: 'ok' })).toBe(1000);
+  it('adds district grants up to the NGO, and price divided by success gives cost', () => {
+    const groups = getPartnerGrantGroups(WOMEN, GRANTS, {}, 'micro-skilling');
+    expect(groups.map((g) => g.districts.length)).toEqual([1, 2, 2, 1]);
+    for (const { total, districts } of groups) {
+      expect(districts.reduce((n, d) => n + d.figures.women.value!, 0)).toBe(total.women.value);
+      expect(districts.reduce((n, d) => n + d.figures.committed.value!, 0)).toBe(total.committed.value);
+      for (const f of [total, ...districts.map((d) => d.figures)]) {
+        const implied = f.pricePerWoman.value! / f.success.value!;
+        expect(Math.abs(implied / f.cost.value! - 1)).toBeLessThan(0.01);
+      }
+    }
   });
 });
 

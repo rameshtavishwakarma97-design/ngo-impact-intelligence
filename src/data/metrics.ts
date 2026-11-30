@@ -1551,8 +1551,77 @@ export function getBatchCompletionBands(women: readonly Woman[], asOf: string = 
 }
 
 /** What-if only: assumes the cohort 1 cost per successful woman holds at any budget. */
-export function getProjectedSuccesses(budgetInr: number, cost: MetricResult): number | null {
-  return cost.status === 'ok' && cost.value ? Math.floor(budgetInr / cost.value) : null;
+/** Money and result for one NGO, one of its district grants, or all NGOs. */
+export interface GrantFigures {
+  women: MetricResult;
+  committed: MetricResult;
+  utilised: MetricResult;
+  utilisedShare: MetricResult;
+  pricePerWoman: MetricResult;
+  success: MetricResult;
+  successSurveyed: MetricResult;
+  cost: MetricResult;
+}
+
+export function getGrantFigures(
+  allWomen: readonly Woman[],
+  grants: readonly GrantRecord[],
+  filters: PulseFilters,
+  programme: ProgrammeId
+): GrantFigures {
+  const own: PulseFilters = { ...filters, programme };
+  const rows = filterWomen(allWomen, own);
+  const committed = getCommittedMoney(grants, own);
+  const utilised = getUtilisedMoney(grants, own);
+
+  // A money figure divided by something, keeping the reason when it cannot be shown.
+  const per = (money: MetricResult, by: number | null, minimum: number): MetricResult => {
+    const base = { numerator: money.value, denominator: by };
+    if (money.status !== 'ok') return { ...base, value: null, status: money.status };
+    if (!by) return { ...base, value: null, status: 'none' };
+    if (by < minimum) return { ...base, value: null, status: 'too_few' };
+    return { ...base, value: money.value! / by, status: 'ok' };
+  };
+
+  return {
+    women: getEnrolled(rows),
+    committed,
+    utilised,
+    utilisedShare: per(utilised, committed.value, 1),
+    pricePerWoman: per(committed, rows.length, MIN_N),
+    success: getSuccess(rows, programme),
+    successSurveyed: getSuccessAmongSurveyed(rows, programme),
+    cost: getCostPerSuccessfulWoman(allWomen, grants, own, programme),
+  };
+}
+
+export interface PartnerGrantGroup {
+  partnerId: PartnerId;
+  total: GrantFigures;
+  districts: { districtId: string; districtName: string; figures: GrantFigures }[];
+}
+
+/** One group per NGO with women in scope, holding each of its district grants. */
+export function getPartnerGrantGroups(
+  allWomen: readonly Woman[],
+  grants: readonly GrantRecord[],
+  filters: PulseFilters,
+  programme: ProgrammeId
+): PartnerGrantGroup[] {
+  const present = new Set(filterWomen(allWomen, { ...filters, programme }).map((w) => w.partnerId));
+  return (Object.keys(PARTNERS) as PartnerId[])
+    .filter((id) => present.has(id))
+    .map((partnerId) => {
+      const own: PulseFilters = { ...filters, programme, partnerIds: [partnerId] };
+      const districts = filterGrants(grants, own)
+        .map(({ districtId, districtName }) => ({
+          districtId,
+          districtName,
+          figures: getGrantFigures(allWomen, grants, { ...own, district: districtId }, programme),
+        }))
+        .filter((d) => d.figures.women.value);
+      return { partnerId, total: getGrantFigures(allWomen, grants, own, programme), districts };
+    });
 }
 
 // ─── TRAINING AND INTAKE ─────────────────────────────────────────────────────
