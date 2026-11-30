@@ -58,24 +58,6 @@ export interface PulseFilters {
   hasSmartphone?: boolean | null;
 }
 
-function matchStateName(filterState: string, stateName: string): boolean {
-  if (filterState === stateName) return true;
-  const matched = STATES.find((s) => s.id === filterState || s.code === filterState);
-  return matched ? matched.name === stateName : false;
-}
-
-function matchDistrictName(filterDistrict: string, districtName: string): boolean {
-  if (filterDistrict === districtName) return true;
-  const matched = DISTRICTS.find((d) => d.id === filterDistrict || d.code === filterDistrict);
-  return matched ? matched.name === districtName : false;
-}
-
-function matchBlockName(filterBlock: string, blockName: string): boolean {
-  if (filterBlock === blockName) return true;
-  const matched = BLOCKS.find((b) => b.id === filterBlock);
-  return matched ? matched.name === blockName : false;
-}
-
 function matchStateId(filterState: string, stateId: string): boolean {
   if (filterState === stateId) return true;
   const matched = STATES.find((s) => s.name === filterState || s.code === filterState);
@@ -131,17 +113,24 @@ export function filterWomen(women: readonly Woman[], filters: PulseFilters = {})
   const activeCohorts =
     filters.cohorts && filters.cohorts.length > 0 ? new Set(filters.cohorts) : null;
 
+  // A place filter may hold a name, id or code. Resolve it once, not per woman.
+  const named = (wanted: string | null | undefined, found?: { name: string }) =>
+    wanted ? new Set([wanted, found?.name]) : null;
+  const states = named(filters.state, STATES.find((s) => s.id === filters.state || s.code === filters.state));
+  const districts = named(filters.district, DISTRICTS.find((d) => d.id === filters.district || d.code === filters.district));
+  const blocks = named(filters.block, BLOCKS.find((b) => b.id === filters.block));
+
   return women.filter((w) => {
     if (filters.programme && filters.programme !== 'all' && w.programme !== filters.programme) {
       return false;
     }
-    if (filters.state && !matchStateName(filters.state, w.state)) {
+    if (states && !states.has(w.state)) {
       return false;
     }
-    if (filters.district && !matchDistrictName(filters.district, w.district)) {
+    if (districts && !districts.has(w.district)) {
       return false;
     }
-    if (filters.block && !matchBlockName(filters.block, w.block)) {
+    if (blocks && !blocks.has(w.block)) {
       return false;
     }
     if (filters.centreId && w.centreId !== filters.centreId) {
@@ -1498,7 +1487,7 @@ export function getPartnerSummary(
     success: getSuccess(rows, programme),
     released: getReleasedMoney(grants, own),
     utilised: getUtilisedMoney(grants, own),
-    cost: getCostPerSuccessfulWoman(allWomen, grants, own, programme),
+    cost: getCostPerSuccessfulWoman(rows, grants, own, programme), // rows: already narrowed
     income: getIncomeBeforeAfter(rows),
   };
 }
@@ -1598,7 +1587,7 @@ export function getGrantFigures(
     pricePerWoman: per(committed, rows.length, MIN_N),
     success: getSuccess(rows, programme),
     successSurveyed: getSuccessAmongSurveyed(rows, programme),
-    cost: getCostPerSuccessfulWoman(allWomen, grants, own, programme),
+    cost: getCostPerSuccessfulWoman(rows, grants, own, programme), // rows: already narrowed
   };
 }
 

@@ -42,7 +42,7 @@ const Unavailable: React.FC<{ result: MetricResult }> = ({ result }) => (
 const ScaleMark: React.FC<{ value: number; all: number | null; max: number }> = ({ value, all, max }) => {
   const at = (v: number) => `${Math.max(0, Math.min(100, (v / max) * 100))}%`;
   return (
-    <span aria-hidden="true" className="relative my-1 block h-3 w-full">
+    <span aria-hidden="true" className="relative mx-1.5 my-0.5 block h-3">
       <span className="absolute inset-x-0 top-1/2 h-px bg-[var(--border-visible)]" />
       {all !== null && (
         <span className="absolute top-0 h-3 w-0.5 -translate-x-1/2 bg-[var(--text-secondary)]" style={{ left: at(all) }} />
@@ -247,11 +247,12 @@ export const NGOPerformance: React.FC = () => {
   return (
     // Dark theme: the app shell stays light, so the page carries its own background.
     <div className="space-y-4 text-[var(--text-primary)] [[data-theme=dark]_&]:rounded-2xl [[data-theme=dark]_&]:bg-[var(--bg-page)] [[data-theme=dark]_&]:p-4 [&_[data-testid=programme-scope]]:text-[var(--text-secondary)]">
-      <section aria-label="Partner filters" className="rounded-2xl border border-[#E5DFD3] bg-[#FCFBF8] px-4 py-3">
+      <section aria-label="Partner filters" className="rounded-2xl border border-[#E5DFD3] bg-[#FCFBF8] px-4 py-3 pointer-coarse:[&_button]:min-h-11 pointer-coarse:[&_input]:min-h-11 pointer-coarse:[&_select]:min-h-11">
         <SharedFilters programme={programme} />
       </section>
 
       <OutcomeScreen title="NGO partners" data={data}>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <nav aria-label="NGO shown" className="flex flex-wrap gap-1.5">
           {[null, ...groups.map((g) => g.partnerId)].map((id) => (
             <button
@@ -259,9 +260,9 @@ export const NGOPerformance: React.FC = () => {
               type="button"
               aria-current={id === openId ? 'page' : undefined}
               onClick={() => id !== openId && openNgo(id)}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+              className={`rounded-lg border px-3 py-1.5 pointer-coarse:min-h-11 text-xs font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                 id === openId
-                  ? 'border-transparent bg-[var(--accent)] text-white'
+                  ? 'border-transparent bg-[var(--accent)] text-white [[data-theme=dark]_&]:bg-[#1D4ED8]'
                   : 'border-[var(--border-visible)] bg-[var(--surface-card)] text-[var(--text-secondary)]'
               }`}
             >
@@ -269,10 +270,29 @@ export const NGOPerformance: React.FC = () => {
             </button>
           ))}
         </nav>
+        <nav aria-label="Jump to" className="hidden lg:flex flex-wrap items-center gap-x-3 text-xs">
+          <span className={SECONDARY}>Jump to</span>
+          {(openId
+            ? [['centres', 'Centres'], ['stages', 'Stages'], ['ngo-flags', 'Flags'], ['tranches', 'Tranches']]
+            : [['grant-result', 'Grant'], ['before-after', 'Change'], ['delivery', 'Delivery'], ['open-flags', 'Flags']]
+          ).map(([id, label]) => (
+            // Buttons, not #links: the URL hash is read as the screen name
+            <button
+              key={id}
+              type="button"
+              onClick={() => document.getElementById(id)?.scrollIntoView({ block: 'start' })}
+              className="min-h-8 rounded font-semibold text-[var(--accent)] hover:underline cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        </div>
 
         <OpenNgo.Provider value={openId ? null : openNgo}>
         <Section
           id="grant-result"
+          startsOpen
           title="Grant and result"
           legend={
             <>

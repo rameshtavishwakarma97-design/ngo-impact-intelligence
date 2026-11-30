@@ -26,7 +26,7 @@ import { type PartnerColumn, PartnerTable } from './PartnerTable';
 import { FlagCell, MARK, type Row, SECONDARY, Section, Sub } from './shared';
 
 const LINK =
-  'inline-flex items-center gap-1 rounded font-medium text-[var(--accent)] hover:underline cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]';
+  'inline-flex items-center gap-1 min-h-6 pointer-coarse:min-h-11 rounded font-medium text-[var(--accent)] hover:underline cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]';
 
 const OpenIn: React.FC<{ label: string; onClick: () => void; children: React.ReactNode }> = ({
   label,
@@ -197,7 +197,7 @@ export const NgoView: React.FC<{
 
   return (
     <>
-      <Section id="centres" title="Districts and centres" legend={<span>Success against all NGOs</span>}>
+      <Section id="centres" startsOpen title="Districts and centres" legend={<span>Success against all NGOs</span>}>
         <PartnerTable
           caption={`${name} by district and centre`}
           testId="centre-table"

@@ -64,7 +64,7 @@ export const InfoButton: React.FC<{ label: string; lines: readonly string[] }> =
         aria-label={`${label}: definition`}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="w-4 h-4 rounded-full border border-[#D5CEC0] text-[#646058] hover:text-[#0B4A7D] hover:border-[#0B4A7D] flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
+        className="relative before:absolute before:-inset-1 pointer-coarse:before:-inset-3.5 w-4 h-4 rounded-full border border-[#D5CEC0] text-[#646058] hover:text-[#0B4A7D] hover:border-[#0B4A7D] flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
       >
         <Info size={10} aria-hidden="true" />
       </button>

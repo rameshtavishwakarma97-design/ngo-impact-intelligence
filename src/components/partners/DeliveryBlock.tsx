@@ -6,7 +6,6 @@ import type { Woman } from '../../data/generate';
 import {
   type IndicatorKey,
   type MetricResult,
-  filterWomen,
   getCompletion,
   getFollowUpCoverage,
   getMeanAttendance,
@@ -18,7 +17,7 @@ import { DEFINITIONS, InfoButton } from '../programmes/parts';
 import { formatChange } from '../programmes/values';
 import { ChangeMark, DOT, TICK, unavailable } from './marks';
 import { type PartnerColumn, PartnerTable } from './PartnerTable';
-import { Key, MARK, NameCell, type Row, Section, Sub } from './shared';
+import { Key, MARK, NameCell, type Row, Section, Sub, womenOf } from './shared';
 
 interface Pair {
   c1: MetricResult;
@@ -106,7 +105,7 @@ export const DeliveryBlock: React.FC<{
       groups.map((group) => ({
         key: group.key,
         rows: group.rows.map((row): DeliveryRow => {
-          const own = filterWomen(women, row.filters);
+          const own = womenOf(women, row);
           const one = own.filter((w) => w.cohort === 1);
           const two = own.filter((w) => w.cohort === 2);
           const pair = (of: (rows: Woman[]) => MetricResult): Pair => ({ c1: of(one), c2: of(two) });

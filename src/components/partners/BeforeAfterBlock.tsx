@@ -7,7 +7,6 @@ import {
   type BeforeAfter,
   type IndicatorKey,
   type MetricResult,
-  filterWomen,
   getBusinessEntry,
   getBusinessSurvival,
   getFollowedUp,
@@ -19,7 +18,7 @@ import { DEFINITIONS, InfoButton } from '../programmes/parts';
 import { formatChange } from '../programmes/values';
 import { ChangeMark, DOT, TICK, unavailable } from './marks';
 import { type PartnerColumn, PartnerTable } from './PartnerTable';
-import { Key, NameCell, type Row, SECONDARY, Section, Sub } from './shared';
+import { Key, NameCell, type Row, SECONDARY, Section, Sub, womenOf } from './shared';
 
 type Measure = IndicatorKey | 'income';
 
@@ -63,19 +62,23 @@ export const BeforeAfterBlock: React.FC<{
       groups.map((group) => ({
         key: group.key,
         rows: group.rows.map((row): ChangeRow => {
-          const own = filterWomen(women, row.filters);
+          const own = womenOf(women, row);
+          // Every measure compares the followed-up women, so scan only them. With none,
+          // keep all rows so the reason (not due, or no women) can still be told.
+          const followed = getFollowedUp(own);
+          const same = followed.length ? followed : own;
           return {
             row,
             changed: {
-              compared: getFollowedUp(own).length,
+              compared: followed.length,
               values: Object.fromEntries(
                 measures.map(({ key }) => [
                   key,
-                  key === 'income' ? getIncomeBeforeAfter(own) : getIndicatorBeforeAfter(own, key),
+                  key === 'income' ? getIncomeBeforeAfter(same) : getIndicatorBeforeAfter(same, key),
                 ])
               ),
-              survival: getBusinessSurvival(own),
-              entry: getBusinessEntry(own),
+              survival: getBusinessSurvival(same),
+              entry: getBusinessEntry(same),
             },
           };
         }),

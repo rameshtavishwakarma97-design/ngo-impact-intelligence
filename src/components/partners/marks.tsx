@@ -20,7 +20,7 @@ export const ChangeMark: React.FC<{ from?: number; to: number; all: number | nul
 }) => {
   const at = (v: number) => Math.max(0, Math.min(100, (v / max) * 100));
   return (
-    <span aria-hidden="true" className="relative my-1 block h-3 w-full">
+    <span aria-hidden="true" className="relative mx-1.5 my-0.5 block h-3">
       <span className="absolute inset-x-0 top-1/2 h-px bg-[var(--border-visible)]" />
       {from !== undefined && (
         <span

@@ -40,12 +40,12 @@ export function PartnerTable<Row>({ caption, columns, groups, rowKey, isReferenc
           ))}
         </colgroup>
         <thead>
-          <tr className="border-b border-[var(--border-visible)]">
+          <tr>
             {columns.map((col) => (
               <th
                 key={col.label}
                 scope="col"
-                className={`px-3 pb-2 align-bottom text-xs font-medium text-[var(--text-secondary)] ${align(col)}`}
+                className={`sticky top-14 z-10 bg-[var(--surface-card)] px-3 py-2 align-bottom text-xs font-medium text-[var(--text-secondary)] shadow-[0_1px_0_var(--border-visible)] ${align(col)}`}
               >
                 <span className="inline-flex items-center gap-1.5">
                   {col.label}
@@ -59,11 +59,11 @@ export function PartnerTable<Row>({ caption, columns, groups, rowKey, isReferenc
           <tbody key={group.key} className="border-b border-[var(--border-visible)] last:border-b-0">
             {group.rows.map((row) => (
               <tr key={rowKey(row)} className={`border-t border-[var(--border-hairline)] first:border-t-0 ${tone(row)}`}>
-                <th scope="row" className="px-3 py-2.5 align-top text-left font-normal">
+                <th scope="row" className="px-3 py-1.5 align-top text-left font-normal">
                   {first.render(row)}
                 </th>
                 {rest.map((col) => (
-                  <td key={col.label} className={`px-3 py-2.5 align-top tabular-nums ${align(col)}`}>
+                  <td key={col.label} className={`px-3 py-1.5 align-top tabular-nums ${align(col)}`}>
                     {col.render(row)}
                   </td>
                 ))}
@@ -77,19 +77,19 @@ export function PartnerTable<Row>({ caption, columns, groups, rowKey, isReferenc
         {groups.map((group) => (
           <div
             key={group.key}
-            className="rounded-xl border border-[var(--border-visible)] divide-y divide-[var(--border-hairline)]"
+            className="overflow-hidden rounded-xl border border-[var(--border-visible)] divide-y divide-[var(--border-hairline)]"
           >
             {group.rows.map((row) => (
               <div key={rowKey(row)} className={`p-3 space-y-2 ${tone(row)}`}>
                 <div>{first.render(row)}</div>
-                <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2">
+                <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
                   {rest.map((col) => (
-                    <React.Fragment key={col.label}>
-                      <span className="text-[var(--text-secondary)]">{col.label}</span>
-                      <span className="min-w-0 text-right tabular-nums">{col.render(row)}</span>
-                    </React.Fragment>
+                    <div key={col.label} className="min-w-0">
+                      <dt className="text-xs text-[var(--text-secondary)]">{col.label}</dt>
+                      <dd className="tabular-nums">{col.render(row)}</dd>
+                    </div>
                   ))}
-                </div>
+                </dl>
               </div>
             ))}
           </div>
