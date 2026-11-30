@@ -31,11 +31,13 @@ import {
   getCostPerEnrolled,
   getCostPerSuccessfulWoman,
   getEnrolled,
+  getFlags,
   getFollowUpCoverage,
   getFollowUpDue,
   getGrantPeriodElapsed,
   getHeldTranches,
   getMedianMonthlyIncome,
+  getOpenFlags,
   getOverdueCount,
   getReleasedMoney,
   getSuccessAmongSurveyed,
@@ -443,5 +445,45 @@ describe('Pulse Phase 0 — Section 6.4 Planted Problems & Simulation Consistenc
     const c3 = WOMEN.filter((w) => w.cohort === 3);
     expect(c2.every((w) => w.m3 !== null && w.m6 === null)).toBe(true);
     expect(c3.every((w) => w.m3 === null && w.m6 === null)).toBe(true);
+  });
+
+  it('Section 11 & Section 8: evaluates all 6 attention rules with cohort affecting completion only and personal filters having no effect', () => {
+    const allFlags = getFlags(WOMEN, CENTRES, GRANTS, PARTNER_ISSUES, TRANCHES, {}, AS_OF);
+    const ruleNames = new Set(allFlags.map((f) => f.rule));
+    expect(ruleNames.has('Low follow-up')).toBe(true);
+    expect(ruleNames.has('Low completion')).toBe(true);
+    expect(ruleNames.has('Spend behind')).toBe(true);
+    expect(ruleNames.has('No recent data')).toBe(true);
+    expect(ruleNames.has('Issue waiting')).toBe(true);
+    expect(ruleNames.has('Survey location cluster')).toBe(true);
+
+    // Personal/trade filters have no effect on flags (Section 8)
+    const filteredFlags = getFlags(
+      WOMEN,
+      CENTRES,
+      GRANTS,
+      PARTNER_ISSUES,
+      TRANCHES,
+      { trade: 'Tailoring', incomeBand: 'below_4000', ageBand: '18-25', hasSmartphone: false },
+      AS_OF
+    );
+    expect(filteredFlags.length).toBe(allFlags.length);
+    expect(getOpenFlags(WOMEN, CENTRES, GRANTS, PARTNER_ISSUES, TRANCHES, {}, AS_OF).value).toBe(
+      allFlags.length
+    );
+
+    // Cohort filter affects Low completion only
+    const c2Flags = getFlags(
+      WOMEN,
+      CENTRES,
+      GRANTS,
+      PARTNER_ISSUES,
+      TRANCHES,
+      { cohorts: [2] },
+      AS_OF
+    );
+    const lowCompC2 = c2Flags.filter((f) => f.rule === 'Low completion');
+    expect(lowCompC2.every((f) => f.cohort === 2)).toBe(true);
+    expect(c2Flags.some((f) => f.rule === 'Low follow-up')).toBe(true);
   });
 });

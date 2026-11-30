@@ -1,24 +1,28 @@
 import {
+  BATCHES,
+  BLOCKS,
+  COHORTS,
+  DISTRICTS,
+  STATES,
+  type CentreRecord,
+  type GrantRecord,
+  type PartnerIssueRecord,
+  type TrancheRecord,
+} from './reference';
+import {
   type CohortNumber,
   type PartnerId,
   type ProgrammeId,
   type Trade,
   AS_OF,
   CORPUS_INR,
+  FLAG_RULES,
   GRANT_PERIOD,
   MIN_N,
   PRICE_RISE,
   REAL_INCOME_RISE_FOR_SUCCESS,
   diffDaysUtc,
 } from './config';
-import {
-  BLOCKS,
-  COHORTS,
-  DISTRICTS,
-  STATES,
-  type GrantRecord,
-  type TrancheRecord,
-} from './reference';
 import type { AgeBand, Woman } from './generate';
 
 export type MetricStatus = 'ok' | 'too_few' | 'not_tracked' | 'not_due' | 'none';
@@ -642,6 +646,350 @@ export function getMedianMonthlyIncome(
     value: median,
     numerator: median,
     denominator: values.length,
+    status: 'ok',
+  };
+}
+
+// ─── SECTION 11: ATTENTION FLAG RULES ────────────────────────────────────────
+
+export type FlagRuleName =
+  | 'Low follow-up'
+  | 'Low completion'
+  | 'Spend behind'
+  | 'No recent data'
+  | 'Issue waiting'
+  | 'Survey location cluster';
+
+export interface AttentionFlag {
+  id: string;
+  rule: FlagRuleName;
+  level: 'Centre' | 'Centre & cohort' | 'Grant' | 'Partner' | 'Officer';
+  where: string;
+  stateId: string;
+  districtId: string;
+  blockId: string | null;
+  centreId: string | null;
+  partnerId: PartnerId;
+  programme: ProgrammeId;
+  cohort: CohortNumber | null;
+  officerId: string | null;
+  valueLabel: string;
+  limitLabel: string;
+  heldInr: number;
+  daysOpen: number;
+}
+
+function getHeldForScope(
+  tranches: readonly TrancheRecord[],
+  partnerId: PartnerId,
+  districtId: string
+): number {
+  return tranches
+    .filter((t) => t.status === 'held' && t.partnerId === partnerId && t.districtId === districtId)
+    .reduce((sum, t) => sum + t.amountInr, 0);
+}
+
+/**
+ * Evaluates all six deterministic Section 11 rules across the filtered place/partner/programme scope.
+ * Per Section 8, trade/income/age/smartphone filters have no effect on flags,
+ * and cohort filter applies to Low completion only.
+ */
+export function getFlags(
+  women: readonly Woman[],
+  centres: readonly CentreRecord[],
+  grants: readonly GrantRecord[],
+  issues: readonly PartnerIssueRecord[],
+  tranches: readonly TrancheRecord[],
+  filters: PulseFilters = {},
+  asOf: string = AS_OF
+): AttentionFlag[] {
+  const activePartners =
+    filters.partnerIds && filters.partnerIds.length > 0 ? new Set(filters.partnerIds) : null;
+  const activeCohorts = getActiveCohorts(filters);
+  const matchingBatch = filters.batchId
+    ? BATCHES.find((b) => b.id === filters.batchId)
+    : undefined;
+
+  const matchedCentres = centres.filter((c) => {
+    if (filters.programme && filters.programme !== 'all' && c.programme !== filters.programme) {
+      return false;
+    }
+    if (filters.state && !matchStateId(filters.state, c.stateId)) {
+      return false;
+    }
+    if (filters.district && !matchDistrictId(filters.district, c.districtId)) {
+      return false;
+    }
+    if (filters.block && c.blockId !== filters.block && c.blockName !== filters.block) {
+      return false;
+    }
+    if (filters.centreId && c.id !== filters.centreId) {
+      return false;
+    }
+    if (matchingBatch && c.id !== matchingBatch.centreId) {
+      return false;
+    }
+    if (activePartners && !activePartners.has(c.partnerId)) {
+      return false;
+    }
+    return true;
+  });
+
+  if (filters.batchId && !matchingBatch) {
+    return [];
+  }
+
+  const flags: AttentionFlag[] = [];
+  const elapsedRes = getGrantPeriodElapsed(asOf);
+  const elapsedPct = elapsedRes.value ?? 0;
+
+  // Group women by centre once to avoid repeated O(42,850) scans per centre
+  const womenByCentre = new Map<string, Woman[]>();
+  const matchedCentreIds = new Set(matchedCentres.map((c) => c.id));
+  for (const w of women) {
+    if (!matchedCentreIds.has(w.centreId)) continue;
+    let arr = womenByCentre.get(w.centreId);
+    if (!arr) {
+      arr = [];
+      womenByCentre.set(w.centreId, arr);
+    }
+    arr.push(w);
+  }
+
+  // 1. Low follow-up (Centre), 2. Low completion (Centre & cohort), 4. No recent data (Centre), 6. Survey location cluster (Officer)
+  for (const centre of matchedCentres) {
+    const centreWomen = womenByCentre.get(centre.id) ?? [];
+    const centreHeld = getHeldForScope(tranches, centre.partnerId, centre.districtId);
+
+    // Rule 1: Low follow-up (cohort filter intentionally excluded per Section 8)
+    const cov = getFollowUpCoverage(centreWomen, asOf);
+    if (
+      cov.status === 'ok' &&
+      cov.value !== null &&
+      cov.denominator !== null &&
+      cov.denominator >= FLAG_RULES.lowFollowupMinDue &&
+      cov.value < FLAG_RULES.lowFollowupCoverageLimit
+    ) {
+      const m6DueDate = COHORTS[1].m6DueDate;
+      flags.push({
+        id: `flag-followup-${centre.id}`,
+        rule: 'Low follow-up',
+        level: 'Centre',
+        where: `${centre.name} · ${centre.districtName}`,
+        stateId: centre.stateId,
+        districtId: centre.districtId,
+        blockId: centre.blockId,
+        centreId: centre.id,
+        partnerId: centre.partnerId,
+        programme: centre.programme,
+        cohort: null,
+        officerId: null,
+        valueLabel: `${(cov.value * 100).toFixed(1)}%`,
+        limitLabel: `< ${Math.round(FLAG_RULES.lowFollowupCoverageLimit * 100)}%`,
+        heldInr: centreHeld,
+        daysOpen: Math.max(0, diffDaysUtc(m6DueDate, asOf)),
+      });
+    }
+
+    // Rule 2: Low completion (Centre and cohort; cohort filter applies; not per batch per Section 11)
+    for (const cNum of activeCohorts) {
+      if (!isTrainingEnded(cNum, asOf)) continue;
+      if (matchingBatch && matchingBatch.cohort !== cNum) continue;
+      const cohortWomen = centreWomen.filter((w) => w.cohort === cNum);
+      const comp = getCompletion(cohortWomen, asOf);
+      if (
+        comp.status === 'ok' &&
+        comp.value !== null &&
+        comp.denominator !== null &&
+        comp.denominator >= FLAG_RULES.lowFollowupMinDue &&
+        comp.value < FLAG_RULES.lowCompletionLimit
+      ) {
+        flags.push({
+          id: `flag-completion-${centre.id}-c${cNum}`,
+          rule: 'Low completion',
+          level: 'Centre & cohort',
+          where: `${centre.name} · Cohort ${cNum}`,
+          stateId: centre.stateId,
+          districtId: centre.districtId,
+          blockId: centre.blockId,
+          centreId: centre.id,
+          partnerId: centre.partnerId,
+          programme: centre.programme,
+          cohort: cNum,
+          officerId: null,
+          valueLabel: `${(comp.value * 100).toFixed(1)}%`,
+          limitLabel: `< ${Math.round(FLAG_RULES.lowCompletionLimit * 100)}%`,
+          heldInr: centreHeld,
+          daysOpen: Math.max(0, diffDaysUtc(COHORTS[cNum].trainingEndDate, asOf)),
+        });
+      }
+    }
+
+    // Rule 4: No recent data (Centre)
+    const staleDays = diffDaysUtc(centre.lastSyncDate, asOf);
+    if (staleDays > FLAG_RULES.noRecentDataDaysLimit) {
+      flags.push({
+        id: `flag-sync-${centre.id}`,
+        rule: 'No recent data',
+        level: 'Centre',
+        where: `${centre.name} · ${centre.districtName}`,
+        stateId: centre.stateId,
+        districtId: centre.districtId,
+        blockId: centre.blockId,
+        centreId: centre.id,
+        partnerId: centre.partnerId,
+        programme: centre.programme,
+        cohort: null,
+        officerId: null,
+        valueLabel: `${staleDays} days`,
+        limitLabel: `> ${FLAG_RULES.noRecentDataDaysLimit} days`,
+        heldInr: 0,
+        daysOpen: staleDays,
+      });
+    }
+
+    // Rule 6: Survey location cluster (Officer)
+    const clustersByKey = new Map<
+      string,
+      { officerId: string; clusterId: string; dates: string[] }
+    >();
+    for (const w of centreWomen) {
+      for (const r of [w.m0, w.m3, w.m6]) {
+        if (!r || r.atCentre || !r.clusterId) continue;
+        if (matchingBatch && r.officerId !== matchingBatch.officerId) continue;
+        const key = `${r.officerId}::${r.clusterId}`;
+        let group = clustersByKey.get(key);
+        if (!group) {
+          group = { officerId: r.officerId, clusterId: r.clusterId, dates: [] };
+          clustersByKey.set(key, group);
+        }
+        group.dates.push(r.date);
+      }
+    }
+    for (const group of clustersByKey.values()) {
+      if (group.dates.length < FLAG_RULES.surveyClusterMinSurveys) continue;
+      const sorted = [...group.dates].sort();
+      const span = diffDaysUtc(sorted[0], sorted[sorted.length - 1]);
+      if (span <= FLAG_RULES.surveyClusterWindowDays) {
+        flags.push({
+          id: `flag-cluster-${centre.id}-${group.officerId}-${group.clusterId}`,
+          rule: 'Survey location cluster',
+          level: 'Officer',
+          where: `${centre.name} · ${group.officerId}`,
+          stateId: centre.stateId,
+          districtId: centre.districtId,
+          blockId: centre.blockId,
+          centreId: centre.id,
+          partnerId: centre.partnerId,
+          programme: centre.programme,
+          cohort: null,
+          officerId: group.officerId,
+          valueLabel: `${group.dates.length} surveys`,
+          limitLabel: `>= ${FLAG_RULES.surveyClusterMinSurveys} within 10 m / 7d`,
+          heldInr: centreHeld,
+          daysOpen: Math.max(0, diffDaysUtc(sorted[sorted.length - 1], asOf)),
+        });
+      }
+    }
+  }
+
+  // Scope partner-district pairs for grant/issue rules when sub-district place filters are active
+  const hasSubDistrictScope = Boolean(filters.block || filters.centreId || filters.batchId);
+  const subDistrictPartnerDistricts = new Set(
+    matchedCentres.map((c) => `${c.partnerId}::${c.districtId}`)
+  );
+
+  // Rule 3: Spend behind (Grant level)
+  const matchedGrants = filterGrants(grants, filters);
+  for (const grant of matchedGrants) {
+    if (
+      hasSubDistrictScope &&
+      !subDistrictPartnerDistricts.has(`${grant.partnerId}::${grant.districtId}`)
+    ) {
+      continue;
+    }
+    if (grant.committedInr <= 0) continue;
+    const utilisedRatio = grant.utilisedInr / grant.committedInr;
+    if (utilisedRatio < elapsedPct - FLAG_RULES.spendBehindPointsLimit) {
+      flags.push({
+        id: `flag-spend-${grant.id}`,
+        rule: 'Spend behind',
+        level: 'Grant',
+        where: `${grant.districtName} · ${grant.partnerId}`,
+        stateId: grant.stateId,
+        districtId: grant.districtId,
+        blockId: null,
+        centreId: null,
+        partnerId: grant.partnerId,
+        programme: grant.programme,
+        cohort: null,
+        officerId: null,
+        valueLabel: `${Math.round(utilisedRatio * 100)}% utilised`,
+        limitLabel: `${Math.round((elapsedPct - FLAG_RULES.spendBehindPointsLimit) * 100)}% (${Math.round(elapsedPct * 100)}% − 10 pts)`,
+        heldInr: getHeldForScope(tranches, grant.partnerId, grant.districtId),
+        daysOpen: Math.max(0, diffDaysUtc(GRANT_PERIOD.start, asOf)),
+      });
+    }
+  }
+
+  // Rule 5: Issue waiting (Partner level)
+  for (const issue of issues) {
+    if (issue.status !== 'open') continue;
+    const dist = DISTRICTS.find((d) => d.id === issue.districtId);
+    if (!dist) continue;
+    if (filters.state && !matchStateId(filters.state, dist.stateId)) continue;
+    if (filters.district && !matchDistrictId(filters.district, issue.districtId)) continue;
+    if (activePartners && !activePartners.has(issue.partnerId)) continue;
+    const issueProg = grants.find((g) => g.partnerId === issue.partnerId)?.programme ?? 'micro-skilling';
+    if (filters.programme && filters.programme !== 'all' && issueProg !== filters.programme) {
+      continue;
+    }
+    if (
+      hasSubDistrictScope &&
+      !subDistrictPartnerDistricts.has(`${issue.partnerId}::${issue.districtId}`)
+    ) {
+      continue;
+    }
+    const openDays = diffDaysUtc(issue.openedDate, asOf);
+    if (openDays > FLAG_RULES.issueWaitingDaysLimit) {
+      flags.push({
+        id: `flag-issue-${issue.id}`,
+        rule: 'Issue waiting',
+        level: 'Partner',
+        where: `${dist.name} · ${issue.partnerId}`,
+        stateId: dist.stateId,
+        districtId: issue.districtId,
+        blockId: null,
+        centreId: null,
+        partnerId: issue.partnerId,
+        programme: issueProg,
+        cohort: null,
+        officerId: null,
+        valueLabel: `${openDays} days`,
+        limitLabel: `> ${FLAG_RULES.issueWaitingDaysLimit} days`,
+        heldInr: getHeldForScope(tranches, issue.partnerId, issue.districtId),
+        daysOpen: openDays,
+      });
+    }
+  }
+
+  return flags.sort((a, b) => b.heldInr - a.heldInr || b.daysOpen - a.daysOpen);
+}
+
+export function getOpenFlags(
+  women: readonly Woman[],
+  centres: readonly CentreRecord[],
+  grants: readonly GrantRecord[],
+  issues: readonly PartnerIssueRecord[],
+  tranches: readonly TrancheRecord[],
+  filters: PulseFilters = {},
+  asOf: string = AS_OF
+): MetricResult {
+  const flags = getFlags(women, centres, grants, issues, tranches, filters, asOf);
+  return {
+    value: flags.length,
+    numerator: flags.length,
+    denominator: flags.length,
     status: 'ok',
   };
 }

@@ -10,7 +10,6 @@ import {
   Sun,
   Menu,
   X,
-  ChevronDown,
   FileDown,
   CheckCircle2,
   Check,
@@ -22,9 +21,17 @@ import {
 } from 'lucide-react';
 
 import { ImpactStoreProvider } from './data/impactStore';
+import { AS_OF } from './data/config';
+import { FiltersProvider, useFilters } from './state/filters';
 import { ProgramOverview } from './pages/ProgramOverview';
 import { ProgrammesContextBar } from './components/ProgrammesContextBar';
 import { SonnerToast, type ToastItem } from './components/SonnerToast';
+
+function formatAsOfDisplay(isoDate: string): string {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${d} ${months[(m - 1) % 12]} ${y}`;
+}
 
 const OperationsAudits = lazy(() => import('./pages/OperationsAudits').then(m => ({ default: m.OperationsAudits })));
 const BaselineProfile = lazy(() => import('./pages/BaselineProfile').then(m => ({ default: m.BaselineProfile })));
@@ -33,7 +40,7 @@ const IncomeChange = lazy(() => import('./pages/IncomeChange').then(m => ({ defa
 const Entrepreneurship = lazy(() => import('./pages/Entrepreneurship').then(m => ({ default: m.Entrepreneurship })));
 const DigitalAdoption = lazy(() => import('./pages/DigitalAdoption').then(m => ({ default: m.DigitalAdoption })));
 const PrePostSummary = lazy(() => import('./pages/PrePostSummary').then(m => ({ default: m.PrePostSummary })));
-const GeographicComparison = lazy(() => import('./pages/GeographicComparison').then(m => ({ default: m.GeographicComparison })));
+const PulsePage = lazy(() => import('./pages/pulse/PulsePage').then(m => ({ default: m.PulsePage })));
 const NGOPerformance = lazy(() => import('./pages/NGOPerformance').then(m => ({ default: m.NGOPerformance })));
 const NgoErpConsole = lazy(() => import('./pages/NgoErpConsole').then(m => ({ default: m.NgoErpConsole })));
 const FieldOfficerApp = lazy(() => import('./pages/FieldOfficerApp').then(m => ({ default: m.FieldOfficerApp })));
@@ -123,17 +130,11 @@ const LoadingFallback = () => (
   </div>
 );
 
-function App() {
+function AppShell() {
   const isMobile = useIsMobile();
-  const [activeId, setActiveId] = useState<ScreenId>(() => {
-    if (typeof window !== 'undefined') {
-      const search = new URLSearchParams(window.location.search).get('screen') as ScreenId;
-      if (search) return search;
-      const hash = window.location.hash.replace('#', '') as ScreenId;
-      if (hash) return hash;
-    }
-    return 'geographic';
-  });
+  const { screen, setScreen } = useFilters();
+  const activeId = (screen as ScreenId) || 'geographic';
+  const setActiveId = (id: ScreenId) => setScreen(id);
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
   const [theme, setTheme] = useState<'dark' | 'light'>('light');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -223,7 +224,7 @@ function App() {
       case 'digital':          return <DigitalAdoption selectedProgram={programFilter} onNavigate={setActiveId} />;
       case 'financial':        return <DigitalAdoption selectedProgram={programFilter} onNavigate={setActiveId} />;
       case 'prepost':          return <PrePostSummary selectedProgram={programFilter} onNavigate={setActiveId} />;
-      case 'geographic':       return <GeographicComparison onNavigate={(id) => setActiveId(id as ScreenId)} />;
+      case 'geographic':       return <PulsePage />;
       case 'ngo':              return <NGOPerformance />;
       case 'training-outcome': return <TrainingEarlySignals onNavigate={(id) => setActiveId(id as ScreenId)} />;
       default:                 return <ProgramOverview onNavigate={setActiveId} />;
@@ -241,8 +242,9 @@ function App() {
 
   const subLabel = activeProgrammeTab?.label || activeOperationsTab?.label;
 
+  const asOfLabel = `Data as of ${formatAsOfDisplay(AS_OF)}`;
+
   return (
-    <ImpactStoreProvider>
       <div className="flex min-h-screen bg-[#F7F4ED] text-[#1C1917] relative overflow-x-clip">
         {/* Mobile backdrop */}
         {isMobile && sidebarOpen && (
@@ -640,10 +642,14 @@ function App() {
             <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
               {perspective === 'funder' && (
                 <>
-                  {/* Year Selector */}
-                  <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] text-xs font-medium text-[#1C1917] shadow-2xs">
-                    <span>FY 2024–25</span>
-                    <ChevronDown size={12} className="text-[#8C8479]" />
+                  {/* Data Date & Simulated Tag (replaces FY dropdown) */}
+                  <div className="hidden sm:flex items-center gap-2 text-xs">
+                    <span className="text-[#48443D] font-medium tabular-nums whitespace-nowrap">
+                      {asOfLabel}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md border border-[#E5DFD3] bg-[#EFECE4] text-[11px] font-semibold text-[#48443D] whitespace-nowrap">
+                      Simulated data
+                    </span>
                   </div>
 
                   {/* Search ⌘K Pill on desktop / Icon on mobile */}
@@ -679,8 +685,11 @@ function App() {
 
               {perspective === 'ngo_erp' && (
                 <div className="flex items-center gap-2">
-                  <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] text-xs font-medium text-[#1C1917] shadow-2xs">
-                    <span>FY 2024–25</span>
+                  <div className="hidden sm:flex items-center gap-2 text-xs">
+                    <span className="text-[#48443D] font-medium tabular-nums">{asOfLabel}</span>
+                    <span className="px-2 py-0.5 rounded-md border border-[#E5DFD3] bg-[#EFECE4] text-[11px] font-semibold text-[#48443D]">
+                      Simulated data
+                    </span>
                   </div>
                   <span className="text-[10px] sm:text-[11px] font-semibold text-[#2E6B4E] bg-[#E8F3EC] border border-[#2E6B4E]/20 px-2 sm:px-2.5 py-1 rounded-lg flex items-center gap-1">
                     <CheckCircle2 size={12} /> <span className="hidden sm:inline">Synced to </span>Bajaj
@@ -699,11 +708,21 @@ function App() {
             </div>
           </header>
 
+          {/* Mobile Data Metadata Bar (keeps Simulated data & Data as of visible at 390px without crowding top bar) */}
+          {perspective === 'funder' && (
+            <div className="sm:hidden border-b border-[#E5DFD3] bg-[#F7F4ED] px-3 py-1.5 flex items-center justify-between text-[11px]">
+              <span className="text-[#48443D] font-medium tabular-nums">{asOfLabel}</span>
+              <span className="px-2 py-0.5 rounded border border-[#E5DFD3] bg-[#EFECE4] text-[10px] font-semibold text-[#48443D]">
+                Simulated data
+              </span>
+            </div>
+          )}
+
           {/* Sonner-Style Action Toasts */}
           <SonnerToast toasts={toasts} onDismiss={(id) => setToasts(prev => prev.filter(t => t.id !== id))} />
 
           {/* Page Content Body */}
-          <main className={activePillar === 'pulse' && perspective === 'funder' ? 'w-full flex-1 p-0 overflow-y-auto lg:overflow-hidden relative' : 'max-w-7xl w-full mx-auto px-4 sm:px-6 md:px-8 py-6 flex-1'}>
+          <main className={activePillar === 'pulse' && perspective === 'funder' ? 'w-full flex-1 px-4 sm:px-6 md:px-8 py-5' : 'max-w-7xl w-full mx-auto px-4 sm:px-6 md:px-8 py-6 flex-1'}>
             {/* ── PERSISTENT PROGRAMME CONTEXT BAR ACROSS ALL 4 OUTCOME TABS ── */}
             {activePillar === 'programmes' && perspective === 'funder' && (
               <ProgrammesContextBar
@@ -804,6 +823,15 @@ function App() {
           </div>
         )}
       </div>
+  );
+}
+
+function App() {
+  return (
+    <ImpactStoreProvider>
+      <FiltersProvider>
+        <AppShell />
+      </FiltersProvider>
     </ImpactStoreProvider>
   );
 }
