@@ -1399,6 +1399,13 @@ export function getBusinessTransitions(women: readonly Woman[], asOf: string = A
   return { followedUp: matched.length, kept, started, closed, never, netNew: started - closed };
 }
 
+/** Of women with no business at intake, the share running one at 6 months. */
+export function getBusinessEntry(women: readonly Woman[], asOf: string = AS_OF): MetricResult {
+  const { followedUp, started, never } = getBusinessTransitions(women, asOf);
+  if (followedUp === 0) return emptyResult(women, asOf);
+  return ratioResult(started, started + never);
+}
+
 export function isBusinessClosed(woman: Woman): boolean {
   return woman.m6 !== null && woman.m0.businessActive && !woman.m6.businessActive;
 }

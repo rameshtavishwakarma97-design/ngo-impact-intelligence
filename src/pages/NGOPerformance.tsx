@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { PARTNERS, type PartnerId } from '../data/config';
+import { PARTNERS } from '../data/config';
 import {
   type AttentionFlag,
   type GrantFigures,
@@ -13,7 +13,9 @@ import {
   stripPlaceFromFilters,
 } from '../data/metrics';
 import { CENTRES } from '../data/reference';
+import { BeforeAfterBlock } from '../components/partners/BeforeAfterBlock';
 import { type PartnerColumn, PartnerTable } from '../components/partners/PartnerTable';
+import { Key, NameCell, type Row, SECONDARY, Section, Sub } from '../components/partners/shared';
 import { SharedFilters } from '../components/programmes/SharedFilters';
 import { DEFINITIONS, InfoButton, OutcomeScreen } from '../components/programmes/parts';
 import { useProgrammeData } from '../components/programmes/useProgrammeData';
@@ -28,26 +30,10 @@ import {
   formatPct,
 } from './pulse/format';
 
-interface Row {
-  key: string;
-  name: string;
-  detail?: string;
-  level: 'reference' | 'total' | 'sub';
-  partnerId: PartnerId | null;
-  figures: GrantFigures;
-  flags: AttentionFlag[];
-}
-
-const SECONDARY = 'text-[var(--text-secondary)]';
-
 const MARK = {
   red: { symbol: '▲', className: 'bg-[var(--red-subtle)] text-[var(--red)]' },
   amber: { symbol: '●', className: 'bg-[var(--gold-subtle)] text-[var(--gold)]' },
 } as const;
-
-const Sub: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span className={`block text-xs ${SECONDARY}`}>{children}</span>
-);
 
 const Unavailable: React.FC<{ result: MetricResult }> = ({ result }) => (
   <span className={SECONDARY}>
@@ -120,33 +106,6 @@ const FlagCell: React.FC<{ flags: AttentionFlag[] }> = ({ flags }) => {
   );
 };
 
-const Section: React.FC<{ id: string; title: string; legend: React.ReactNode; children: React.ReactNode }> = ({
-  id,
-  title,
-  legend,
-  children,
-}) => (
-  <section
-    aria-labelledby={id}
-    className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-4 sm:p-5 space-y-4"
-  >
-    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-      <h2 id={id} className="font-narrative text-xl font-normal">
-        {title}
-      </h2>
-      <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-xs ${SECONDARY}`}>{legend}</div>
-    </div>
-    {children}
-  </section>
-);
-
-const Key: React.FC<{ mark: React.ReactNode; label: string }> = ({ mark, label }) => (
-  <span className="inline-flex items-center gap-1.5">
-    <span aria-hidden="true">{mark}</span>
-    {label}
-  </span>
-);
-
 const info = (label: string, line: string) => <InfoButton label={label} lines={[line]} />;
 
 export const NGOPerformance: React.FC = () => {
@@ -189,6 +148,7 @@ export const NGOPerformance: React.FC = () => {
         detail: single ? districts[0].districtName : `${districts.length} districts`,
         level: 'total',
         partnerId,
+        filters: { ...filters, partnerIds: [partnerId] },
         figures: total,
         flags: own,
       },
@@ -201,6 +161,7 @@ export const NGOPerformance: React.FC = () => {
               detail: name,
               level: 'sub',
               partnerId,
+              filters: { ...filters, partnerIds: [partnerId], district: d.districtId },
               figures: d.figures,
               flags: own.filter((f) => f.districtId === d.districtId),
             })
@@ -221,26 +182,18 @@ export const NGOPerformance: React.FC = () => {
     detail: isMicro ? 'Micro-skilling, every place' : 'Literacy, every place',
     level: 'reference',
     partnerId: null,
+    filters: comparisonFilters(filters),
     figures: all,
     flags: [],
   };
+
+  const allGroups = [{ key: 'all', rows: [reference] }, ...rowGroups];
 
   const columns: PartnerColumn<Row>[] = [
     {
       label: 'NGO and district',
       width: '19%',
-      render: (r) =>
-        r.level === 'sub' ? (
-          <span className="block pl-4">
-            <span className="sr-only">{r.detail}, </span>
-            {r.name}
-          </span>
-        ) : (
-          <span className="block">
-            <span className="font-semibold">{r.name}</span>
-            <Sub>{r.detail}</Sub>
-          </span>
-        ),
+      render: (r) => <NameCell row={r} />,
     },
     { label: 'Women', align: 'right', width: '9%', render: (r) => formatCount(r.figures.women.value) },
     {
@@ -366,11 +319,13 @@ export const NGOPerformance: React.FC = () => {
             caption="Grant and result by NGO and district"
             testId="grant-table"
             columns={columns}
-            groups={[{ key: 'all', rows: [reference] }, ...rowGroups]}
+            groups={allGroups}
             rowKey={(r) => r.key}
             isReference={(r) => r.level === 'reference'}
           />
         </Section>
+
+        <BeforeAfterBlock women={women ?? []} groups={allGroups} isMicro={isMicro} />
 
         <Section
           id="open-flags"
