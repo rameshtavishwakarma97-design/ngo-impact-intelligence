@@ -2329,6 +2329,7 @@ export interface ImpactStoreContextType {
   // Live Mutating Actions
   approveTranche: (decisionIdOrNgoId: string) => void;
   holdTranche: (decisionIdOrNgoId: string) => void;
+  liftHold: (ngoId: string) => void;
   resetAllData: () => void;
 
   // Audit Dispute & Tranche Governance
@@ -2634,6 +2635,18 @@ export const ImpactStoreProvider: React.FC<{ children: React.ReactNode }> = ({ c
       })
     );
   }, [decisions]);
+
+  // Action: Lift a hold without releasing the money
+  const liftHold = useCallback((ngoId: string) => {
+    setNgos(prevNgos =>
+      prevNgos.map(ngo => (ngo.ngoId === ngoId ? { ...ngo, trancheHeld: false } : ngo))
+    );
+    setDecisions(prevDecisions =>
+      prevDecisions.map(d =>
+        d.ngoId === ngoId && d.status === 'held' ? { ...d, status: 'pending' } : d
+      )
+    );
+  }, []);
 
   const resetAllData = useCallback(() => {
     setNgos(CANONICAL_NGOS);
@@ -3174,6 +3187,7 @@ export const ImpactStoreProvider: React.FC<{ children: React.ReactNode }> = ({ c
       fieldErpPulse,
       approveTranche,
       holdTranche,
+      liftHold,
       resetAllData,
       auditCases,
       addCaseMessage,
@@ -3213,6 +3227,7 @@ export const ImpactStoreProvider: React.FC<{ children: React.ReactNode }> = ({ c
       fieldErpPulse,
       approveTranche,
       holdTranche,
+      liftHold,
       resetAllData,
       auditCases,
       addCaseMessage,

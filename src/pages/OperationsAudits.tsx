@@ -26,6 +26,8 @@ export const OperationsAudits: React.FC = () => {
     orderReAudit,
     clearAuditHold,
     approveTranche,
+    holdTranche,
+    liftHold,
     ngoIssues,
     openIssuesCount,
     resolveNgoIssue,
@@ -113,6 +115,51 @@ export const OperationsAudits: React.FC = () => {
     }, 320);
   };
 
+  // Partner D's hold belongs to the open audit case; any other hold was placed from this page
+  const isCaseHold = (ngoId: string) =>
+    ngoId === 'magic-bus' && selectedCase?.status !== 'resolved';
+
+  const heldTotal = ngos
+    .filter((ngo) => ngo.trancheHeld)
+    .reduce((sum, ngo) => sum + ngo.pendingTranche, 0);
+
+  const formatTranche = (amount: number) =>
+    amount >= 10000000
+      ? `₹${(amount / 10000000).toFixed(1)} Cr`
+      : `₹${(amount / 100000).toFixed(0)} L`;
+
+  const holdButtonClass =
+    'px-2.5 py-1 rounded-md border border-[#B42318] bg-[#FCFBF8] text-[#B42318] text-[11px] font-semibold hover:bg-[#FCECEB] cursor-pointer whitespace-nowrap focus-visible:ring-2 focus-visible:ring-[#B42318]/30';
+
+  const renderPlaceHold = (ngo: (typeof ngos)[number]) =>
+    ngo.pendingTranche > 0 && !ngo.trancheApproved ? (
+      <button
+        type="button"
+        data-testid={`place-hold-${ngo.ngoId}`}
+        onClick={() => {
+          holdTranche(ngo.ngoId);
+          showToast('Hold placed', `${formatTranche(ngo.pendingTranche)} · ${ngo.ngoName}`);
+        }}
+        className={holdButtonClass}
+      >
+        Place hold
+      </button>
+    ) : null;
+
+  const renderLiftHold = (ngo: (typeof ngos)[number]) => (
+    <button
+      type="button"
+      data-testid={`lift-hold-${ngo.ngoId}`}
+      onClick={() => {
+        liftHold(ngo.ngoId);
+        showToast('Hold lifted', `${formatTranche(ngo.pendingTranche)} · ${ngo.ngoName}`);
+      }}
+      className={holdButtonClass}
+    >
+      Lift hold
+    </button>
+  );
+
   // Filtered UCs
   const filteredNgos = ngos.filter((ngo) => {
     if (ucFilter === 'pending') return ngo.pendingTranche > 0 && !ngo.trancheApproved;
@@ -160,7 +207,7 @@ export const OperationsAudits: React.FC = () => {
             </div>
             <div className="px-3 py-1.5 rounded-lg bg-[#F7F4ED] border border-[#E5DFD3] text-[#B42318] font-semibold tabular-nums">
               <span className="text-[#8C8479] font-normal mr-1.5">Held in Escrow:</span>
-              ₹35 L
+              <span data-testid="audit-held-total">{heldTotal > 0 ? formatTranche(heldTotal) : '₹0'}</span>
             </div>
           </div>
         </div>
@@ -870,7 +917,7 @@ export const OperationsAudits: React.FC = () => {
                               {isHeld ? (
                                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#B42318]">
                                   <AlertTriangle size={12} />
-                                  Audit Hold (#AUD-2025-04)
+                                  {isCaseHold(ngo.ngoId) ? 'Audit Hold (#AUD-2025-04)' : 'Hold placed'}
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2E6B4E]">
@@ -885,7 +932,9 @@ export const OperationsAudits: React.FC = () => {
                             </td>
 
                             <td className="py-3.5 px-4 text-right">
-                              {isHeld ? (
+                              {isHeld && !isCaseHold(ngo.ngoId) ? (
+                                renderLiftHold(ngo)
+                              ) : isHeld ? (
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -905,6 +954,8 @@ export const OperationsAudits: React.FC = () => {
                                   <Check size={12} /> 100% Disbursed
                                 </span>
                               ) : (
+                                <div className="flex flex-wrap items-center justify-end gap-2">
+                                {renderPlaceHold(ngo)}
                                 <button
                                   type="button"
                                   disabled={approvingNgoId === ngo.ngoId}
@@ -917,7 +968,7 @@ export const OperationsAudits: React.FC = () => {
                                         : `₹${(ngo.pendingTranche / 100000).toFixed(0)} L`
                                     )
                                   }
-                                  className="px-2.5 py-1 rounded-md bg-[#0B4A7D] text-white text-[11px] font-semibold hover:bg-[#083A63] transition-transform duration-100 active:scale-[0.98] shadow-2xs cursor-pointer whitespace-nowrap focus-visible:ring-2 focus-visible:ring-[#0B4A7D]/25 flex items-center justify-end gap-1 ml-auto"
+                                  className="px-2.5 py-1 rounded-md bg-[#0B4A7D] text-white text-[11px] font-semibold hover:bg-[#083A63] transition-transform duration-100 active:scale-[0.98] shadow-2xs cursor-pointer whitespace-nowrap focus-visible:ring-2 focus-visible:ring-[#0B4A7D]/25 flex items-center justify-end gap-1"
                                 >
                                   {approvingNgoId === ngo.ngoId ? (
                                     <>
@@ -933,6 +984,7 @@ export const OperationsAudits: React.FC = () => {
                                     </>
                                   )}
                                 </button>
+                                </div>
                               )}
                             </td>
                           </tr>
@@ -992,7 +1044,7 @@ export const OperationsAudits: React.FC = () => {
                             {isHeld ? (
                               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#B42318]">
                                 <AlertTriangle size={12} />
-                                Audit Hold (#AUD-2025-04)
+                                {isCaseHold(ngo.ngoId) ? 'Audit Hold (#AUD-2025-04)' : 'Hold placed'}
                               </span>
                             ) : (
                               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2E6B4E]">
@@ -1008,7 +1060,9 @@ export const OperationsAudits: React.FC = () => {
                         </div>
 
                         <div className="pt-2 border-t border-[#E5DFD3]/60 flex justify-end">
-                          {isHeld ? (
+                          {isHeld && !isCaseHold(ngo.ngoId) ? (
+                            renderLiftHold(ngo)
+                          ) : isHeld ? (
                             <button
                               type="button"
                               onClick={() => {
@@ -1028,6 +1082,8 @@ export const OperationsAudits: React.FC = () => {
                               <Check size={14} /> 100% Disbursed
                             </span>
                           ) : (
+                            <div className="flex flex-wrap items-center justify-end gap-2">
+                            {renderPlaceHold(ngo)}
                             <button
                               type="button"
                               disabled={approvingNgoId === ngo.ngoId}
@@ -1056,6 +1112,7 @@ export const OperationsAudits: React.FC = () => {
                                 </>
                               )}
                             </button>
+                            </div>
                           )}
                         </div>
                       </div>
@@ -1155,7 +1212,7 @@ export const OperationsAudits: React.FC = () => {
                           {isHeld ? (
                             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#B42318]">
                               <AlertTriangle size={12} />
-                              Audit Hold (#AUD-2025-04)
+                              {isCaseHold(ngo.ngoId) ? 'Audit Hold (#AUD-2025-04)' : 'Hold placed'}
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2E6B4E]">
@@ -1170,7 +1227,9 @@ export const OperationsAudits: React.FC = () => {
                         </td>
 
                         <td className="py-3.5 px-4 text-right">
-                          {isHeld ? (
+                          {isHeld && !isCaseHold(ngo.ngoId) ? (
+                            renderLiftHold(ngo)
+                          ) : isHeld ? (
                             <button
                               type="button"
                               onClick={() => {
@@ -1191,6 +1250,8 @@ export const OperationsAudits: React.FC = () => {
                               <Check size={12} /> 100% Disbursed
                             </span>
                           ) : (
+                            <div className="flex flex-wrap items-center justify-end gap-2">
+                            {renderPlaceHold(ngo)}
                             <button
                               type="button"
                               disabled={approvingNgoId === ngo.ngoId}
@@ -1203,7 +1264,7 @@ export const OperationsAudits: React.FC = () => {
                                     : `₹${(ngo.pendingTranche / 100000).toFixed(0)} L`
                                 )
                               }
-                              className="px-2.5 py-1 rounded-md bg-[#0B4A7D] text-white text-[11px] font-semibold hover:bg-[#083A63] transition-transform duration-100 active:scale-[0.98] shadow-2xs cursor-pointer whitespace-nowrap focus-visible:ring-2 focus-visible:ring-[#0B4A7D]/25 flex items-center justify-end gap-1 ml-auto"
+                              className="px-2.5 py-1 rounded-md bg-[#0B4A7D] text-white text-[11px] font-semibold hover:bg-[#083A63] transition-transform duration-100 active:scale-[0.98] shadow-2xs cursor-pointer whitespace-nowrap focus-visible:ring-2 focus-visible:ring-[#0B4A7D]/25 flex items-center justify-end gap-1"
                             >
                               {approvingNgoId === ngo.ngoId ? (
                                 <>
@@ -1219,6 +1280,7 @@ export const OperationsAudits: React.FC = () => {
                                 </>
                               )}
                             </button>
+                            </div>
                           )}
                         </td>
                       </tr>

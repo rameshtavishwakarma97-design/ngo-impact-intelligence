@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Download, X } from 'lucide-react';
 import { FLAG_RULES } from '../../data/config';
 import type { Woman } from '../../data/generate';
 import type { MetricResult } from '../../data/metrics';
 import { type ResolvedPlace, useFilters } from '../../state/filters';
 import { type BatchSummaryRow, buildBatchRowsModel } from './pulseAreas';
+import { buildBatchCsv, downloadCsv } from './pulseCsv';
 import { getStatusBadgeClass } from './statusStyles';
 import { STATE_LABELS, formatCount, formatMetricResult, formatPct, formatShortDate } from './format';
 
@@ -79,7 +80,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
   sortState,
   onSortChange,
 }) => {
-  const { place, filters, hasActiveFilters, drillToPlace, resetFilters } = useFilters();
+  const { place, filters, hasActiveFilters, drillToPlace, resetFilters, breadcrumbs } = useFilters();
   const scopeKey = `${place ?? 'india'}::${JSON.stringify(filters)}`;
 
   const [pinState, setPinState] = useState<{ key: string; ids: string[] }>({
@@ -229,8 +230,29 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
     );
   };
 
+  // All batches in the current sort order, across every page
+  const handleExportCsv = () => {
+    const csv = buildBatchCsv({
+      meta: { placePath: breadcrumbs.map((b) => b.label).join(' > '), filters },
+      parentRow: batchModel.parentRow,
+      rows: batchModel.children,
+    });
+    downloadCsv(`pulse-${(place ?? 'india').replace(/\//g, '-')}-batches-simulated.csv`, csv);
+  };
+
   return (
     <div id="pulse-area-table" className="space-y-3">
+      <div className="flex justify-end">
+        <button
+          type="button"
+          data-testid="export-csv"
+          onClick={handleExportCsv}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] px-2.5 py-1 text-xs font-medium text-[#0B4A7D] hover:border-[#0B4A7D] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
+        >
+          <Download size={13} aria-hidden="true" />
+          <span>Export CSV</span>
+        </button>
+      </div>
       {/* Pinned Sibling Comparison Strip (up to 3 batches) */}
       {pinnedComparisonRows.length > 0 && (
         <div

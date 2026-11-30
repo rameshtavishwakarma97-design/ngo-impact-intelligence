@@ -5,6 +5,7 @@ import {
   ArrowUpDown,
   ChevronDown,
   ChevronRight,
+  Download,
   X,
 } from 'lucide-react';
 import type { ProgrammeId } from '../../data/config';
@@ -17,6 +18,8 @@ import {
   buildInlineExpandedRows,
 } from './pulseAreas';
 import { PulseBatchTable, type BatchSortState } from './PulseBatchTable';
+import { PulseWomenTable } from './PulseWomenTable';
+import { buildAreaCsv, downloadCsv } from './pulseCsv';
 import { getFlagBadgeClass, getStatusBadgeClass } from './statusStyles';
 import {
   STATE_LABELS,
@@ -119,6 +122,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
     hasActiveFilters,
     drillToPlace,
     resetFilters,
+    breadcrumbs,
   } = useFilters();
 
   const scopeKey = `${place ?? 'india'}::${JSON.stringify(filters)}`;
@@ -246,6 +250,17 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
     () => (isBatchTable ? [] : sortAreaRows(areaModel.children)),
     [areaModel.children, isBatchTable, sortAreaRows]
   );
+
+  // Level 7: one batch lists its women (Section 9.3)
+  if (resolvedPlace.level === 'batch' && resolvedPlace.batchId) {
+    return (
+      <PulseWomenTable
+        women={scopedParentWomen}
+        batchId={resolvedPlace.batchId}
+        flags={areaModel.baselines.flags}
+      />
+    );
+  }
 
   // Delegate batch levels to dedicated PulseBatchTable (6 columns)
   if (isBatchTable) {
@@ -515,11 +530,32 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
     );
   };
 
+  // Same rows, in the same order, as the table below (including expanded ones)
+  const handleExportCsv = () => {
+    const rows = sortedChildren.flatMap((row) => {
+      const own = { row, inside: '' };
+      if (!expandedIds.includes(row.id)) return [own];
+      const inner = sortAreaRows(
+        buildInlineExpandedRows(row, allWomen, pulseFilters, areaModel.baselines, hasActiveFilters)
+      );
+      return [own, ...inner.map((child) => ({ row: child, inside: row.label }))];
+    });
+    const csv = buildAreaCsv({
+      meta: { placePath: breadcrumbs.map((b) => b.label).join(' > '), filters },
+      parentRow,
+      rows,
+      programme: activeProgramme,
+      showCost: showCostCol,
+      moneyUntracked: areaModel.moneyUntracked,
+    });
+    downloadCsv(`pulse-${(place ?? 'india').replace(/\//g, '-')}-simulated.csv`, csv);
+  };
+
   return (
     <div id="pulse-area-table" className="space-y-3 w-full">
-      {/* Programme switch above table (when both programmes present; does not change filter) */}
-      {showProgrammeSwitch && (
-        <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2">
+        {/* Programme switch above table (when both programmes present; does not change filter) */}
+        {showProgrammeSwitch ? (
           <div
             role="group"
             aria-label="Success and cost programme"
@@ -550,8 +586,19 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
               Literacy
             </button>
           </div>
-        </div>
-      )}
+        ) : (
+          <span />
+        )}
+        <button
+          type="button"
+          data-testid="export-csv"
+          onClick={handleExportCsv}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] px-2.5 py-1 text-xs font-medium text-[#0B4A7D] hover:border-[#0B4A7D] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
+        >
+          <Download size={13} aria-hidden="true" />
+          <span>Export CSV</span>
+        </button>
+      </div>
 
       {/* Pinned Sibling Comparison Strip (up to 3 rows) */}
       {pinnedComparisonRows.length > 0 && (

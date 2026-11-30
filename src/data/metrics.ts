@@ -1160,3 +1160,54 @@ export function getMeasureStatus(
   }
   return { tone: 'neutral', symbol: '', label: 'On track', baselineValue: baseVal };
 }
+
+// ─── SECTION 9.5: ONE WOMAN'S STATE & THE RULES THAT INCLUDE HER ─────────────
+
+export type FollowUpState = 'done' | 'overdue' | 'due' | 'not_due';
+
+export function getWomanFollowUpState(woman: Woman, asOf: string = AS_OF): FollowUpState {
+  if (woman.m6) return 'done';
+  if (!isM6Due(woman.cohort, asOf)) return 'not_due';
+  return isPastFollowupGrace(woman.cohort, asOf) ? 'overdue' : 'due';
+}
+
+export type RoundKey = 'm0' | 'm3' | 'm6';
+
+export interface WomanRule {
+  flag: AttentionFlag;
+  rounds: RoundKey[]; // her surveys inside the rule's group; only set for the cluster rule
+}
+
+/**
+ * Only rules computed from survey and training rows can include a woman:
+ * follow-up (she is due), completion (her centre and cohort) and the location
+ * cluster (one of her surveys is in it). Grant, partner and sync rules are not about her.
+ */
+export function getRulesIncludingWoman(
+  woman: Woman,
+  flags: readonly AttentionFlag[],
+  asOf: string = AS_OF
+): WomanRule[] {
+  const result: WomanRule[] = [];
+  for (const flag of flags) {
+    if (flag.centreId !== woman.centreId) continue;
+    if (flag.rule === 'Low follow-up' && isM6Due(woman.cohort, asOf)) {
+      result.push({ flag, rounds: [] });
+    } else if (flag.rule === 'Low completion' && flag.cohort === woman.cohort) {
+      result.push({ flag, rounds: [] });
+    } else if (flag.rule === 'Survey location cluster') {
+      const rounds = (['m0', 'm3', 'm6'] as const).filter((key) => {
+        const r = woman[key];
+        return (
+          r !== null &&
+          !r.atCentre &&
+          r.clusterId !== null &&
+          r.officerId === flag.officerId &&
+          flag.id.endsWith(`-${r.clusterId}`)
+        );
+      });
+      if (rounds.length > 0) result.push({ flag, rounds });
+    }
+  }
+  return result;
+}
