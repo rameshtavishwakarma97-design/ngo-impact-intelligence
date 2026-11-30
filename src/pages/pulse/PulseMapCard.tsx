@@ -30,6 +30,7 @@ interface PulseMapCardProps {
   onHoverArea: (id: string | null) => void;
   onDrillPlace: (place: string | null) => void;
   onOpenTable: () => void;
+  onOpenCentreTable: (place: string) => void;
   onOpenAttention: () => void;
   onClose: () => void;
 }
@@ -46,6 +47,7 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
   onHoverArea,
   onDrillPlace,
   onOpenTable,
+  onOpenCentreTable,
   onOpenAttention,
   onClose,
 }) => {
@@ -361,9 +363,10 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
                   );
                   const isHovered = highlightedId === child.id;
                   const RowTag = child.drillPlace ? 'button' : 'div';
+                  const centreTable = child.rowLevel === 'centre' ? child.drillPlace : null;
                   return (
+                    <div key={child.id} className="flex items-stretch gap-1">
                     <RowTag
-                      key={child.id}
                       {...(child.drillPlace
                         ? {
                             type: 'button' as const,
@@ -422,6 +425,19 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
                         )}
                       </div>
                     </RowTag>
+                    {centreTable && (
+                      <button
+                        type="button"
+                        data-testid={`card-table-${child.id}`}
+                        aria-label={`Open table for ${child.label}`}
+                        title="Open table"
+                        onClick={() => onOpenCentreTable(centreTable)}
+                        className="flex-shrink-0 rounded-lg border border-[#E5DFD3] px-1.5 text-[#0B4A7D] hover:border-[#0B4A7D] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
+                      >
+                        <Table2 size={12} aria-hidden="true" />
+                      </button>
+                    )}
+                    </div>
                   );
                 })}
               </div>

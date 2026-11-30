@@ -261,6 +261,7 @@ export const PulsePage: React.FC = () => {
       onHoverArea={setHighlightedId}
       onDrillPlace={drillToPlace}
       onOpenTable={() => setView('table')}
+      onOpenCentreTable={(place) => drillToPlace(place, 'table')}
       onOpenAttention={() => setView('attention')}
       onClose={() => setCardOpen(false)}
     />

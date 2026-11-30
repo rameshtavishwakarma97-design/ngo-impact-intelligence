@@ -803,15 +803,46 @@ function buildRowsAtCursor(
   return children;
 }
 
+// A model depends only on the women, place, filters and ledger, so it can be reused.
+const MODEL_CACHE = new WeakMap<readonly Woman[], Map<string, AreaModel>>();
+const MODEL_CACHE_SIZE = 40;
+
 export function buildAreaModel(
   allWomen: readonly Woman[],
   scopedParentWomen: readonly Woman[],
   resolvedPlace: ResolvedPlace,
   pulseFilters: PulseFilters,
-  hasActiveFilters: boolean,
-  baselinesOverride?: PortfolioBaselines
+  hasActiveFilters: boolean
 ): AreaModel {
-  const baselines = baselinesOverride ?? computePortfolioBaselines(allWomen, pulseFilters);
+  let models = MODEL_CACHE.get(allWomen);
+  if (!models) {
+    models = new Map();
+    MODEL_CACHE.set(allWomen, models);
+  }
+  const key = JSON.stringify([
+    getLedger().version,
+    resolvedPlace.raw,
+    pulseFilters,
+    hasActiveFilters,
+    scopedParentWomen.length,
+  ]);
+  const known = models.get(key);
+  if (known) return known;
+
+  const model = computeAreaModel(allWomen, scopedParentWomen, resolvedPlace, pulseFilters, hasActiveFilters);
+  if (models.size >= MODEL_CACHE_SIZE) models.delete(models.keys().next().value!);
+  models.set(key, model);
+  return model;
+}
+
+function computeAreaModel(
+  allWomen: readonly Woman[],
+  scopedParentWomen: readonly Woman[],
+  resolvedPlace: ResolvedPlace,
+  pulseFilters: PulseFilters,
+  hasActiveFilters: boolean
+): AreaModel {
+  const baselines = computePortfolioBaselines(allWomen, pulseFilters);
   const level = resolvedPlace.level;
 
   let parentUnreached: number | null = null;
