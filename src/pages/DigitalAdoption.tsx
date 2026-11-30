@@ -444,7 +444,7 @@ export const DigitalAdoption: React.FC<DigitalAdoptionProps> = ({
                   <div className="p-3 rounded-xl bg-[#F7F4ED] border border-[#E5DFD3] flex justify-between items-center">
                     <div>
                       <div className="font-semibold text-[#1C1917]">Pune &amp; Thane Industrial Belts</div>
-                      <div className="text-[11px] text-[#6B655C]">Pratham &amp; Magic Bus hubs</div>
+                      <div className="text-[11px] text-[#6B655C]">Pratham &amp; Partner D hubs</div>
                     </div>
                     <div className="text-right tabular-nums">
                       <div className="font-bold text-[#0B4A7D]">5,200 merchants</div>

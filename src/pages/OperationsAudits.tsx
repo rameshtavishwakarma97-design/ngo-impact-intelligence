@@ -37,7 +37,7 @@ export const OperationsAudits: React.FC = () => {
   const [replyInput, setReplyInput] = useState<string>('');
   const [reAuditModal, setReAuditModal] = useState<boolean>(false);
   const [reAuditInstructions, setReAuditInstructions] = useState<string>(
-    'Deploy KPMG 3-person taskforce for 20 physical beneficiary home spot-audits in Kalwa & Mumbra.'
+    'Deploy Independent auditor 3-person taskforce for 20 physical beneficiary home spot-audits in Kalwa & Mumbra.'
   );
   const [ucFilter, setUcFilter] = useState<'all' | 'pending' | 'flagged' | 'verified'>('all');
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -90,13 +90,13 @@ export const OperationsAudits: React.FC = () => {
     if (!selectedCase) return;
     orderReAudit(selectedCase.id, reAuditInstructions);
     setReAuditModal(false);
-    showToast('Independent Spot Re-Audit Ordered', 'KPMG forensic field taskforce dispatched.');
+    showToast('Independent Spot Re-Audit Ordered', 'Independent auditor forensic field taskforce dispatched.');
   };
 
   const handleClearHoldConfirm = () => {
     if (!selectedCase) return;
     clearAuditHold(selectedCase.ngoId, 'Physical registries matched against municipal rolls. ₹35 L unlocked.');
-    showToast('Audit Hold Cleared · ₹35 L Unlocked', 'Tranche released to Magic Bus CSR escrow.');
+    showToast('Audit Hold Cleared · ₹35 L Unlocked', 'Tranche released to Partner D CSR escrow.');
   };
 
   const handleResolveIssue = (issueId: string, actionNote: string) => {
@@ -137,7 +137,7 @@ export const OperationsAudits: React.FC = () => {
               <span className="text-xs text-[#8C8479]">·</span>
               <span className="text-xs font-medium text-[#0B4A7D] flex items-center gap-1">
                 <ShieldCheck size={14} />
-                Independent KPMG Oversight
+                Independent auditor Oversight
               </span>
             </div>
             <h1 className="font-narrative text-2xl sm:text-3xl font-normal text-[#1C1917]">
@@ -430,7 +430,7 @@ export const OperationsAudits: React.FC = () => {
             </button>
           </div>
 
-          {/* ── SUB-VIEW A: RED FLAGS & AUDIT HOLD (MAGIC BUS FORENSIC DOCKET WITH 2-STEP FRICTION) ── */}
+          {/* ── SUB-VIEW A: RED FLAGS & AUDIT HOLD (PARTNER D FORENSIC DOCKET WITH 2-STEP FRICTION) ── */}
           {subTab === 'audit_hold' && selectedCase && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Left: Case Dossier & Forensic Findings (lg:col-span-5) */}
@@ -532,7 +532,7 @@ export const OperationsAudits: React.FC = () => {
                           className="w-full py-2.5 rounded-xl border border-[#A86414] bg-[#FEF6EE] text-[#A86414] text-xs font-semibold hover:bg-[#FDEEDC] transition-all flex items-center justify-center gap-2 cursor-pointer"
                         >
                           <Clock size={14} />
-                          <span>Order Independent Spot Re-Audit (KPMG)</span>
+                          <span>Order Independent Spot Re-Audit (Independent auditor)</span>
                         </button>
 
                         {/* 2-Step Ethical Friction Checkboxes */}
@@ -548,7 +548,7 @@ export const OperationsAudits: React.FC = () => {
                               className="mt-0.5 rounded border-[#A86414] text-[#0B4A7D] focus:ring-[#0B4A7D] cursor-pointer"
                             />
                             <span className="text-[11px] font-medium text-[#1C1917]">
-                              Spot re-audit confirmed real village visits (KPMG signed physical verification log)
+                              Spot re-audit confirmed real village visits (Independent auditor signed physical verification log)
                             </span>
                           </label>
                           <label className="flex items-start gap-2 cursor-pointer select-none">
@@ -596,7 +596,7 @@ export const OperationsAudits: React.FC = () => {
                       Forensic Resolution &amp; Compliance Thread
                     </h3>
                     <p className="text-xs text-[#6B655C]">
-                      Official dispute dialogue between Bajaj CSR Leadership, KPMG Forensic Lead, and Magic Bus Executive Team.
+                      Official dispute dialogue between Bajaj CSR Leadership, Independent auditor Forensic Lead, and Partner D Executive Team.
                     </p>
                   </div>
                   <span className="text-[10px] text-[#8C8479]">Audit Docket Immutable</span>
@@ -630,7 +630,7 @@ export const OperationsAudits: React.FC = () => {
                 {/* Reply Input Box */}
                 <div className="pt-3 border-t border-[#E5DFD3] space-y-2">
                   <label className="text-[11px] font-semibold text-[#1C1917] block">
-                    Post Formal Directive to Magic Bus Docket (as Suman Bajaj)
+                    Post Formal Directive to Partner D Docket (as Suman Bajaj)
                   </label>
                   <div className="flex gap-2">
                     <textarea
@@ -1243,7 +1243,7 @@ export const OperationsAudits: React.FC = () => {
           >
             <div>
               <h3 className="font-narrative text-lg font-normal text-[#1C1917]">
-                Commission Independent KPMG Spot Re-Audit
+                Commission Independent auditor Spot Re-Audit
               </h3>
               <p className="text-xs text-[#6B655C] mt-0.5">
                 Orders unannounced physical home visits to 20 sampled beneficiaries in Kalwa &amp; Mumbra.
@@ -1275,7 +1275,7 @@ export const OperationsAudits: React.FC = () => {
                 onClick={handleOrderReAuditConfirm}
                 className="px-4 py-1.5 rounded-lg bg-[#B45309] text-white text-xs font-semibold hover:bg-[#92400E] shadow-2xs"
               >
-                Dispatch KPMG Taskforce
+                Dispatch Independent auditor Taskforce
               </button>
             </div>
           </div>

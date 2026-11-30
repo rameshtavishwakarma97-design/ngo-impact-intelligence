@@ -177,13 +177,13 @@ export const ProgramOverview: React.FC<ProgramOverviewProps> = ({ onNavigate }) 
     }, 320);
   };
 
-  // Handler: Hold Magic Bus
+  // Handler: Hold Partner D
   const handleConfirmMagicBus = () => {
     holdTranche('dec-magic-bus');
     setActiveDrawer(null);
     showToast(
       'Formal Audit Hold Placed',
-      'Magic Bus (Thane) Q4 disbursement locked pending physical re-survey verification.'
+      'Partner D (Thane) Q4 disbursement locked pending physical re-survey verification.'
     );
   };
 
@@ -302,7 +302,7 @@ export const ProgramOverview: React.FC<ProgramOverviewProps> = ({ onNavigate }) 
                     type="button"
                     onClick={() => {
                       setBoardPackOpen(false);
-                      showToast('Independent Audit Summary Exported', 'Third-party KPMG spot verification ledger.');
+                      showToast('Independent Audit Summary Exported', 'Third-party Independent auditor spot verification ledger.');
                     }}
                     className="w-full text-left px-2.5 py-2 rounded-lg hover:bg-[#F7F4ED] flex items-center gap-2 text-[#1C1917] cursor-pointer"
                   >
@@ -592,7 +592,7 @@ export const ProgramOverview: React.FC<ProgramOverviewProps> = ({ onNavigate }) 
                 </div>
               </div>
 
-              {/* Decision 2: Magic Bus Audit Hold */}
+              {/* Decision 2: Partner D Audit Hold */}
               <div className="py-3 space-y-1.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-0.5">
@@ -600,7 +600,7 @@ export const ProgramOverview: React.FC<ProgramOverviewProps> = ({ onNavigate }) 
                       Audit Hold Recommended
                     </span>
                     <h4 className="font-sans text-xs font-semibold text-[#1C1917]">
-                      Magic Bus (Thane Cluster)
+                      Partner D (Thane Cluster)
                     </h4>
                     <p className="text-[11px] text-[#6B655C] leading-relaxed">
                       Audit flagged 74/100 · 8.2% drop-out in tailoring hubs; GPS coordinates cluster mismatch.
@@ -971,7 +971,7 @@ export const ProgramOverview: React.FC<ProgramOverviewProps> = ({ onNavigate }) 
                 <div className="space-y-3 text-xs">
                   <div className="p-3 rounded-xl bg-[#F7F4ED] border border-[#E5DFD3] space-y-1">
                     <div className="flex justify-between font-semibold text-[#1C1917]">
-                      <span>KPMG Spot Audit Verification</span>
+                      <span>Independent auditor Spot Audit Verification</span>
                       <span className="text-[#2E6B4E]">96/100 score · 99.4% GPS match ✓</span>
                     </div>
                     <p className="text-[11px] text-[#6B655C]">
@@ -1032,7 +1032,7 @@ export const ProgramOverview: React.FC<ProgramOverviewProps> = ({ onNavigate }) 
           </div>
         )}
 
-        {/* 2. Magic Bus Review & Hold Drawer (Desktop: 420px · Mobile: Bottom Sheet) */}
+        {/* 2. Partner D Review & Hold Drawer (Desktop: 420px · Mobile: Bottom Sheet) */}
         {activeDrawer === 'magic-bus' && (
           <div className="fixed inset-0 z-50 flex items-end sm:items-stretch sm:justify-end">
             <motion.div
@@ -1059,7 +1059,7 @@ export const ProgramOverview: React.FC<ProgramOverviewProps> = ({ onNavigate }) 
                       Audit Review &amp; Sanction
                     </span>
                     <h3 className="font-narrative text-xl font-normal text-[#1C1917]">
-                      Magic Bus (Thane Cluster)
+                      Partner D (Thane Cluster)
                     </h3>
                   </div>
                   <button
@@ -1098,7 +1098,7 @@ export const ProgramOverview: React.FC<ProgramOverviewProps> = ({ onNavigate }) 
                       <span className="font-bold text-[#1C1917]">₹35 L Locked</span>
                     </div>
                     <p className="text-[11px] text-[#6B655C]">
-                      Freezes funds until Magic Bus submits an audited corrective action plan (CAP).
+                      Freezes funds until Partner D submits an audited corrective action plan (CAP).
                     </p>
                   </div>
                 </div>

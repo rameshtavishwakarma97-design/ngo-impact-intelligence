@@ -462,7 +462,7 @@ export const Entrepreneurship: React.FC<EntrepreneurshipProps> = ({
                 <div className="space-y-2 text-xs">
                   <div className="p-3 rounded-xl bg-[#F7F4ED] border border-[#E5DFD3] flex justify-between items-center">
                     <div>
-                      <div className="font-semibold text-[#1C1917]">Thane Peri-Urban (Magic Bus)</div>
+                      <div className="font-semibold text-[#1C1917]">Thane Peri-Urban (Partner D)</div>
                       <div className="text-[11px] text-[#6B655C]">Mumbra &amp; Bhiwandi tailoring clusters</div>
                     </div>
                     <div className="text-right tabular-nums">

@@ -108,7 +108,7 @@ export const TrainingEarlySignals: React.FC<TrainingEarlySignalsProps> = ({ onNa
     },
     {
       ngoId: 'magic-bus',
-      name: 'Magic Bus',
+      name: 'Partner D',
       district: 'Thane',
       state: 'Maharashtra',
       program: 'Micro-Skilling',
@@ -139,7 +139,7 @@ export const TrainingEarlySignals: React.FC<TrainingEarlySignalsProps> = ({ onNa
         </div>
 
         <h1 className="font-narrative text-2xl sm:text-3xl font-normal text-[#1C1917] leading-snug max-w-4xl">
-          5 of 6 NGO partners meet the ≥85% curriculum quality benchmark—Magic Bus (Thane) shows incomplete delivery (78% completion · 62% retention) under audit review.
+          5 of 6 NGO partners meet the ≥85% curriculum quality benchmark—Partner D (Thane) shows incomplete delivery (78% completion · 62% retention) under audit review.
         </h1>
 
         <p className="text-xs text-[#6B655C] max-w-3xl leading-relaxed">
@@ -199,7 +199,7 @@ export const TrainingEarlySignals: React.FC<TrainingEarlySignalsProps> = ({ onNa
           </div>
           <span className="text-[11px] text-[#B42318] font-semibold flex items-center gap-1">
             <Warning size={12} />
-            <span>Magic Bus (Thane)</span>
+            <span>Partner D (Thane)</span>
           </span>
         </div>
       </div>
@@ -411,7 +411,7 @@ export const TrainingEarlySignals: React.FC<TrainingEarlySignalsProps> = ({ onNa
                 </span>
               </div>
               <div className="font-semibold text-xs text-[#1C1917]">
-                Magic Bus · Thane Cluster (#AUD-2025-04)
+                Partner D · Thane Cluster (#AUD-2025-04)
               </div>
               <p className="text-[11px] text-[#6B655C] leading-relaxed">
                 Incomplete delivery (78% completion · 62% retention) produced low 6-month enterprise survival alongside 142 GPS anomalies in Mumbra &amp; Kalwa centers.
@@ -426,7 +426,7 @@ export const TrainingEarlySignals: React.FC<TrainingEarlySignalsProps> = ({ onNa
               onClick={() => onNavigate?.('operations')}
               className="w-full py-2.5 rounded-xl bg-[#0B4A7D] text-white text-xs font-semibold hover:bg-[#083A63] transition-transform duration-100 active:scale-[0.98] flex items-center justify-center gap-2 shadow-2xs cursor-pointer focus-visible:ring-2 focus-visible:ring-[#0B4A7D]/25"
             >
-              <span>Inspect Magic Bus Audit Docket in Tab 1</span>
+              <span>Inspect Partner D Audit Docket in Tab 1</span>
               <ArrowRight size={13} />
             </button>
           </div>

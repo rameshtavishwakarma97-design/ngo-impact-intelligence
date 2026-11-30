@@ -86,7 +86,7 @@ function getBeneficiariesForCentre(centre: OperationalCentre): BeneficiaryDetail
           { name: 'Seed Capital & Merchant QR Disbursal', completed: true, date: '15 Jun 2024' },
           { name: 'Sustained Revenue > ₹7,000/mo (60-day proof)', completed: true, date: '18 Aug 2024' },
         ],
-        auditRef: 'KPMG-AUD-2024-Q3-0841',
+        auditRef: 'IND-AUD-2024-Q3-0841',
       },
       {
         id: 'BEN-PUN-0849',
@@ -109,7 +109,7 @@ function getBeneficiariesForCentre(centre: OperationalCentre): BeneficiaryDetail
           { name: 'Local Retail Counter Placement', completed: true, date: '20 Jun 2024' },
           { name: 'Digital Ledger (Khatabook) Reconciliation', completed: true, date: '25 Aug 2024' },
         ],
-        auditRef: 'KPMG-AUD-2024-Q3-0849',
+        auditRef: 'IND-AUD-2024-Q3-0849',
       },
       {
         id: 'BEN-PUN-0862',
@@ -132,7 +132,7 @@ function getBeneficiariesForCentre(centre: OperationalCentre): BeneficiaryDetail
           { name: 'Merchant QR Standee Live at Shop', completed: true, date: '18 Jun 2024' },
           { name: 'Bank Working Capital Credit Linked', completed: true, date: '14 Aug 2024' },
         ],
-        auditRef: 'KPMG-AUD-2024-Q3-0862',
+        auditRef: 'IND-AUD-2024-Q3-0862',
       },
     ];
   }
@@ -160,7 +160,7 @@ function getBeneficiariesForCentre(centre: OperationalCentre): BeneficiaryDetail
           { name: 'Merchant UPI Integration', completed: true, date: '12 Jun 2024' },
           { name: 'Institutional School Supply Order', completed: true, date: '20 Aug 2024' },
         ],
-        auditRef: 'KPMG-AUD-2024-Q3-1102',
+        auditRef: 'IND-AUD-2024-Q3-1102',
       },
       {
         id: 'BEN-PUN-1115',
@@ -183,7 +183,7 @@ function getBeneficiariesForCentre(centre: OperationalCentre): BeneficiaryDetail
           { name: 'Kiosk Disbursal & QR Setup', completed: true, date: '22 Jun 2024' },
           { name: 'Monthly Income Milestone > ₹6,800', completed: true, date: '16 Aug 2024' },
         ],
-        auditRef: 'KPMG-AUD-2024-Q3-1115',
+        auditRef: 'IND-AUD-2024-Q3-1115',
       },
     ];
   }
@@ -198,7 +198,7 @@ function getBeneficiariesForCentre(centre: OperationalCentre): BeneficiaryDetail
         centreId: cId,
         centreName: centre.name,
         district: dist,
-        ngoName: 'Magic Bus',
+        ngoName: 'Partner D',
         baselineIncome: 4600,
         currentIncome: 5480,
         liftPct: 19.1,
@@ -367,8 +367,8 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
         state: 'Maharashtra',
         tier: 'Metro',
         ngosCount: 3,
-        leadNgo: 'Pratham · Smile · Magic Bus',
-        ngosList: ['Pratham Foundation', 'Smile Foundation', 'Magic Bus'],
+        leadNgo: 'Pratham · Smile · Partner D',
+        ngosList: ['Pratham Foundation', 'Smile Foundation', 'Partner D'],
         totalWomen: 13100,
         totalDisbursedCr: 11.4,
         weightedImpact: 82.0,
@@ -457,8 +457,8 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
         state: 'Maharashtra',
         tier: 'Metro',
         ngosCount: 1,
-        leadNgo: 'Magic Bus',
-        ngosList: ['Magic Bus (Kalwa Hub)'],
+        leadNgo: 'Partner D',
+        ngosList: ['Partner D (Kalwa Hub)'],
         totalWomen: 3800,
         totalDisbursedCr: 4.0,
         weightedImpact: 56.4,
@@ -665,7 +665,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
           </div>
         </div>
 
-        {/* Card 2: Magic Bus Thane Audit Hold */}
+        {/* Card 2: Partner D Thane Audit Hold */}
         <div
           onClick={() => {
             setSelectedDistrictId('thane');
@@ -677,7 +677,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-[#B42318]" />
-                <span className="text-xs font-bold text-[#181D24]">Magic Bus (Thane)</span>
+                <span className="text-xs font-bold text-[#181D24]">Partner D (Thane)</span>
                 <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#FCECEB] text-[#B42318] font-bold">
                   Audit Hold
                 </span>
@@ -707,7 +707,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                   setSelectedState('Maharashtra');
                   setReserveToast({
                     title: 'Audit Hold Placed',
-                    message: 'Magic Bus Thane escrow placed on formal audit hold.',
+                    message: 'Partner D Thane escrow placed on formal audit hold.',
                   });
                   setTimeout(() => setReserveToast(null), 3500);
                 }}
@@ -868,7 +868,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
               <span>1 Flagged · {openIssuesCount} Need Help</span>
               <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#FCECEB] text-[#B42318]">1 Hold</span>
             </div>
-            <span className="text-[10px] text-[#B42318] block hover:underline">Magic Bus Thane on audit hold →</span>
+            <span className="text-[10px] text-[#B42318] block hover:underline">Partner D Thane on audit hold →</span>
           </div>
         </div>
 

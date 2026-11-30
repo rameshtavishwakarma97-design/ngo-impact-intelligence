@@ -374,7 +374,7 @@ export const IncomeChange: React.FC<IncomeChangeProps> = ({ onNavigate, selected
                   <option value="All NGOs">All NGO Partners ({isMicro ? '9' : '5'} NGOs)</option>
                   <option value="Pratham">Pratham Foundation</option>
                   <option value="Goonj">Goonj</option>
-                  <option value="Magic Bus">Magic Bus</option>
+                  <option value="Partner D">Partner D</option>
                   <option value="SEWA Bharat">SEWA Bharat</option>
                 </select>
                 <ChevronDown size={12} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[#8C8479]" />
@@ -943,7 +943,7 @@ export const IncomeChange: React.FC<IncomeChangeProps> = ({ onNavigate, selected
                 <div className="space-y-2 text-xs">
                   <div className="p-3 rounded-xl bg-[#F7F4ED] border border-[#E5DFD3] flex justify-between items-center">
                     <div>
-                      <div className="font-semibold text-[#1C1917]">Thane Cluster (Magic Bus)</div>
+                      <div className="font-semibold text-[#1C1917]">Thane Cluster (Partner D)</div>
                       <div className="text-[11px] text-[#6B655C]">Bhiwandi &amp; Mumbra urban slums</div>
                     </div>
                     <div className="text-right tabular-nums">

@@ -215,7 +215,7 @@ export const PROGRAM_VERTICALS: Record<ProgramType, VerticalDefinition[]> = {
         },
         {
           ngoId: 'magic-bus',
-          ngoName: 'Magic Bus',
+          ngoName: 'Partner D',
           districtLabel: 'Thane & Pune Ind.',
           areaType: 'Big City',
           womenCount: 5200,
@@ -309,7 +309,7 @@ export const PROGRAM_VERTICALS: Record<ProgramType, VerticalDefinition[]> = {
         },
         {
           ngoId: 'magic-bus',
-          ngoName: 'Magic Bus',
+          ngoName: 'Partner D',
           districtLabel: 'Thane & Pune Ind.',
           areaType: 'Big City',
           womenCount: 5200,
@@ -400,7 +400,7 @@ export const PROGRAM_VERTICALS: Record<ProgramType, VerticalDefinition[]> = {
         },
         {
           ngoId: 'magic-bus',
-          ngoName: 'Magic Bus',
+          ngoName: 'Partner D',
           districtLabel: 'Thane & Pune Ind.',
           areaType: 'Big City',
           womenCount: 5200,
@@ -666,9 +666,9 @@ export const DISTRICT_BRANCH_RECORDS: DistrictBranchRecord[] = [
     id: 'br-magicbus-thane',
     program: 'micro-skilling',
     ngoId: 'magic-bus',
-    ngoName: 'Magic Bus',
+    ngoName: 'Partner D',
     districtName: 'Thane',
-    branchName: 'Magic Bus · Thane Kalwa',
+    branchName: 'Partner D · Thane Kalwa',
     areaType: 'Big City',
     womenCount: 3800,
     statusFlag: 'flagged',
@@ -685,9 +685,9 @@ export const DISTRICT_BRANCH_RECORDS: DistrictBranchRecord[] = [
     id: 'br-magicbus-pune',
     program: 'micro-skilling',
     ngoId: 'magic-bus',
-    ngoName: 'Magic Bus',
+    ngoName: 'Partner D',
     districtName: 'Pune Industrial',
-    branchName: 'Magic Bus · Pune Industrial',
+    branchName: 'Partner D · Pune Industrial',
     areaType: 'Mid-Size Town',
     womenCount: 1400,
     statusFlag: 'clean',
@@ -989,14 +989,14 @@ export const CENTRE_DRILL_RECORDS: CentreDrillRecord[] = [
     completionPct: 94.1,
   },
 
-  // Magic Bus Thane & Pune Industrial (4 centres = 5,200)
+  // Partner D Thane & Pune Industrial (4 centres = 5,200)
   {
     id: 'cnt-magicbus-kalwa',
     program: 'micro-skilling',
     ngoId: 'magic-bus',
-    ngoName: 'Magic Bus',
+    ngoName: 'Partner D',
     branchId: 'br-magicbus-thane',
-    branchName: 'Magic Bus · Thane Kalwa',
+    branchName: 'Partner D · Thane Kalwa',
     district: 'Thane',
     centreName: 'Kalwa Tailoring Hub',
     fieldOfficer: 'Rakesh Shinde',
@@ -1014,9 +1014,9 @@ export const CENTRE_DRILL_RECORDS: CentreDrillRecord[] = [
     id: 'cnt-magicbus-mumbra',
     program: 'micro-skilling',
     ngoId: 'magic-bus',
-    ngoName: 'Magic Bus',
+    ngoName: 'Partner D',
     branchId: 'br-magicbus-thane',
-    branchName: 'Magic Bus · Thane Kalwa',
+    branchName: 'Partner D · Thane Kalwa',
     district: 'Thane',
     centreName: 'Mumbra Outreach Centre',
     fieldOfficer: 'Farhan Shaikh',
@@ -1034,9 +1034,9 @@ export const CENTRE_DRILL_RECORDS: CentreDrillRecord[] = [
     id: 'cnt-magicbus-chakan',
     program: 'micro-skilling',
     ngoId: 'magic-bus',
-    ngoName: 'Magic Bus',
+    ngoName: 'Partner D',
     branchId: 'br-magicbus-pune',
-    branchName: 'Magic Bus · Pune Industrial',
+    branchName: 'Partner D · Pune Industrial',
     district: 'Pune Industrial',
     centreName: 'Chakan Industrial Belt',
     fieldOfficer: 'Prashant More',
@@ -1054,9 +1054,9 @@ export const CENTRE_DRILL_RECORDS: CentreDrillRecord[] = [
     id: 'cnt-magicbus-bhosari',
     program: 'micro-skilling',
     ngoId: 'magic-bus',
-    ngoName: 'Magic Bus',
+    ngoName: 'Partner D',
     branchId: 'br-magicbus-pune',
-    branchName: 'Magic Bus · Pune Industrial',
+    branchName: 'Partner D · Pune Industrial',
     district: 'Pune Industrial',
     centreName: 'Bhosari Cluster Centre',
     fieldOfficer: 'Seema Salvi',
@@ -1176,11 +1176,11 @@ export const TRADE_INCOME_SLICES: TradeIncomeSliceRecord[] = [
   { id: 'sl-gj-2', program: 'micro-skilling', ngoId: 'goonj', ngoName: 'Goonj', district: 'Chhindwara', trade: 'Food & Culinary', m0Band: '< ₹4,000/mo', womenCount: 1200, v1M0: 3350, v1M6: 5100, v2M0: 39, v2M6: 83, v3M0: 11, v3M6: 50 },
   { id: 'sl-gj-3', program: 'micro-skilling', ngoId: 'goonj', ngoName: 'Goonj', district: 'Chhindwara', trade: 'Tailoring', m0Band: '₹4,000–₹6,000/mo', womenCount: 850, v1M0: 3900, v1M6: 5520, v2M0: 41, v2M6: 81, v3M0: 15, v3M6: 55 },
 
-  // Magic Bus (Thane vs Pune Industrial)
-  { id: 'sl-mb-1', program: 'micro-skilling', ngoId: 'magic-bus', ngoName: 'Magic Bus', district: 'Thane', trade: 'Tailoring', m0Band: '₹4,000–₹6,000/mo', womenCount: 2300, v1M0: 4850, v1M6: 5520, v2M0: 38, v2M6: 52, v3M0: 23, v3M6: 44 },
-  { id: 'sl-mb-2', program: 'micro-skilling', ngoId: 'magic-bus', ngoName: 'Magic Bus', district: 'Thane', trade: 'Retail / Kirana', m0Band: '> ₹6,000/mo', womenCount: 1500, v1M0: 6100, v1M6: 6650, v2M0: 42, v2M6: 59, v3M0: 29, v3M6: 51 },
-  { id: 'sl-mb-3', program: 'micro-skilling', ngoId: 'magic-bus', ngoName: 'Magic Bus', district: 'Pune Industrial', trade: 'Food & Culinary', m0Band: '< ₹4,000/mo', womenCount: 750, v1M0: 3850, v1M6: 5450, v2M0: 40, v2M6: 82, v3M0: 22, v3M6: 63 },
-  { id: 'sl-mb-4', program: 'micro-skilling', ngoId: 'magic-bus', ngoName: 'Magic Bus', district: 'Pune Industrial', trade: 'Tailoring', m0Band: '₹4,000–₹6,000/mo', womenCount: 650, v1M0: 4950, v1M6: 6500, v2M0: 45, v2M6: 86, v3M0: 31, v3M6: 71 },
+  // Partner D (Thane vs Pune Industrial)
+  { id: 'sl-mb-1', program: 'micro-skilling', ngoId: 'magic-bus', ngoName: 'Partner D', district: 'Thane', trade: 'Tailoring', m0Band: '₹4,000–₹6,000/mo', womenCount: 2300, v1M0: 4850, v1M6: 5520, v2M0: 38, v2M6: 52, v3M0: 23, v3M6: 44 },
+  { id: 'sl-mb-2', program: 'micro-skilling', ngoId: 'magic-bus', ngoName: 'Partner D', district: 'Thane', trade: 'Retail / Kirana', m0Band: '> ₹6,000/mo', womenCount: 1500, v1M0: 6100, v1M6: 6650, v2M0: 42, v2M6: 59, v3M0: 29, v3M6: 51 },
+  { id: 'sl-mb-3', program: 'micro-skilling', ngoId: 'magic-bus', ngoName: 'Partner D', district: 'Pune Industrial', trade: 'Food & Culinary', m0Band: '< ₹4,000/mo', womenCount: 750, v1M0: 3850, v1M6: 5450, v2M0: 40, v2M6: 82, v3M0: 22, v3M6: 63 },
+  { id: 'sl-mb-4', program: 'micro-skilling', ngoId: 'magic-bus', ngoName: 'Partner D', district: 'Pune Industrial', trade: 'Tailoring', m0Band: '₹4,000–₹6,000/mo', womenCount: 650, v1M0: 4950, v1M6: 6500, v2M0: 45, v2M6: 86, v3M0: 31, v3M6: 71 },
 
   // Educate Girls (Jabalpur)
   { id: 'sl-eg-1', program: 'literacy', ngoId: 'educate-girls', ngoName: 'Educate Girls', district: 'Jabalpur', trade: 'Reading & Numeracy', m0Band: '< ₹4,000/mo', womenCount: 4900, v1M0: 16, v1M6: 83, v2M0: 6, v2M6: 72, v3M0: 19, v3M6: 78 },
@@ -1212,11 +1212,11 @@ export const SAMPLED_WOMEN_LEDGER: SampledWomanRecord[] = [
   { tokenId: '#MP-CHH-0788', program: 'micro-skilling', ngoId: 'goonj', ngoName: 'Goonj', branchId: 'br-goonj-chhindwara', district: 'Chhindwara', centreId: 'cnt-goonj-parasia', centreName: 'Parasia Hub', trade: 'Tailoring', m0Band: '₹4,000–₹6,000/mo', m0Value: 4100, m6Value: 5750, netDelta: 1650, valueUnit: '₹/mo', shopOrHabitStatus: 'Active Shop (M6 Verified)', upiActive: true, bankLoan: false, emergencyReady: true },
   { tokenId: '#MP-CHH-0812', program: 'micro-skilling', ngoId: 'goonj', ngoName: 'Goonj', branchId: 'br-goonj-chhindwara', district: 'Chhindwara', centreId: 'cnt-goonj-parasia', centreName: 'Parasia Hub', trade: 'Dairy', m0Band: '< ₹4,000/mo', m0Value: 3150, m6Value: 4950, netDelta: 1800, valueUnit: '₹/mo', shopOrHabitStatus: 'Active Shop (M6 Verified)', upiActive: false, bankLoan: false, emergencyReady: false },
 
-  // Magic Bus Thane vs Pune Industrial
-  { tokenId: '#MH-THA-0402', program: 'micro-skilling', ngoId: 'magic-bus', ngoName: 'Magic Bus', branchId: 'br-magicbus-thane', district: 'Thane', centreId: 'cnt-magicbus-kalwa', centreName: 'Kalwa Tailoring Hub', trade: 'Tailoring', m0Band: '₹4,000–₹6,000/mo', m0Value: 4850, m6Value: 5400, netDelta: 550, valueUnit: '₹/mo', shopOrHabitStatus: 'Paused (Audit Hold)', upiActive: false, bankLoan: false, emergencyReady: false },
-  { tokenId: '#MH-THA-0419', program: 'micro-skilling', ngoId: 'magic-bus', ngoName: 'Magic Bus', branchId: 'br-magicbus-thane', district: 'Thane', centreId: 'cnt-magicbus-mumbra', centreName: 'Mumbra Outreach Centre', trade: 'Retail / Kirana', m0Band: '> ₹6,000/mo', m0Value: 6150, m6Value: 6450, netDelta: 300, valueUnit: '₹/mo', shopOrHabitStatus: 'Closed at M4', upiActive: true, bankLoan: false, emergencyReady: false },
-  { tokenId: '#MH-CHK-0118', program: 'micro-skilling', ngoId: 'magic-bus', ngoName: 'Magic Bus', branchId: 'br-magicbus-pune', district: 'Pune Industrial', centreId: 'cnt-magicbus-chakan', centreName: 'Chakan Industrial Belt', trade: 'Tailoring', m0Band: '₹4,000–₹6,000/mo', m0Value: 4900, m6Value: 6450, netDelta: 1550, valueUnit: '₹/mo', shopOrHabitStatus: 'Active Shop (Clean Cluster)', upiActive: true, bankLoan: true, emergencyReady: true },
-  { tokenId: '#MH-BHO-0144', program: 'micro-skilling', ngoId: 'magic-bus', ngoName: 'Magic Bus', branchId: 'br-magicbus-pune', district: 'Pune Industrial', centreId: 'cnt-magicbus-bhosari', centreName: 'Bhosari Cluster Centre', trade: 'Food & Culinary', m0Band: '< ₹4,000/mo', m0Value: 3850, m6Value: 5500, netDelta: 1650, valueUnit: '₹/mo', shopOrHabitStatus: 'Active Shop (Clean Cluster)', upiActive: true, bankLoan: false, emergencyReady: true },
+  // Partner D Thane vs Pune Industrial
+  { tokenId: '#MH-THA-0402', program: 'micro-skilling', ngoId: 'magic-bus', ngoName: 'Partner D', branchId: 'br-magicbus-thane', district: 'Thane', centreId: 'cnt-magicbus-kalwa', centreName: 'Kalwa Tailoring Hub', trade: 'Tailoring', m0Band: '₹4,000–₹6,000/mo', m0Value: 4850, m6Value: 5400, netDelta: 550, valueUnit: '₹/mo', shopOrHabitStatus: 'Paused (Audit Hold)', upiActive: false, bankLoan: false, emergencyReady: false },
+  { tokenId: '#MH-THA-0419', program: 'micro-skilling', ngoId: 'magic-bus', ngoName: 'Partner D', branchId: 'br-magicbus-thane', district: 'Thane', centreId: 'cnt-magicbus-mumbra', centreName: 'Mumbra Outreach Centre', trade: 'Retail / Kirana', m0Band: '> ₹6,000/mo', m0Value: 6150, m6Value: 6450, netDelta: 300, valueUnit: '₹/mo', shopOrHabitStatus: 'Closed at M4', upiActive: true, bankLoan: false, emergencyReady: false },
+  { tokenId: '#MH-CHK-0118', program: 'micro-skilling', ngoId: 'magic-bus', ngoName: 'Partner D', branchId: 'br-magicbus-pune', district: 'Pune Industrial', centreId: 'cnt-magicbus-chakan', centreName: 'Chakan Industrial Belt', trade: 'Tailoring', m0Band: '₹4,000–₹6,000/mo', m0Value: 4900, m6Value: 6450, netDelta: 1550, valueUnit: '₹/mo', shopOrHabitStatus: 'Active Shop (Clean Cluster)', upiActive: true, bankLoan: true, emergencyReady: true },
+  { tokenId: '#MH-BHO-0144', program: 'micro-skilling', ngoId: 'magic-bus', ngoName: 'Partner D', branchId: 'br-magicbus-pune', district: 'Pune Industrial', centreId: 'cnt-magicbus-bhosari', centreName: 'Bhosari Cluster Centre', trade: 'Food & Culinary', m0Band: '< ₹4,000/mo', m0Value: 3850, m6Value: 5500, netDelta: 1650, valueUnit: '₹/mo', shopOrHabitStatus: 'Active Shop (Clean Cluster)', upiActive: true, bankLoan: false, emergencyReady: true },
 
   // Educate Girls Jabalpur (Literacy)
   { tokenId: '#MP-JAB-0501', program: 'literacy', ngoId: 'educate-girls', ngoName: 'Educate Girls', branchId: 'br-eg-jabalpur', district: 'Jabalpur', centreId: 'cnt-educategirls-patan', centreName: 'Patan Block Centre', trade: 'Reading & Numeracy', m0Band: '< ₹4,000/mo', m0Value: 16, m6Value: 86, netDelta: 70, valueUnit: '%', shopOrHabitStatus: 'FLN Level 3 Passed', upiActive: true, bankLoan: false, emergencyReady: true },

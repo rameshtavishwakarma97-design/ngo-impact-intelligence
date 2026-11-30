@@ -691,7 +691,7 @@ export const NGOPerformance: React.FC = () => {
               {portfolio.auditScore} <span className="text-sm font-normal text-[var(--text-muted)]">/ 100</span>
             </div>
             <span className="text-[11px] text-[#B91C1C] font-semibold block mt-0.5">
-              94.2% GPS pass · 1 partner flagged (Magic Bus)
+              94.2% GPS pass · 1 partner flagged (Partner D)
             </span>
           </div>
         </div>
@@ -1026,8 +1026,8 @@ export const NGOPerformance: React.FC = () => {
               </div>
               <p className="text-xs text-[var(--text-secondary)]">
                 {partnerA.auditStatus === 'flagged' || partnerB.auditStatus === 'flagged'
-                  ? 'Audit Alert: Magic Bus flagged with 142 GPS anomalies under review. Clean partners averaged 98.1% GPS village match.'
-                  : `Both partners cleared third-party KPMG spot audits (${partnerA.auditVerificationChecks.gpsGeofence}% vs ${partnerB.auditVerificationChecks.gpsGeofence}% GPS village match; field verified).`}
+                  ? 'Audit Alert: Partner D flagged with 142 GPS anomalies under review. Clean partners averaged 98.1% GPS village match.'
+                  : `Both partners cleared third-party Independent auditor spot audits (${partnerA.auditVerificationChecks.gpsGeofence}% vs ${partnerB.auditVerificationChecks.gpsGeofence}% GPS village match; field verified).`}
               </p>
             </div>
           </div>
@@ -1974,13 +1974,13 @@ export const NGOPerformance: React.FC = () => {
               </div>
             </div>
 
-            {/* 4. Magic Bus */}
+            {/* 4. Partner D */}
             <div className="p-4 rounded-xl bg-[var(--surface-raised)] border border-[var(--border-hairline)] space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#B42318]" />
-                    <span className="font-semibold text-xs text-[var(--text-primary)]">Magic Bus</span>
+                    <span className="font-semibold text-xs text-[var(--text-primary)]">Partner D</span>
                     <span className="text-[10px] text-[#B42318] font-semibold">Thane Cluster (Audit Caution 74/100)</span>
                   </div>
                   <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">
@@ -2019,7 +2019,7 @@ export const NGOPerformance: React.FC = () => {
               Governance & Capital Efficiency Recommendation
             </span>
             <p className="text-[11px] text-[#646058] leading-relaxed">
-              Every ₹1.0 Cr reallocated from lower-efficiency partners (Magic Bus at ₹20,000/outcome) to top-performing partners (Pratham at ₹14,909/outcome) generates approximately +171 additional sustained women entrepreneurs and +₹32.5 L/yr in permanent household income lift within the same statutory CSR budget.
+              Every ₹1.0 Cr reallocated from lower-efficiency partners (Partner D at ₹20,000/outcome) to top-performing partners (Pratham at ₹14,909/outcome) generates approximately +171 additional sustained women entrepreneurs and +₹32.5 L/yr in permanent household income lift within the same statutory CSR budget.
             </p>
           </div>
         </div>
