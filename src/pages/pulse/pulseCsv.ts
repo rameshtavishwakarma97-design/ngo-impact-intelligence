@@ -183,3 +183,12 @@ export function downloadCsv(filename: string, csv: string): void {
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
+
+/** Any aggregate table on another tab. Never pass rows of individual women. */
+export function buildTableCsv(params: {
+  meta: CsvMeta;
+  columns: string[];
+  rows: (string | number | null)[][];
+}): string {
+  return toCsv([...header(params.meta), params.columns, ...params.rows]);
+}

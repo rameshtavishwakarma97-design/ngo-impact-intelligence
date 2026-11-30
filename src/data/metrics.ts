@@ -1435,3 +1435,106 @@ export function getCountsByDistrict(
     }))
     .sort((a, b) => b.count - a.count || a.district.localeCompare(b.district));
 }
+
+// ─── NGO PARTNERS ────────────────────────────────────────────────────────────
+// Composes the functions above for one partner, so a partner's figures are the
+// same here as on Pulse with that partner filtered.
+
+export interface PartnerSummary {
+  partnerId: PartnerId;
+  women: MetricResult;
+  completion: MetricResult;
+  coverage: MetricResult;
+  success: MetricResult;
+  released: MetricResult;
+  utilised: MetricResult;
+  cost: MetricResult;
+  income: BeforeAfter;
+}
+
+export function getSuccess(women: readonly Woman[], programme: ProgrammeId): MetricResult {
+  return programme === 'micro-skilling'
+    ? getSuccessMicroSkilling(women)
+    : getSuccessLiteracy(women);
+}
+
+export function getPartnerSummary(
+  allWomen: readonly Woman[],
+  grants: readonly GrantRecord[],
+  filters: PulseFilters,
+  partnerId: PartnerId,
+  programme: ProgrammeId
+): PartnerSummary {
+  const own: PulseFilters = { ...filters, programme, partnerIds: [partnerId] };
+  const rows = filterWomen(allWomen, own);
+  return {
+    partnerId,
+    women: getEnrolled(rows),
+    completion: getCompletion(rows),
+    coverage: getFollowUpCoverage(rows),
+    success: getSuccess(rows, programme),
+    released: getReleasedMoney(grants, own),
+    utilised: getUtilisedMoney(grants, own),
+    cost: getCostPerSuccessfulWoman(allWomen, grants, own, programme),
+    income: getIncomeBeforeAfter(rows),
+  };
+}
+
+/** Each stage as a count and share of the women due for the 6-month survey. */
+export function getStagesOfDue(
+  women: readonly Woman[],
+  programme: ProgrammeId,
+  asOf: string = AS_OF
+) {
+  const due = women.filter((w) => isM6Due(w.cohort, asOf));
+  const success = getSuccess(women, programme);
+  return [
+    { key: 'due', label: 'Women due', result: ratioResult(due.length, due.length) },
+    {
+      key: 'finished',
+      label: 'Finished training',
+      result: ratioResult(due.filter((w) => w.completed === true).length, due.length),
+    },
+    {
+      key: 'surveyed',
+      label: 'Surveyed at 6 months',
+      result: ratioResult(due.filter((w) => w.m6 !== null).length, due.length),
+    },
+    { key: 'success', label: 'Met success mark', result: success },
+  ];
+}
+
+export const BATCH_COMPLETION_BANDS = [
+  { key: 'below80', label: 'Below 80%', min: 0, max: 0.8 },
+  { key: 'b80', label: '80% to below 85%', min: 0.8, max: 0.85 },
+  { key: 'b85', label: '85% to below 90%', min: 0.85, max: 0.9 },
+  { key: 'b90', label: '90% to below 95%', min: 0.9, max: 0.95 },
+  { key: 'b95', label: '95% and above', min: 0.95, max: 1.01 },
+] as const;
+
+/** How many batches fall in each completion range. Batches under MIN_N are left out. */
+export function getBatchCompletionBands(women: readonly Woman[], asOf: string = AS_OF) {
+  const byBatch = new Map<string, { done: number; n: number }>();
+  for (const w of women) {
+    if (!isTrainingEnded(w.cohort, asOf)) continue;
+    const entry = byBatch.get(w.batchId) ?? { done: 0, n: 0 };
+    entry.n += 1;
+    if (w.completed === true) entry.done += 1;
+    byBatch.set(w.batchId, entry);
+  }
+  const rates = [...byBatch.values()].filter((b) => b.n >= MIN_N).map((b) => b.done / b.n);
+  return {
+    batches: rates.length,
+    counts: Object.fromEntries(
+      BATCH_COMPLETION_BANDS.map((band) => [
+        band.key,
+        rates.filter((r) => r >= band.min && r < band.max).length,
+      ])
+    ) as Record<(typeof BATCH_COMPLETION_BANDS)[number]['key'], number>,
+  };
+}
+
+/** What-if only: assumes the cohort 1 cost per successful woman holds at any budget. */
+export function getProjectedSuccesses(budgetInr: number, cost: MetricResult): number | null {
+  return cost.status === 'ok' && cost.value ? Math.floor(budgetInr / cost.value) : null;
+}
