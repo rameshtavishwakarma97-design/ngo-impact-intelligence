@@ -1,0 +1,491 @@
+// NGO Self-Review: one NGO or district against itself, before and after, as three
+// full-width bands of paired bars. Bars start at zero; every value is also written.
+
+import React, { useId, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  type Comparison,
+  type Programme,
+  type Series,
+  type Unit,
+  type Vertical,
+  VERTICALS,
+  centresFor,
+  formatDelta,
+  formatValue,
+  gain,
+  latestOf,
+  netLift,
+} from '../data/ngoComparisonData';
+import { BUTTON, OnePicker } from './NgoFilterBar';
+import { Segmented } from './NgoSegmented';
+import { CARD, PRESS } from './ngoStyles';
+
+export type TimeLens = 'pair' | 'checkpoints';
+export type Reference = 'control' | 'portfolio';
+
+const BEFORE = '#D6D1C7';
+const BEATS = '#0B4A7D';
+const LOW = '#A86414';
+const TRAILS = '#B42318';
+const AVERAGE = '#5C574E';
+const MUTE = 'text-[#5C574E]';
+
+const lowFollowUp = (unit: Unit) => unit.followUp !== null && unit.followUp < 80;
+
+/** Crimson where it trails the reference, ochre where follow-up is low, else blue. */
+function toneOf(unit: Unit, ahead: number | null) {
+  if (ahead !== null && ahead <= 0) return TRAILS;
+  return lowFollowUp(unit) ? LOW : BEATS;
+}
+
+const share = (value: number, max: number) => `${Math.max(0, Math.min(100, (value / max) * 100))}%`;
+
+interface BarRow {
+  label: string;
+  value: number | null;
+  color: string;
+}
+
+/** Bars on one scale from zero, with an optional reference line running through them. */
+const Bars: React.FC<{
+  rows: BarRow[];
+  max: number;
+  text: (value: number | null) => string;
+  mark?: { value: number | null; label: string };
+  thick?: boolean;
+}> = ({ rows, max, text, mark, thick }) => {
+  const line = mark && mark.value !== null ? mark.value : null;
+  const columns = thick
+    ? 'grid-cols-[5.5rem_minmax(0,1fr)_4.5rem] sm:grid-cols-[8rem_minmax(0,1fr)_6rem]'
+    : 'grid-cols-[3.5rem_minmax(0,1fr)_3.5rem]';
+  return (
+    <div className="tabular-nums">
+      {line !== null && (
+        <div className={`grid gap-x-2 ${columns}`}>
+          <span />
+          <span className="relative h-4">
+            <span
+              className={`absolute whitespace-nowrap text-[11px] ${MUTE}`}
+              style={{ left: share(line, max), transform: `translateX(-${Math.min(100, (line / max) * 100)}%)` }}
+            >
+              {mark!.label}
+            </span>
+          </span>
+        </div>
+      )}
+      {rows.map((row) => (
+        <div key={row.label} className={`grid items-center gap-x-2 ${columns} ${thick ? 'py-1' : 'py-0.5'}`}>
+          <span className={`${thick ? 'text-xs font-medium' : 'text-[11px]'} ${MUTE}`}>{row.label}</span>
+          <span className={`relative block ${thick ? 'h-5' : 'h-3'}`}>
+            <span aria-hidden="true" className="absolute inset-0 rounded-sm bg-[#F6F3EC]" />
+            {row.value !== null && (
+              <span aria-hidden="true" className="absolute inset-y-0 left-0 rounded-sm" style={{ width: share(row.value, max), background: row.color }} />
+            )}
+            {line !== null && (
+              <span
+                aria-hidden="true"
+                className={`absolute border-l-[1.5px] border-dashed border-[#181D24] ${thick ? '-inset-y-1' : '-inset-y-0.5'}`}
+                style={{ left: share(line, max) }}
+              />
+            )}
+          </span>
+          <span className={`text-right ${thick ? 'text-sm' : 'text-xs'} font-semibold`}>{text(row.value)}</span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+/** A measure's average over every NGO, weighted by women. */
+function averageOf(orgs: Unit[], index: number, id: string): number | null {
+  const have = orgs.flatMap((u) => {
+    const m = u.subs[index].find((x) => x.id === id);
+    return m && m.m6 !== null ? [{ value: m.m6, women: u.women }] : [];
+  });
+  const women = have.reduce((sum, x) => sum + x.women, 0);
+  return women ? have.reduce((sum, x) => sum + x.value * x.women, 0) / women : null;
+}
+
+const Support: React.FC<{ title: string; aside?: React.ReactNode; note?: string; children: React.ReactNode }> = ({
+  title,
+  aside,
+  note,
+  children,
+}) => (
+  <div className="min-w-0">
+    <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2">
+      <h3 className="text-xs font-semibold">{title}</h3>
+      {aside}
+    </div>
+    {children}
+    {note && <p className={`mt-0.5 text-[11px] ${MUTE}`}>{note}</p>}
+  </div>
+);
+
+const percent = (value: number | null) => (value === null ? '—' : formatValue(value, 'pct'));
+
+type Kind = 'pair' | 'average' | 'risk' | 'classes' | 'year';
+
+const MICRO_SUPPORT: { id: string; title: string; kind: Kind }[][] = [
+  [
+    { id: 'sm-emerg', title: 'Can handle a ₹3,000 emergency', kind: 'pair' },
+    { id: 'sm-10pct', title: 'Women earning ≥10% more', kind: 'average' },
+    { id: 'sm-declined', title: 'Women who declined below M0', kind: 'risk' },
+  ],
+  [
+    { id: 'sm-1y', title: 'Still earning more at 1 year', kind: 'year' },
+    { id: 'sm-gap', title: 'Finished classes vs. still open', kind: 'classes' },
+    { id: 'sm-closed', title: 'Closed or paused shops', kind: 'risk' },
+  ],
+  [
+    { id: 'sm-bank', title: 'Own bank account', kind: 'pair' },
+    { id: 'sm-loan', title: 'Formal bank or Mudra loan', kind: 'pair' },
+    { id: 'sm-book', title: 'Digital bookkeeping', kind: 'pair' },
+  ],
+];
+
+const SupportGrid: React.FC<{ programme: Programme; unit: Unit; index: number; orgs: Unit[]; tone: string }> = ({
+  programme,
+  unit,
+  index,
+  orgs,
+  tone,
+}) => {
+  const subs = unit.subs[index];
+  if (subs.length === 0) {
+    return <p className={`text-xs ${MUTE}`}>Supporting measures are recorded for whole NGOs only, not for districts, trades or income bands.</p>;
+  }
+  const items =
+    programme === 'micro-skilling' ? MICRO_SUPPORT[index] : subs.map((m) => ({ id: m.id, title: m.label, kind: 'pair' as Kind }));
+
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      {items.map(({ id, title, kind }) => {
+        const m = subs.find((x) => x.id === id);
+        if (!m) return null;
+        const average = averageOf(orgs, index, id);
+        const tick = { value: average, label: `All-NGO avg ${percent(average)}` };
+
+        if (kind === 'pair') {
+          const delta = m.m0 === null || m.m6 === null ? null : m.m6 - m.m0;
+          return (
+            <Support key={id} title={title} aside={<span className="text-xs font-bold" style={{ color: tone }}>{formatDelta(delta, 'pct')}</span>}>
+              <Bars
+                max={100}
+                text={percent}
+                rows={[
+                  { label: 'Before', value: m.m0, color: BEFORE },
+                  { label: 'After', value: m.m6, color: tone },
+                ]}
+              />
+            </Support>
+          );
+        }
+        if (kind === 'classes') {
+          const [finished, open] = [unit.classes?.completed ?? null, unit.classes?.open ?? null];
+          const drop = finished === null || open === null ? null : finished - open;
+          return (
+            <Support
+              key={id}
+              title={title}
+              aside={drop !== null && <span className="rounded-full bg-[#FCECEB] px-2 text-[11px] font-bold text-[#B42318]">−{drop} pt drop-off</span>}
+            >
+              <Bars
+                max={100}
+                text={percent}
+                rows={[
+                  { label: 'Finished', value: finished, color: BEFORE },
+                  { label: 'Open M6', value: open, color: tone },
+                ]}
+              />
+            </Support>
+          );
+        }
+        const worse = kind === 'risk' && m.m6 !== null && average !== null && m.m6 > average;
+        return (
+          <Support
+            key={id}
+            title={title}
+            aside={worse && <span className="text-[11px] font-bold text-[#B42318]">▲ above average</span>}
+            note={kind === 'risk' ? 'Lower is better.' : kind === 'year' ? 'Recorded for 1 year only here; no 3-month figure for it.' : undefined}
+          >
+            <Bars
+              max={100}
+              text={percent}
+              mark={tick}
+              rows={[{ label: kind === 'year' ? '1 year' : 'Now', value: m.m6, color: kind === 'risk' ? (worse ? TRAILS : AVERAGE) : tone }]}
+            />
+          </Support>
+        );
+      })}
+    </div>
+  );
+};
+
+const Band: React.FC<{
+  programme: Programme;
+  unit: Unit;
+  index: number;
+  vertical: Vertical;
+  lens: TimeLens;
+  reference: Series;
+  referenceName: string;
+  orgs: Unit[];
+}> = ({ programme, unit, index, vertical, lens, reference, referenceName, orgs }) => {
+  const series = unit.series[index];
+  const at = latestOf(series);
+  const value = (v: number | null) => formatValue(v, vertical.format);
+  const net = netLift(series, reference);
+  const gap = series[at] === null || reference[at] === null ? null : series[at]! - reference[at]!;
+  // Without the reference's starting figure, compare levels instead
+  const tone = toneOf(unit, net ?? gap);
+  const everything = [series.m0, series.m3, series.m6, reference[at]].filter((v): v is number => v !== null);
+  const max = vertical.format === 'inr' ? Math.ceil((Math.max(...everything, 1) * 1.12) / 500) * 500 : 100;
+  const midline: BarRow = { label: 'Midline (M3)', value: series.m3, color: `${tone}99` };
+  const rows: BarRow[] = [
+    { label: 'Before (M0)', value: series.m0, color: BEFORE },
+    ...(at === 'm3' || (lens === 'checkpoints' && series.m3 !== null) ? [midline] : []),
+    ...(at === 'm6' ? [{ label: 'After (M6)', value: series.m6, color: tone }] : []),
+  ];
+  const legs =
+    lens === 'checkpoints' && series.m0 !== null && series.m3 !== null && series.m6 !== null
+      ? `M0 → M3 ${formatDelta(series.m3 - series.m0, vertical.format)} · M3 → M6 ${formatDelta(series.m6 - series.m3, vertical.format)}`
+      : null;
+
+  return (
+    <section className={`${CARD} space-y-5 p-5`} aria-label={vertical.title}>
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <h2 className="font-narrative text-xl">{vertical.title}</h2>
+          <span className="text-xl font-semibold tabular-nums">
+            {value(series.m0)} → {value(series[at])}
+            {at === 'm3' && <span className={`ml-1 text-xs font-normal ${MUTE}`}>at M3</span>}
+          </span>
+          <span className="text-sm font-bold tabular-nums">Gross {formatDelta(gain(series), vertical.format)}</span>
+          {net !== null && (
+            <span className="rounded-full border px-2.5 py-0.5 text-xs font-bold tabular-nums" style={{ color: tone, borderColor: tone }}>
+              {net <= 0 && <span aria-hidden="true">▼ </span>}
+              Net {formatDelta(net, vertical.format)} vs. {referenceName}
+            </span>
+          )}
+          {gap !== null && (
+            <span className={`text-xs tabular-nums ${MUTE}`}>
+              {formatDelta(gap, vertical.format)} against its {at.toUpperCase()} level
+            </span>
+          )}
+        </div>
+        <div>
+          <p className={`text-xs font-semibold ${MUTE}`}>{vertical.measure}</p>
+          {rows.every((r) => r.value === null) ? (
+            <p className={`py-4 text-sm ${MUTE}`}>No women match these filters.</p>
+          ) : (
+            <Bars
+              thick
+              rows={rows}
+              max={max}
+              text={value}
+              mark={{ value: reference[at], label: `${referenceName === 'control' ? 'Control' : 'All-NGO avg'}: ${value(reference[at])}` }}
+            />
+          )}
+          {legs && <p className={`mt-1 text-xs tabular-nums ${MUTE}`}>{legs}</p>}
+          {lens === 'checkpoints' && series.m3 === null && <p className={`mt-1 text-[11px] ${MUTE}`}>No 3-month figure is recorded here.</p>}
+        </div>
+      </div>
+      <div className="border-t border-[#EEEAE0] pt-3">
+        <SupportGrid programme={programme} unit={unit} index={index} orgs={orgs} tone={tone} />
+      </div>
+    </section>
+  );
+};
+
+export const SelfReview: React.FC<{
+  programme: Programme;
+  /** Every NGO of the programme, under the cohort and slice filters. */
+  data: Comparison;
+  unitId: string;
+  onUnit: (id: string) => void;
+  lens: TimeLens;
+  onLens: (lens: TimeLens) => void;
+  reference: Reference;
+  onReference: (reference: Reference) => void;
+}> = ({ programme, data, unitId, onUnit, lens, onLens, reference, onReference }) => {
+  const [centresOpen, setCentresOpen] = useState(false);
+  const centresId = useId();
+  const branchesOf = (org: Unit) => data.branches.filter((b) => b.ngoId === org.ngoId);
+  const every = data.orgs.flatMap((org) => [org, ...branchesOf(org)]);
+  const unit = every.find((u) => u.id === unitId) ?? every[0];
+  const position = data.orgs.findIndex((o) => o.ngoId === unit.ngoId);
+  const step = (by: number) => onUnit(data.orgs[(position + by + data.orgs.length) % data.orgs.length].id);
+  const nameOf = (u: Unit) => (u.branchId ? u.short : branchesOf(u).length ? `${u.name} · All` : u.name);
+
+  const options = data.orgs.flatMap((org) => [
+    { id: org.id, name: nameOf(org), area: org.area, flagged: org.onHold, search: org.name },
+    ...branchesOf(org).map((b) => ({
+      id: b.id,
+      name: `↳ ${b.place} (${b.women.toLocaleString('en-IN')})`,
+      area: b.area,
+      flagged: b.onHold,
+      search: `${org.name} ${b.place}`,
+      indent: true,
+    })),
+  ]);
+
+  const referenceSeries = reference === 'control' ? data.control : data.portfolio;
+  const verticals = VERTICALS[programme];
+  const centres = centresFor(programme, unit);
+  const low = lowFollowUp(unit);
+  const heads =
+    programme === 'micro-skilling'
+      ? ['M0 → M6 earnings', 'Active shops %', 'UPI %']
+      : ['M0 → M6 reading', 'UPI on her own %', 'Money control %'];
+
+  const stats: [string, React.ReactNode][] = [
+    ['Area difficulty', unit.area],
+    ['Women tracked', unit.women.toLocaleString('en-IN')],
+    ['Cost / success', formatValue(unit.costPerSuccess, 'inr')],
+    [
+      'Survey follow-up',
+      unit.followUp === null ? (
+        '—'
+      ) : low ? (
+        <span className="rounded bg-[#FCECEB] px-1.5 py-0.5 text-[#B42318]">
+          <span aria-hidden="true">▲ </span>
+          {unit.followUp.toFixed(1)}%<span className="sr-only">, below 80%</span>
+        </span>
+      ) : (
+        `${unit.followUp.toFixed(1)}%`
+      ),
+    ],
+  ];
+
+  return (
+    <div className="space-y-3">
+      <div className={`${CARD} space-y-3 p-4`}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <OnePicker options={options} value={unit.id} label={nameOf(unit)} onChange={onUnit} />
+            <button type="button" onClick={() => step(-1)} className={BUTTON}>
+              <ChevronLeft size={14} aria-hidden="true" />
+              Prev
+            </button>
+            <button type="button" onClick={() => step(1)} className={BUTTON}>
+              Next
+              <ChevronRight size={14} aria-hidden="true" />
+            </button>
+            <span role="status" className={`text-xs tabular-nums ${MUTE}`}>
+              {position + 1} of {data.orgs.length}
+            </span>
+          </div>
+          <div className="flex max-w-full flex-wrap gap-2">
+            <Segmented
+              label="Time lens"
+              value={lens}
+              onChange={onLens}
+              options={[
+                { id: 'pair', label: 'Before vs. After (M0 vs. M6)' },
+                { id: 'checkpoints', label: 'M0 · M3 · M6' },
+              ]}
+            />
+            <Segmented
+              label="Reference line"
+              value={reference}
+              onChange={onReference}
+              options={[
+                { id: 'control', label: 'vs. Control Group' },
+                { id: 'portfolio', label: 'vs. All-NGO Avg' },
+              ]}
+            />
+          </div>
+        </div>
+        <dl className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          {stats.map(([label, value]) => (
+            <div key={label} className="rounded-xl bg-[#F6F3EC] px-3 py-1.5">
+              <dt className={`text-[11px] ${MUTE}`}>{label}</dt>
+              <dd className="text-[15px] font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      {verticals.map((vertical, index) => (
+        <Band
+          key={vertical.title}
+          programme={programme}
+          unit={unit}
+          index={index}
+          vertical={vertical}
+          lens={lens}
+          reference={referenceSeries[index]}
+          referenceName={reference === 'control' ? 'control' : 'all-NGO avg'}
+          orgs={data.orgs}
+        />
+      ))}
+
+      <section className={CARD} aria-label="Centres behind these numbers">
+        <h2>
+          <button
+            type="button"
+            aria-expanded={centresOpen}
+            aria-controls={centresId}
+            onClick={() => setCentresOpen((v) => !v)}
+            className={`${PRESS} flex min-h-12 w-full items-center gap-2 rounded-2xl px-4 text-left font-narrative text-lg active:scale-100`}
+          >
+            <ChevronRight size={17} aria-hidden="true" className={`transition-transform duration-150 motion-reduce:transition-none ${centresOpen ? 'rotate-90' : ''}`} />
+            Centres &amp; Cohorts Behind These Numbers ({centres.length} centre{centres.length === 1 ? '' : 's'})
+          </button>
+        </h2>
+        <div id={centresId} className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${centresOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+          <div className="min-h-0 overflow-hidden" inert={!centresOpen}>
+            <div className="px-4 pb-3">
+              <p className={`mb-1 text-[11px] ${MUTE}`}>All cohorts together. Follow-up is not recorded by centre; completion is shown beside it.</p>
+              <table className="w-full text-[13px] tabular-nums">
+                <caption className="sr-only">Centres for {nameOf(unit)}</caption>
+                <thead className="hidden lg:table-header-group">
+                  <tr className={`text-xs ${MUTE}`}>
+                    {['Centre', 'Field officer', 'Women', ...heads, 'Follow-up %', 'Completion %'].map((h, i) => (
+                      <th key={h} scope="col" className={`py-1 font-medium ${i < 2 ? 'text-left' : 'text-right'}`}>
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {centres.map((c) => {
+                    const cells: [string, string][] = [
+                      ['Field officer', c.fieldOfficer],
+                      ['Women', c.womenCount.toLocaleString('en-IN')],
+                      [heads[0], `${formatValue(c.v1M0, verticals[0].format)} → ${formatValue(c.v1M6, verticals[0].format)}`],
+                      [heads[1], `${c.v2M6}%`],
+                      [heads[2], `${c.v3M6}%`],
+                      ['Follow-up %', 'Not recorded'],
+                      ['Completion %', `${c.completionPct}%`],
+                    ];
+                    return (
+                      <tr key={c.id} className="grid grid-cols-2 gap-x-3 border-t border-[#E3DDD0] py-2 lg:table-row lg:py-0">
+                        <th scope="row" className="col-span-2 py-1 text-left font-semibold">
+                          {c.centreName}
+                          {c.status === 'flagged' && (
+                            <span className="ml-1.5 text-[11px] font-semibold text-[#B42318]">
+                              <span aria-hidden="true">● </span>audit hold
+                            </span>
+                          )}
+                        </th>
+                        {cells.map(([label, text], i) => (
+                          <td key={label} className={`py-1 ${i === 0 ? 'lg:text-left' : 'lg:text-right'} ${text === 'Not recorded' ? MUTE : ''}`}>
+                            <span className={`block text-[11px] lg:hidden ${MUTE}`}>{label}</span>
+                            {text}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};

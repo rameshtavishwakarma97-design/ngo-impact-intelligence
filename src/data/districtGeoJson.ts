@@ -1266,7 +1266,7 @@ export const DISTRICT_GEOJSON: DistrictFeatureCollection = {
         "ngosList": [
           "Pratham Foundation",
           "Smile Foundation",
-          "Partner D"
+          "Magic Bus"
         ],
         "centresCount": 10,
         "serviceGapsCount": 2,
@@ -2704,11 +2704,11 @@ export const DISTRICT_GEOJSON: DistrictFeatureCollection = {
         "auditStatus": "flagged",
         "ngosCount": 1,
         "ngosList": [
-          "Partner D (Kalwa & Mumbra Hub)"
+          "Magic Bus (Kalwa & Mumbra Hub)"
         ],
         "centresCount": 2,
         "serviceGapsCount": 0,
-        "leadNgo": "Partner D",
+        "leadNgo": "Magic Bus",
         "bbox": [
           72.7842,
           18.9871,

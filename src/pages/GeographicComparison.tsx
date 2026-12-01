@@ -198,7 +198,7 @@ function getBeneficiariesForCentre(centre: OperationalCentre): BeneficiaryDetail
         centreId: cId,
         centreName: centre.name,
         district: dist,
-        ngoName: 'Partner D',
+        ngoName: 'Magic Bus',
         baselineIncome: 4600,
         currentIncome: 5480,
         liftPct: 19.1,
@@ -367,8 +367,8 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
         state: 'Maharashtra',
         tier: 'Metro',
         ngosCount: 3,
-        leadNgo: 'Pratham · Smile · Partner D',
-        ngosList: ['Pratham Foundation', 'Smile Foundation', 'Partner D'],
+        leadNgo: 'Pratham · Smile · Magic Bus',
+        ngosList: ['Pratham Foundation', 'Smile Foundation', 'Magic Bus'],
         totalWomen: 13100,
         totalDisbursedCr: 11.4,
         weightedImpact: 82.0,
@@ -457,8 +457,8 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
         state: 'Maharashtra',
         tier: 'Metro',
         ngosCount: 1,
-        leadNgo: 'Partner D',
-        ngosList: ['Partner D (Kalwa Hub)'],
+        leadNgo: 'Magic Bus',
+        ngosList: ['Magic Bus (Kalwa Hub)'],
         totalWomen: 3800,
         totalDisbursedCr: 4.0,
         weightedImpact: 56.4,
@@ -665,7 +665,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
           </div>
         </div>
 
-        {/* Card 2: Partner D Thane Audit Hold */}
+        {/* Card 2: Magic Bus Thane Audit Hold */}
         <div
           onClick={() => {
             setSelectedDistrictId('thane');
@@ -677,7 +677,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-[#B42318]" />
-                <span className="text-xs font-bold text-[#181D24]">Partner D (Thane)</span>
+                <span className="text-xs font-bold text-[#181D24]">Magic Bus (Thane)</span>
                 <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#FCECEB] text-[#B42318] font-bold">
                   Audit Hold
                 </span>
@@ -707,7 +707,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                   setSelectedState('Maharashtra');
                   setReserveToast({
                     title: 'Audit Hold Placed',
-                    message: 'Partner D Thane escrow placed on formal audit hold.',
+                    message: 'Magic Bus Thane escrow placed on formal audit hold.',
                   });
                   setTimeout(() => setReserveToast(null), 3500);
                 }}
@@ -868,7 +868,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
               <span>1 Flagged · {openIssuesCount} Need Help</span>
               <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#FCECEB] text-[#B42318]">1 Hold</span>
             </div>
-            <span className="text-[10px] text-[#B42318] block hover:underline">Partner D Thane on audit hold →</span>
+            <span className="text-[10px] text-[#B42318] block hover:underline">Magic Bus Thane on audit hold →</span>
           </div>
         </div>
 

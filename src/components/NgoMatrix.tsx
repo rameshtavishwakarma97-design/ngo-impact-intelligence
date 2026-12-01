@@ -1,0 +1,458 @@
+// Compare Across NGOs: the three-vertical matrix (each column one shared scale with
+// the control group's hairline) and the cost against result scatter.
+
+import React, { useState } from 'react';
+import { ArrowDown, ArrowUp, ChevronRight } from 'lucide-react';
+import { CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from 'recharts';
+import {
+  type Comparison,
+  type Programme,
+  type Series,
+  type Unit,
+  type Vertical,
+  VERTICALS,
+  formatDelta,
+  formatValue,
+  gain,
+  getTotals,
+  latestOf,
+  netLift,
+  successShare,
+} from '../data/ngoComparisonData';
+import { PRESS } from './ngoStyles';
+
+export type Lens = 'range' | 'net' | 'checkpoints';
+
+const STONE = '#9A948A';
+const BEATS = '#0B4A7D';
+const LOW = '#A86414';
+const TRAILS = '#B42318';
+const MUTE = 'text-[#5C574E]';
+
+const lowFollowUp = (unit: Unit) => unit.followUp !== null && unit.followUp < 80;
+
+/** Crimson where the gain trails the control group's; ochre where follow-up is low. */
+function toneOf(unit: Unit, net: number | null) {
+  if (net !== null && net <= 0) return TRAILS;
+  return lowFollowUp(unit) ? LOW : BEATS;
+}
+
+interface Scale {
+  low: number;
+  high: number;
+}
+
+const percent = (scale: Scale, v: number) => `${Math.max(0, Math.min(100, ((v - scale.low) / (scale.high - scale.low)) * 100))}%`;
+
+const DOT = 'absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full';
+
+const Track: React.FC<{
+  lens: Lens;
+  scale: Scale;
+  series: Series;
+  control: Series;
+  tone: string;
+  net: number | null;
+}> = ({ lens, scale, series, control, tone, net }) => {
+  const at = (v: number) => percent(scale, v);
+  const end = series[latestOf(series)];
+  const bar = (from: number, to: number) => ({
+    left: at(Math.min(from, to)),
+    width: `calc(${at(Math.max(from, to))} - ${at(Math.min(from, to))})`,
+  });
+
+  if (lens === 'net') {
+    return (
+      <span aria-hidden="true" className="relative mx-1.5 block h-3">
+        <span className="absolute inset-x-0 top-1/2 h-px bg-[#E3DDD0]" />
+        <span className="absolute -inset-y-0.5 w-px bg-[#181D24]" style={{ left: at(0) }} />
+        {net !== null && <span className="absolute inset-y-0.5 rounded-sm" style={{ ...bar(0, net), background: tone }} />}
+      </span>
+    );
+  }
+
+  const hair = control[latestOf(series)];
+  return (
+    <span aria-hidden="true" className="relative mx-1.5 block h-3">
+      <span className="absolute inset-x-0 top-1/2 h-px bg-[#E3DDD0]" />
+      {hair !== null && <span className="absolute -inset-y-1 border-l border-dashed border-[#181D24]/70" style={{ left: at(hair) }} />}
+      {series.m0 !== null && end !== null && (
+        <span className="absolute top-1/2 h-[3px] -translate-y-1/2 opacity-60" style={{ ...bar(series.m0, end), background: tone }} />
+      )}
+      {series.m0 !== null && <span className={`${DOT} h-2.5 w-2.5 border-2 bg-[#FCFBF8]`} style={{ left: at(series.m0), borderColor: STONE }} />}
+      {lens === 'checkpoints' && series.m3 !== null && series.m6 !== null && (
+        <span className="absolute inset-y-0 w-0.5 -translate-x-1/2" style={{ left: at(series.m3), background: tone }} />
+      )}
+      {end !== null && <span className={`${DOT} h-2.5 w-2.5`} style={{ left: at(end), background: tone }} />}
+    </span>
+  );
+};
+
+const Cell: React.FC<{
+  lens: Lens;
+  unit: Unit;
+  index: number;
+  vertical: Vertical;
+  control: Series;
+  scale: Scale;
+}> = ({ lens, unit, index, vertical, control, scale }) => {
+  const series = unit.series[index];
+  const at = latestOf(series);
+  const net = netLift(series, control);
+  const tone = toneOf(unit, net);
+  const value = (v: number | null) => formatValue(v, vertical.format);
+  const delta = (v: number | null) => formatDelta(v, vertical.format);
+  // A post-training stall: the last leg gains no more than the control group's did
+  const legs =
+    series.m0 !== null && series.m3 !== null && series.m6 !== null && control.m3 !== null && control.m6 !== null
+      ? { first: series.m3 - series.m0, second: series.m6 - series.m3, stalled: series.m6 - series.m3 <= control.m6 - control.m3 }
+      : null;
+
+  return (
+    <span className="block tabular-nums">
+      <span className="mb-1 flex items-baseline justify-between gap-1.5">
+        {lens === 'net' ? (
+          <>
+            <span className="font-bold" style={{ color: tone }}>
+              {net !== null && net <= 0 && <span aria-hidden="true">▼ </span>}
+              {delta(net)}
+              <span className="sr-only"> net of control</span>
+            </span>
+            <span className={`text-[11px] ${MUTE}`}>gross {delta(gain(series))}</span>
+          </>
+        ) : (
+          <>
+            <span className="font-semibold">
+              {value(series[at])}
+              {at === 'm3' && series[at] !== null && <span className={`ml-1 text-[11px] font-normal ${MUTE}`}>at M3</span>}
+            </span>
+            <span className="font-bold" style={{ color: tone }}>
+              {net !== null && net <= 0 && <span aria-hidden="true">▼ </span>}
+              {delta(gain(series))}
+            </span>
+          </>
+        )}
+      </span>
+      <Track lens={lens} scale={scale} series={series} control={control} tone={tone} net={net} />
+      {lens === 'checkpoints' && (
+        <span className={`mt-1 block text-[11px] ${MUTE}`}>
+          {value(series.m0)} · {value(series.m3)} · {value(series.m6)}
+          {legs && (
+            <span className="block">
+              {delta(legs.first)} then{' '}
+              <span className="font-semibold" style={{ color: legs.stalled ? TRAILS : undefined }}>
+                {legs.stalled && <span aria-hidden="true">▼ </span>}
+                {delta(legs.second)}
+                {legs.stalled && <span className="sr-only"> stalled after training</span>}
+              </span>
+            </span>
+          )}
+        </span>
+      )}
+    </span>
+  );
+};
+
+type SortKey = 'name' | 'v0' | 'v1' | 'v2' | 'cost' | 'follow';
+export interface Sort {
+  key: SortKey;
+  down: boolean;
+}
+
+export const Matrix: React.FC<{
+  programme: Programme;
+  data: Comparison;
+  lens: Lens;
+  sort: Sort | null;
+  onSort: (sort: Sort) => void;
+  onReview: (unitId: string) => void;
+}> = ({ programme, data, lens, sort, onSort, onReview }) => {
+  const [open, setOpen] = useState<string[]>([]);
+  const verticals = VERTICALS[programme];
+  const average = getTotals(data).costPerSuccess;
+  const everyone = [...data.orgs, ...data.branches];
+
+  const scales: Scale[] = verticals.map((vertical, i) => {
+    if (lens === 'net') {
+      const nets = everyone.map((u) => netLift(u.series[i], data.control[i])).filter((v): v is number => v !== null);
+      const high = Math.max(1, ...nets) * 1.05;
+      return { low: Math.min(-high * 0.25, ...nets), high };
+    }
+    return vertical.format === 'inr' ? { low: 3000, high: 7500 } : { low: 0, high: 100 };
+  });
+
+  const sortValue = (unit: Unit, key: SortKey): number | string => {
+    if (key === 'name') return unit.name;
+    if (key === 'cost') return unit.costPerSuccess ?? -Infinity;
+    if (key === 'follow') return unit.followUp ?? -Infinity;
+    const i = Number(key[1]);
+    const series = unit.series[i];
+    return (lens === 'net' ? netLift(series, data.control[i]) : series[latestOf(series)]) ?? -Infinity;
+  };
+  const ordered = (units: Unit[]) =>
+    sort
+      ? [...units].sort((a, b) => {
+          const [x, y] = [sortValue(a, sort.key), sortValue(b, sort.key)];
+          const order = typeof x === 'string' ? x.localeCompare(y as string) : x - (y as number);
+          return sort.down ? -order : order;
+        })
+      : units;
+
+  const rows = ordered(data.orgs).flatMap((org) => {
+    const own = data.branches.filter((b) => b.ngoId === org.ngoId);
+    return [
+      { unit: org, children: own, isBranch: false },
+      ...(open.includes(org.id) ? ordered(own).map((unit) => ({ unit, children: [] as Unit[], isBranch: true })) : []),
+    ];
+  });
+
+  const heads: { key: SortKey; label: string; width: string }[] = [
+    { key: 'name', label: 'NGO partner & area', width: '23%' },
+    ...verticals.map((v, i) => ({ key: `v${i}` as SortKey, label: v.title, width: '18%' })),
+    { key: 'cost', label: 'Cost / success', width: '10%' },
+    { key: 'follow', label: 'Follow-up %', width: '13%' },
+  ];
+  const toggleSort = (key: SortKey) => onSort({ key, down: sort?.key === key ? !sort.down : key !== 'name' && key !== 'cost' });
+
+  const name = (unit: Unit, children: Unit[], isBranch: boolean) => {
+    const expanded = open.includes(unit.id);
+    return (
+      <span className={`flex items-start gap-1.5 ${isBranch ? 'pl-8' : ''}`}>
+        {children.length > 0 ? (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-label={`${expanded ? 'Hide' : 'Show'} ${unit.name} districts`}
+            onClick={() => setOpen((v) => (expanded ? v.filter((x) => x !== unit.id) : [...v, unit.id]))}
+            className={`${PRESS} flex h-6 w-6 shrink-0 items-center justify-center rounded-md pointer-coarse:h-11 pointer-coarse:w-11`}
+          >
+            <ChevronRight size={15} aria-hidden="true" className={`transition-transform duration-150 motion-reduce:transition-none ${expanded ? 'rotate-90' : ''}`} />
+          </button>
+        ) : (
+          !isBranch && <span className="w-6 shrink-0" />
+        )}
+        <span className="min-w-0">
+          <span className="block font-semibold">{isBranch ? unit.place : unit.name}</span>
+          <span className={`flex flex-wrap items-center gap-x-1.5 text-[11px] ${MUTE}`}>
+            <span className="rounded-full border border-[#E3DDD0] px-1.5">{unit.area}</span>
+            {unit.women.toLocaleString('en-IN')} women
+          </span>
+        </span>
+      </span>
+    );
+  };
+
+  const cost = (unit: Unit) => {
+    const value = unit.costPerSuccess;
+    if (value === null) return <span className={MUTE}>—</span>;
+    const high = average !== null && value > average * 1.15;
+    return high ? (
+      <span className="whitespace-nowrap rounded bg-[#FDF4E3] px-1.5 py-0.5 font-semibold text-[#92540B]">
+        <span aria-hidden="true">● </span>
+        <span className="sr-only">High: </span>
+        {formatValue(value, 'inr')}
+      </span>
+    ) : (
+      formatValue(value, 'inr')
+    );
+  };
+
+  const follow = (unit: Unit) => (
+    <span className="flex flex-col items-end gap-1">
+      {unit.followUp === null ? (
+        <span className={MUTE}>—</span>
+      ) : lowFollowUp(unit) ? (
+        <span className="rounded bg-[#FCECEB] px-1.5 py-0.5 font-semibold text-[#B42318]">
+          <span aria-hidden="true">▲ </span>
+          <span className="sr-only">Below 80%: </span>
+          {unit.followUp.toFixed(1)}%
+        </span>
+      ) : (
+        <span>{unit.followUp.toFixed(1)}%</span>
+      )}
+      <button
+        type="button"
+        onClick={() => onReview(unit.id)}
+        aria-label={`Review ${unit.name}`}
+        className={`${PRESS} min-h-6 whitespace-nowrap rounded text-xs font-semibold text-[#0B4A7D] hover:underline pointer-coarse:min-h-11`}
+      >
+        Review →
+      </button>
+    </span>
+  );
+
+  const cell = (unit: Unit, i: number) => (
+    <Cell lens={lens} unit={unit} index={i} vertical={verticals[i]} control={data.control[i]} scale={scales[i]} />
+  );
+
+  return (
+    <div data-testid="matrix">
+      <table className="hidden w-full table-fixed text-[13px] lg:table">
+        <caption className="sr-only">Cross-NGO comparison across three verticals</caption>
+        <thead>
+          <tr className="border-b border-[#E3DDD0]">
+            {heads.map((h, i) => (
+              <th
+                key={h.key}
+                scope="col"
+                aria-sort={sort?.key === h.key ? (sort.down ? 'descending' : 'ascending') : 'none'}
+                style={{ width: h.width }}
+                className={`px-2.5 pb-1 align-bottom ${i >= 4 ? 'text-right' : 'text-left'}`}
+              >
+                <button type="button" onClick={() => toggleSort(h.key)} className={`${PRESS} inline-flex min-h-7 items-center gap-1 rounded text-xs font-medium ${MUTE}`}>
+                  {h.label}
+                  {sort?.key === h.key && (sort.down ? <ArrowDown size={12} aria-hidden="true" /> : <ArrowUp size={12} aria-hidden="true" />)}
+                </button>
+                {i >= 1 && i <= 3 && (
+                  <span className={`block text-[11px] font-normal ${MUTE}`}>
+                    {lens === 'net'
+                      ? 'gain less control’s gain'
+                      : `control ${formatValue(data.control[i - 1][latestOf(data.control[i - 1])], verticals[i - 1].format)}`}
+                  </span>
+                )}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ unit, children, isBranch }) => (
+            <tr key={unit.id} data-unit={unit.id} className={`border-b border-[#E3DDD0] last:border-b-0 ${isBranch ? 'bg-[#F6F3EC]' : ''}`}>
+              <th scope="row" className="px-2.5 py-2 text-left align-top font-normal">
+                {name(unit, children, isBranch)}
+              </th>
+              {[0, 1, 2].map((i) => (
+                <td key={i} className="px-2.5 py-2 align-top">
+                  {cell(unit, i)}
+                </td>
+              ))}
+              <td className="px-2.5 py-2 text-right align-top tabular-nums">{cost(unit)}</td>
+              <td className="px-2.5 py-2 text-right align-top tabular-nums">{follow(unit)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <ul className="space-y-2 lg:hidden">
+        {rows.map(({ unit, children, isBranch }) => (
+          <li key={unit.id} className={`space-y-2 rounded-xl border border-[#E3DDD0] p-3 text-[13px] ${isBranch ? 'bg-[#F6F3EC]' : ''}`}>
+            {name(unit, children, isBranch)}
+            {verticals.map((v, i) => (
+              <div key={v.title}>
+                <div className={`mb-0.5 text-[11px] ${MUTE}`}>{v.title}</div>
+                {cell(unit, i)}
+              </div>
+            ))}
+            <div className="flex items-center justify-between border-t border-[#E3DDD0] pt-2 tabular-nums">
+              <span>
+                <span className={`mr-1 text-[11px] ${MUTE}`}>Cost / success</span>
+                {cost(unit)}
+              </span>
+              {follow(unit)}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+export const MatrixLegend: React.FC<{ lens: Lens }> = ({ lens }) => {
+  const item = (mark: React.ReactNode, label: string) => (
+    <span className="inline-flex items-center gap-1.5">
+      <span aria-hidden="true">{mark}</span>
+      {label}
+    </span>
+  );
+  const square = (color: string) => <span className="block h-2.5 w-2.5 rounded-sm" style={{ background: color }} />;
+  return (
+    <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] ${MUTE}`}>
+      {lens !== 'net' && item(<span className="block h-2.5 w-2.5 rounded-full border-2" style={{ borderColor: STONE }} />, 'M0 start')}
+      {item(square(BEATS), 'Gain beats control')}
+      {item(square(LOW), 'Follow-up below 80%')}
+      {item(<span style={{ color: TRAILS }}>▼</span>, 'Gain trails control')}
+      {lens !== 'net' && item(<span className="block h-3 border-l border-dashed border-[#181D24]" />, 'Control group’s level')}
+    </div>
+  );
+};
+
+export const CostScatter: React.FC<{
+  programme: Programme;
+  data: Comparison;
+  onReview: (unitId: string) => void;
+}> = ({ programme, data, onReview }) => {
+  const points = data.orgs.flatMap((unit) => {
+    const share = successShare(unit, programme);
+    return unit.costPerSuccess === null || share === null ? [] : [{ x: unit.costPerSuccess, y: Math.round(share * 10) / 10, unit }];
+  });
+  if (points.length === 0) return <p className={`py-16 text-center text-sm ${MUTE}`}>No cost or 6-month figures for this selection.</p>;
+  const xs = points.map((p) => p.x);
+  const domain: [number, number] = [Math.floor((Math.min(...xs) - 700) / 500) * 500, Math.ceil((Math.max(...xs) + 900) / 500) * 500];
+
+  return (
+    <div>
+      <div className="h-72">
+        <ResponsiveContainer width="100%" height="100%">
+          <ScatterChart margin={{ top: 16, right: 24, bottom: 18, left: 0 }}>
+            <CartesianGrid stroke="#E3DDD0" strokeDasharray="3 3" />
+            <XAxis
+              type="number"
+              dataKey="x"
+              domain={domain}
+              tickFormatter={(v: number) => formatValue(v, 'inr')}
+              tick={{ fontSize: 11, fill: '#5C574E' }}
+              label={{ value: 'Cost per success', position: 'insideBottom', offset: -10, fontSize: 11, fill: '#5C574E' }}
+            />
+            <YAxis type="number" dataKey="y" domain={[0, 100]} tickFormatter={(v: number) => `${v}%`} tick={{ fontSize: 11, fill: '#5C574E' }} width={44} />
+            <Tooltip
+              cursor={false}
+              contentStyle={{ background: '#FCFBF8', border: '1px solid #E3DDD0', borderRadius: 10, fontSize: 12 }}
+              formatter={(value, key) => [key === 'x' ? formatValue(Number(value), 'inr') : `${value}%`, key === 'x' ? 'Cost per success' : 'Success']}
+            />
+            <Scatter
+              data={points}
+              isAnimationActive={false}
+              shape={(props: unknown) => {
+                const { cx, cy, payload } = props as { cx: number; cy: number; payload: (typeof points)[number] };
+                const { unit, x, y } = payload;
+                return (
+                  <g
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Review ${unit.name}: cost per success ${formatValue(x, 'inr')}, success ${y}%`}
+                    className="cursor-pointer focus:outline-none [&:focus-visible>circle]:stroke-[#181D24]"
+                    onClick={() => onReview(unit.id)}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter' && e.key !== ' ') return;
+                      e.preventDefault();
+                      onReview(unit.id);
+                    }}
+                  >
+                    <circle cx={cx} cy={cy} r={9} fill={unit.color} stroke="#FCFBF8" strokeWidth={2} />
+                    {/* Pratham and Goonj sit close: one goes left and below, the other right and above */}
+                    <text
+                      {...(unit.ngoId === 'pratham'
+                        ? { x: cx - 10, y: cy + 18, textAnchor: 'end' as const }
+                        : unit.ngoId === 'goonj'
+                          ? { x: cx + 11, y: cy - 9, textAnchor: 'start' as const }
+                          : { x: cx, y: cy - 14, textAnchor: 'middle' as const })}
+                      fontSize={12}
+                      fontWeight={600}
+                      fill={unit.color}
+                    >
+                      {unit.short}
+                    </text>
+                  </g>
+                );
+              }}
+            />
+          </ScatterChart>
+        </ResponsiveContainer>
+      </div>
+      {/* Cost per success is the programme's recorded figure, not grant divided by these women */}
+      <p className={`text-[11px] ${MUTE}`}>
+        Success: {programme === 'micro-skilling' ? 'active shop' : 'passes the reading test'} at 6 months out of all enrolled women (unreached
+        women count as not succeeded). Click any dot to review that NGO.
+      </p>
+    </div>
+  );
+};

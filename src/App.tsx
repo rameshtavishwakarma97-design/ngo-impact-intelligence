@@ -9,6 +9,8 @@ import {
   Moon,
   Sun,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   X,
   FileDown,
   CheckCircle2,
@@ -131,6 +133,25 @@ function AppShell() {
   const activeId = (screen as ScreenId) || 'geographic';
   const setActiveId = (id: ScreenId) => setScreen(id);
   const [sidebarOpen, setSidebarOpen] = useState(!isMobile);
+  // Desktop only: the sidebar can narrow to a rail showing the logo and the open tab.
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('impactos-nav-collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const rail = !isMobile && collapsed;
+  const toggleRail = () => {
+    setCollapsed((value) => {
+      try {
+        localStorage.setItem('impactos-nav-collapsed', value ? '0' : '1');
+      } catch {
+        // storage can be blocked; the choice then lasts for this visit only
+      }
+      return !value;
+    });
+  };
   const [theme, setTheme] = useState<'dark' | 'light'>('light');
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -246,15 +267,48 @@ function AppShell() {
           className={`h-screen flex flex-col justify-between flex-shrink-0 bg-[#EFECE4] border-r border-[#E2DDD2] transition-all duration-200 select-none pb-4 ${
             isMobile
               ? 'fixed inset-y-0 left-0 shadow-2xl z-40'
-              : 'lg:fixed lg:inset-y-0 lg:left-0 lg:w-[240px] lg:z-30'
+              : `lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 ${rail ? 'lg:w-[64px]' : 'lg:w-[240px]'}`
           }`}
+          id="app-sidebar"
           style={{
-            width: sidebarOpen ? (isMobile ? 280 : 240) : 0,
-            minWidth: sidebarOpen ? (isMobile ? 280 : 240) : 0,
+            width: sidebarOpen ? (isMobile ? 280 : rail ? 64 : 240) : 0,
+            minWidth: sidebarOpen ? (isMobile ? 280 : rail ? 64 : 240) : 0,
             maxWidth: isMobile ? 280 : 240,
             overflow: 'hidden',
           }}
         >
+          {rail ? (
+            <div className="flex flex-col items-center">
+              <div className="flex h-14 w-full items-center justify-center border-b border-[#E2DDD2]">
+                <button
+                  type="button"
+                  onClick={toggleRail}
+                  aria-label="Expand navigation"
+                  title="Expand navigation"
+                  className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-xs font-bold text-white shadow-2xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D] focus-visible:ring-offset-2 ${
+                    perspective === 'funder' ? 'bg-[#0B4A7D]' : 'bg-[#2E6B4E]'
+                  }`}
+                >
+                  {perspective === 'funder' ? 'B' : perspective === 'ngo_erp' ? 'P' : 'F'}
+                </button>
+              </div>
+              {(() => {
+                const Icon = perspective === 'funder' ? activePillarObj?.icon ?? LayoutDashboard : perspective === 'ngo_erp' ? ClipboardList : Smartphone;
+                const label = perspective === 'funder' ? activePillarObj?.label : perspective === 'ngo_erp' ? 'NGO ERP' : 'Field App';
+                return (
+                  <div
+                    aria-current="page"
+                    data-testid="rail-active"
+                    className="mx-1.5 mt-3 flex w-[52px] flex-col items-center gap-1 rounded-lg bg-[#E7F0F7] px-0.5 py-2 text-center text-[#0B4A7D]"
+                  >
+                    <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                    <span className="text-[10px] font-semibold leading-tight">{label}</span>
+                  </div>
+                );
+              })()}
+            </div>
+          ) : (
+            <>
           {/* Top Section: Brand + Navigation */}
           <div className="flex flex-col">
             {/* Brand Header */}
@@ -544,10 +598,12 @@ function AppShell() {
               {theme === 'dark' ? <Sun size={14} strokeWidth={1.5} /> : <Moon size={14} strokeWidth={1.5} />}
             </button>
           </div>
+            </>
+          )}
         </aside>
 
         {/* ── MAIN CONTENT AREA ──────────────────────────────────────────────── */}
-        <div className={`flex-1 flex flex-col min-w-0 transition-[padding] duration-200 ${sidebarOpen ? 'lg:pl-[240px]' : 'lg:pl-0'}`}>
+        <div className={`flex-1 flex flex-col min-w-0 transition-[padding] duration-200 motion-reduce:transition-none ${sidebarOpen ? (rail ? 'lg:pl-[64px]' : 'lg:pl-[240px]') : 'lg:pl-0'}`}>
           {/* Unified Persistent Top Bar across all 5 Pillars */}
           <header className="h-14 border-b border-[#E5DFD3] bg-[#F7F4ED]/95 backdrop-blur-md flex items-center justify-between px-3 sm:px-6 sticky top-0 z-20 flex-shrink-0 gap-2">
             {/* Left: Mobile Toggle + Breadcrumb */}
@@ -559,6 +615,19 @@ function AppShell() {
                   aria-label="Toggle navigation"
                 >
                   <Menu size={16} strokeWidth={1.5} />
+                </button>
+              )}
+              {!isMobile && (
+                <button
+                  type="button"
+                  onClick={toggleRail}
+                  aria-expanded={!rail}
+                  aria-controls="app-sidebar"
+                  aria-label={rail ? 'Expand navigation' : 'Collapse navigation'}
+                  title={rail ? 'Expand navigation' : 'Collapse navigation'}
+                  className="flex-shrink-0 cursor-pointer rounded-lg border border-[#E5DFD3] p-1.5 text-[#6B655C] hover:bg-[#EFECE4] hover:text-[#1C1917] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
+                >
+                  {rail ? <PanelLeftOpen size={16} strokeWidth={1.5} /> : <PanelLeftClose size={16} strokeWidth={1.5} />}
                 </button>
               )}
               <div className="flex items-center gap-1.5 sm:gap-2 text-xs truncate">
@@ -709,7 +778,7 @@ function AppShell() {
           <SonnerToast toasts={toasts} onDismiss={(id) => setToasts(prev => prev.filter(t => t.id !== id))} />
 
           {/* Page Content Body */}
-          <main className={activePillar === 'pulse' && perspective === 'funder' ? 'w-full flex-1 px-4 sm:px-6 lg:px-7 pt-1.5 pb-4' : 'max-w-7xl w-full mx-auto px-4 sm:px-6 md:px-8 py-6 flex-1'}>
+          <main className={activePillar === 'pulse' && perspective === 'funder' ? 'w-full flex-1 px-4 sm:px-6 lg:px-7 pt-1.5 pb-4' : `${rail ? 'max-w-none' : 'max-w-7xl'} w-full mx-auto px-4 sm:px-6 md:px-8 py-6 flex-1`}>
             {/* ── PERSISTENT PROGRAMME CONTEXT BAR ACROSS ALL 4 OUTCOME TABS ── */}
             {activePillar === 'programmes' && perspective === 'funder' && (
               <ProgrammesContextBar

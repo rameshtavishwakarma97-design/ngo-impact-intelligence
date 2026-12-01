@@ -61,10 +61,10 @@ import { resolvePlace } from '../../state/filters';
 const WOMEN: Woman[] = generateWomen(SEED);
 
 describe('Pulse Phase 0 — Canonical Settings & Naming', () => {
-  it('uses Partner D and Independent auditor display names while preserving internal IDs', () => {
+  it('uses canonical partner and Independent auditor display names while preserving internal IDs', () => {
     expect(PARTNERS['magic-bus'].id).toBe('magic-bus');
-    expect(PARTNERS['magic-bus'].displayName).toBe('Partner D');
-    expect(PARTNERS['magic-bus'].shortName).toBe('Partner D');
+    expect(PARTNERS['magic-bus'].displayName).toBe('Magic Bus');
+    expect(PARTNERS['magic-bus'].shortName).toBe('Magic Bus');
     expect(AUDITOR_DISPLAY_NAME).toBe('Independent auditor');
   });
 

@@ -216,11 +216,11 @@ export const CENTRES: CentreRecord[] = [
   { id: 'cnt-smile-baramati', name: 'Baramati Cluster Hub', partnerId: 'smile', programme: 'micro-skilling', stateId: 'mh', stateName: 'Maharashtra', districtId: 'mh/pune', districtName: 'Pune', blockId: 'mh/pune/baramati', blockName: 'Baramati', lat: 18.1517, lng: 74.5768, enrolled: 1400, lastSyncDate: '2026-11-27' },
   { id: 'cnt-smile-shirur', name: 'Shirur Rural Hub', partnerId: 'smile', programme: 'micro-skilling', stateId: 'mh', stateName: 'Maharashtra', districtId: 'mh/pune', districtName: 'Pune', blockId: 'mh/pune/shirur', blockName: 'Shirur', lat: 18.8271, lng: 74.3752, enrolled: 1100, lastSyncDate: '2026-11-26' },
 
-  // Partner D (magic-bus, Thane · 2 centres · 3,800 women)
+  // Magic Bus (magic-bus, Thane · 2 centres · 3,800 women)
   { id: 'cnt-magicbus-kalwa', name: 'Kalwa Tailoring Hub', partnerId: 'magic-bus', programme: 'micro-skilling', stateId: 'mh', stateName: 'Maharashtra', districtId: 'mh/thane', districtName: 'Thane', blockId: 'mh/thane/thane', blockName: 'Thane', lat: 19.1981, lng: 72.9996, enrolled: 2200, lastSyncDate: '2026-11-25' },
   { id: 'cnt-magicbus-mumbra', name: 'Mumbra Outreach Centre', partnerId: 'magic-bus', programme: 'micro-skilling', stateId: 'mh', stateName: 'Maharashtra', districtId: 'mh/thane', districtName: 'Thane', blockId: 'mh/thane/thane', blockName: 'Thane', lat: 19.1760, lng: 73.0229, enrolled: 1600, lastSyncDate: '2026-11-27' },
 
-  // Partner D (magic-bus, Pune · 2 centres · 1,400 women)
+  // Magic Bus (magic-bus, Pune · 2 centres · 1,400 women)
   { id: 'cnt-magicbus-chakan', name: 'Chakan Industrial Belt', partnerId: 'magic-bus', programme: 'micro-skilling', stateId: 'mh', stateName: 'Maharashtra', districtId: 'mh/pune', districtName: 'Pune', blockId: 'mh/pune/khed', blockName: 'Khed', lat: 18.7606, lng: 73.8636, enrolled: 800, lastSyncDate: '2026-11-28' },
   { id: 'cnt-magicbus-bhosari', name: 'Bhosari Cluster Centre', partnerId: 'magic-bus', programme: 'micro-skilling', stateId: 'mh', stateName: 'Maharashtra', districtId: 'mh/pune', districtName: 'Pune', blockId: 'mh/pune/pimpri-chinchwad', blockName: 'Pimpri-Chinchwad', lat: 18.6279, lng: 73.8482, enrolled: 600, lastSyncDate: '2026-11-28' },
 

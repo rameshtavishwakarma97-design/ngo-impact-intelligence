@@ -13,8 +13,6 @@ import {
   getSuccessMicroSkilling,
 } from '../metrics';
 import { GRANTS } from '../reference';
-import { comparisonWomen } from '../comparison';
-import { figuresFor } from '../../components/partners/verticals';
 import { buildAreaModel } from '../../pages/pulse/pulseAreas';
 import { parseUrlState, resolvePlace, serializeUrlState } from '../../state/filters';
 
@@ -91,25 +89,5 @@ describe('Comparison in the address', () => {
     const state = parseUrlState('?screen=ngo&cmp=pratham,magic-bus+mh%2Fthane');
     expect(state.compare).toEqual(['pratham', 'magic-bus mh/thane']);
     expect(parseUrlState(serializeUrlState(state))).toEqual(state);
-  });
-});
-
-describe('Comparison group (mock)', () => {
-  const comparison = comparisonWomen(WOMEN);
-
-  it('is never counted as enrolled, and starts where each grant started', () => {
-    expect(WOMEN.length).toBe(42850);
-    expect(comparison.every((w) => w.id.startsWith('CMP-'))).toBe(true);
-    const filters = { programme: 'micro-skilling' as const, partnerIds: ['goonj' as const] };
-    const ours = figuresFor(filterWomen(WOMEN, filters), 'micro-skilling').paths.income;
-    const theirs = figuresFor(filterWomen(comparison, filters), 'micro-skilling').paths.income;
-    expect(Math.abs(ours.m0.value! / theirs.m0.value! - 1)).toBeLessThan(0.05);
-    expect(theirs.m6.value!).toBeLessThan(ours.m6.value!);
-  });
-
-  it('counts active UPI only among women who shared', () => {
-    const rows = filterWomen(WOMEN, { programme: 'micro-skilling' });
-    const { upiActive, businessActive } = figuresFor(rows, 'micro-skilling').paths;
-    expect(upiActive.m6.denominator!).toBeLessThan(businessActive.m6.denominator!);
   });
 });

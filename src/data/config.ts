@@ -80,8 +80,8 @@ export const PARTNERS: Record<PartnerId, PartnerMeta> = {
   },
   'magic-bus': {
     id: 'magic-bus',
-    displayName: 'Partner D',
-    shortName: 'Partner D',
+    displayName: 'Magic Bus',
+    shortName: 'Magic Bus',
     colour: '#A86414',
     programme: 'micro-skilling',
   },

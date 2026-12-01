@@ -81,7 +81,7 @@ describe('Check 16 — map, card, table and attention view agree', () => {
     ['no filters', DEFAULT_FILTER_STATE],
     ['micro-skilling', { ...DEFAULT_FILTER_STATE, programme: 'micro-skilling' }],
     ['cohort 2', { ...DEFAULT_FILTER_STATE, cohorts: [2] }],
-    ['Partner D', { ...DEFAULT_FILTER_STATE, partnerIds: ['magic-bus'] }],
+    ['Magic Bus', { ...DEFAULT_FILTER_STATE, partnerIds: ['magic-bus'] }],
   ];
 
   it.each(filterSets)('agrees on flag count and status at every place (%s)', (_name, filters) => {

@@ -354,7 +354,7 @@ export interface CaseMessage {
 export interface AuditCaseRecord {
   id: string; // e.g. 'AUD-2025-04'
   ngoId: string; // 'magic-bus'
-  ngoName: string; // 'Partner D'
+  ngoName: string; // 'Magic Bus'
   location: string; // 'Thane Urban & Peri-Urban Slums'
   auditScore: number; // 74
   trancheHeldAmount: number; // 3500000 (₹35 L)
@@ -371,7 +371,7 @@ export const INITIAL_AUDIT_CASES: AuditCaseRecord[] = [
   {
     id: 'AUD-2025-04',
     ngoId: 'magic-bus',
-    ngoName: 'Partner D',
+    ngoName: 'Magic Bus',
     location: 'Thane Urban & Peri-Urban Slums',
     auditScore: 74,
     trancheHeldAmount: 3500000,
@@ -395,13 +395,13 @@ export const INITIAL_AUDIT_CASES: AuditCaseRecord[] = [
         author: 'Suman Bajaj',
         role: 'Head of CSR, Bajaj Finserv',
         timestamp: '18 Nov, 02:15 PM',
-        text: 'Formal governance notice issued. ₹35 L Q4 milestone tranche placed on freeze under Bajaj CSR Audit Norms 2021. Partner D must submit center GPS-verified attendance logs, field officer route logs, and direct beneficiary corroboration within 7 working days.',
+        text: 'Formal governance notice issued. ₹35 L Q4 milestone tranche placed on freeze under Bajaj CSR Audit Norms 2021. Magic Bus must submit center GPS-verified attendance logs, field officer route logs, and direct beneficiary corroboration within 7 working days.',
         isFunder: true,
       },
       {
         id: 'msg-3',
         author: 'Aakash Nair',
-        role: 'Operations Director, Partner D',
+        role: 'Operations Director, Magic Bus',
         timestamp: '19 Nov, 11:45 AM',
         text: 'Understood and acknowledged. Our Kalwa center coordinator was using offline manual batch sync over the center Wi-Fi hub after hours, which unintentionally tagged the hub coordinate to the staged survey records. Physical paper attendance registries with 142 beneficiary thumbprints have been couriered to Bajaj House. We invite a joint spot re-audit to verify.',
         isFunder: false,
@@ -684,10 +684,10 @@ export const CANONICAL_NGOS: NGOStoreRecord[] = [
     fieldProofSummary: '98 of 100 real visits ✓',
   },
 
-  // ── 4. Partner D (Micro-Skilling) ──
+  // ── 4. Magic Bus (Micro-Skilling) ──
   {
     ngoId: 'magic-bus',
-    ngoName: 'Partner D',
+    ngoName: 'Magic Bus',
     tenderId: 'BJF-2024-MS-04',
     state: 'Maharashtra',
     district: 'Thane',
@@ -1175,7 +1175,7 @@ export const INITIAL_DECISIONS: ExecutiveDecision[] = [
   {
     id: 'dec-magic-bus',
     ngoId: 'magic-bus',
-    ngoName: 'Partner D',
+    ngoName: 'Magic Bus',
     district: 'Thane',
     amountINR: 3500000,
     amountFormatted: '₹35 L',
@@ -1326,7 +1326,7 @@ export const CANONICAL_OPERATIONAL_CENTRES: OperationalCentre[] = [
     status: 'active',
   },
 
-  // ── Partner D (Thane · 2 Centres · 3,800 Women · Audit Hold) ──
+  // ── Magic Bus (Thane · 2 Centres · 3,800 Women · Audit Hold) ──
   {
     id: 'cnt-magicbus-kalwa',
     name: 'Kalwa Tailoring Hub',
@@ -1355,7 +1355,7 @@ export const CANONICAL_OPERATIONAL_CENTRES: OperationalCentre[] = [
     status: 'active',
   },
 
-  // ── Partner D (Pune Industrial · 2 Centres · 1,400 Women · Clean) ──
+  // ── Magic Bus (Pune Industrial · 2 Centres · 1,400 Women · Clean) ──
   {
     id: 'cnt-magicbus-chakan',
     name: 'Chakan Industrial Belt',
@@ -1603,7 +1603,7 @@ export const CANONICAL_DISTRICT_ALLOCATIONS: DistrictAllocation[] = [
     centres: CANONICAL_OPERATIONAL_CENTRES.filter(c => c.ngoId === 'smile' && c.district === 'Pune'),
   },
 
-  // ── Partner D: Thane (3,800 · ₹4.4 Cr / ₹4.0 Cr · SROI 1.22 · Audit 70 · Flagged) ──
+  // ── Magic Bus: Thane (3,800 · ₹4.4 Cr / ₹4.0 Cr · SROI 1.22 · Audit 70 · Flagged) ──
   {
     id: 'alloc-magicbus-thane',
     district: 'Thane',
@@ -1612,7 +1612,7 @@ export const CANONICAL_DISTRICT_ALLOCATIONS: DistrictAllocation[] = [
     tier: 'Metro',
     program: 'micro-skilling',
     ngoId: 'magic-bus',
-    ngoName: 'Partner D',
+    ngoName: 'Magic Bus',
     allocationName: 'Thane — Kalwa Hub (MH)',
     women: 3800,
     grantAllocated: 44000000,
@@ -1629,7 +1629,7 @@ export const CANONICAL_DISTRICT_ALLOCATIONS: DistrictAllocation[] = [
     centres: CANONICAL_OPERATIONAL_CENTRES.filter(c => c.ngoId === 'magic-bus' && c.district === 'Thane'),
   },
 
-  // ── Partner D: Pune Industrial (1,400 · ₹1.6 Cr / ₹1.5 Cr · SROI 2.19 · Audit 85 · Clean) ──
+  // ── Magic Bus: Pune Industrial (1,400 · ₹1.6 Cr / ₹1.5 Cr · SROI 2.19 · Audit 85 · Clean) ──
   {
     id: 'alloc-magicbus-pune',
     district: 'Pune',
@@ -1638,7 +1638,7 @@ export const CANONICAL_DISTRICT_ALLOCATIONS: DistrictAllocation[] = [
     tier: 'Tier-2',
     program: 'micro-skilling',
     ngoId: 'magic-bus',
-    ngoName: 'Partner D',
+    ngoName: 'Magic Bus',
     allocationName: 'Pune Industrial — Chakan & Bhosari (MH)',
     women: 1400,
     grantAllocated: 16000000,
@@ -2256,7 +2256,7 @@ export interface ImpactStoreContextType {
     statesCount: number;   // 3 (MH, MP, TN)
     districtsCount: number;
     onTargetCount: number; // 5
-    flaggedCount: number;  // 1 (Partner D)
+    flaggedCount: number;  // 1 (Magic Bus)
     auditGeofenceAvgPct: number;
   };
 
@@ -2422,7 +2422,7 @@ export const ImpactStoreProvider: React.FC<{ children: React.ReactNode }> = ({ c
         women: mhWomen,
         pct: Number(((mhWomen / totalWomen) * 100).toFixed(1)),
         grantDisbursedCr: Number(mhDisbursedCr.toFixed(2)),
-        ngos: ['Pratham Foundation', 'Smile Foundation', 'Partner D', 'Room to Read'],
+        ngos: ['Pratham Foundation', 'Smile Foundation', 'Magic Bus', 'Room to Read'],
         districts: ['Pune', 'Thane', 'Nashik'],
         liftDescription: '+28% lift',
         regionalSubtext: 'Pune, Thane, Nashik industrial & peri-urban belts',
@@ -2730,7 +2730,7 @@ export const ImpactStoreProvider: React.FC<{ children: React.ReactNode }> = ({ c
       title: 'Independent Spot Re-Audit Commissioned',
       detail: `Case ${caseId}: Independent auditor forensic team dispatched for physical verification in Thane cluster.`,
       actor: 'Suman Bajaj (Head of CSR)',
-      batchOrBeneficiary: 'Partner D (Thane)',
+      batchOrBeneficiary: 'Magic Bus (Thane)',
     };
     setAuditEvents(prev => [newEvt, ...prev]);
   }, []);
@@ -2760,7 +2760,7 @@ export const ImpactStoreProvider: React.FC<{ children: React.ReactNode }> = ({ c
       })
     );
 
-    // Update Partner D in ngos
+    // Update Magic Bus in ngos
     setNgos(prevNgos =>
       prevNgos.map(ngo => {
         if (ngo.ngoId === 'magic-bus') {
@@ -2794,9 +2794,9 @@ export const ImpactStoreProvider: React.FC<{ children: React.ReactNode }> = ({ c
       timestamp: 'Just now',
       type: 'audit_hold_cleared',
       title: 'Audit Hold Cleared · ₹35 L Unlocked',
-      detail: 'Partner D (Thane) compliance verified. ₹35 L milestone tranche released to CSR escrow.',
+      detail: 'Magic Bus (Thane) compliance verified. ₹35 L milestone tranche released to CSR escrow.',
       actor: 'Suman Bajaj (Head of CSR)',
-      batchOrBeneficiary: 'Partner D (Thane)',
+      batchOrBeneficiary: 'Magic Bus (Thane)',
     };
     setAuditEvents(prev => [newEvt, ...prev]);
   }, []);
@@ -2809,7 +2809,7 @@ export const ImpactStoreProvider: React.FC<{ children: React.ReactNode }> = ({ c
       timestamp: 'Just now',
       type: 'allocation_saved',
       title: 'FY26 Capital Rebalancing Proposal Saved',
-      detail: `Pratham: ₹${alloc.pratham} Cr, Smile: ₹${alloc.smile} Cr, Goonj: ₹${alloc.goonj} Cr, Partner D: ₹${alloc['magic-bus']} Cr. Total: ₹28.0 Cr.`,
+      detail: `Pratham: ₹${alloc.pratham} Cr, Smile: ₹${alloc.smile} Cr, Goonj: ₹${alloc.goonj} Cr, Magic Bus: ₹${alloc['magic-bus']} Cr. Total: ₹28.0 Cr.`,
       actor: 'Suman Bajaj (Head of CSR)',
       batchOrBeneficiary: 'Micro-Skilling Portfolio',
     };
