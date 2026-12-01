@@ -17,7 +17,7 @@ import { DEFINITIONS, InfoButton } from '../programmes/parts';
 import { formatChange } from '../programmes/values';
 import { ChangeMark, DOT, TICK, unavailable } from './marks';
 import { type PartnerColumn, PartnerTable } from './PartnerTable';
-import { Key, MARK, NameCell, type Row, Section, Sub, womenOf } from './shared';
+import { Key, MARK, NameCell, type Row, Section, Sub } from './shared';
 
 interface Pair {
   c1: MetricResult;
@@ -94,10 +94,9 @@ const CohortCell: React.FC<{ pair: Pair; all: number | null; rule?: 'completion'
 };
 
 export const DeliveryBlock: React.FC<{
-  women: Woman[];
   groups: { key: string; rows: Row[] }[];
   isMicro: boolean;
-}> = ({ women, groups, isMicro }) => {
+}> = ({ groups, isMicro }) => {
   const atThree = AT_THREE[isMicro ? 'micro' : 'literacy'];
 
   const deliveryGroups = useMemo(
@@ -105,7 +104,7 @@ export const DeliveryBlock: React.FC<{
       groups.map((group) => ({
         key: group.key,
         rows: group.rows.map((row): DeliveryRow => {
-          const own = womenOf(women, row);
+          const own = row.figures.members;
           const one = own.filter((w) => w.cohort === 1);
           const two = own.filter((w) => w.cohort === 2);
           const pair = (of: (rows: Woman[]) => MetricResult): Pair => ({ c1: of(one), c2: of(two) });
@@ -119,7 +118,7 @@ export const DeliveryBlock: React.FC<{
           };
         }),
       })),
-    [women, groups, atThree]
+    [groups, atThree]
   );
 
   const all = deliveryGroups.flatMap((g) => g.rows).find((r) => r.row.level === 'reference');

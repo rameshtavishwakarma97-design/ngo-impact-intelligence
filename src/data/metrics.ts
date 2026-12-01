@@ -660,10 +660,10 @@ export function getMedianMonthlyIncome(
   if (values.length < MIN_N) {
     return { value: null, numerator: null, denominator: values.length, status: 'too_few' };
   }
-  values.sort((a, b) => a - b);
-  const mid = Math.floor(values.length / 2);
+  const sorted = Float64Array.from(values).sort();
+  const mid = Math.floor(sorted.length / 2);
   const median =
-    values.length % 2 === 1 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
+    sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
   return {
     value: median,
     numerator: median,
@@ -1290,8 +1290,15 @@ export function getIndicatorBeforeAfter(
   return beforeAfter(
     women,
     (rows, round) => {
-      const collected = rows.filter((w) => w[round] !== null);
-      return ratioResult(collected.filter((w) => w[round]![indicator]).length, collected.length);
+      let collected = 0;
+      let yes = 0;
+      for (const w of rows) {
+        const answers = w[round];
+        if (answers === null) continue;
+        collected++;
+        if (answers[indicator]) yes++;
+      }
+      return ratioResult(yes, collected);
     },
     asOf
   );
@@ -1549,6 +1556,8 @@ export function getBatchCompletionBands(women: readonly Woman[], asOf: string = 
 /** What-if only: assumes the cohort 1 cost per successful woman holds at any budget. */
 /** Money and result for one NGO, one of its district grants, or all NGOs. */
 export interface GrantFigures {
+  /** The women these figures are made of. */
+  members: Woman[];
   women: MetricResult;
   committed: MetricResult;
   utilised: MetricResult;
@@ -1580,6 +1589,7 @@ export function getGrantFigures(
   };
 
   return {
+    members: rows,
     women: getEnrolled(rows),
     committed,
     utilised,
@@ -1604,19 +1614,25 @@ export function getPartnerGrantGroups(
   filters: PulseFilters,
   programme: ProgrammeId
 ): PartnerGrantGroup[] {
-  const present = new Set(filterWomen(allWomen, { ...filters, programme }).map((w) => w.partnerId));
+  const byPartner = new Map<PartnerId, Woman[]>();
+  for (const w of filterWomen(allWomen, { ...filters, programme })) {
+    const list = byPartner.get(w.partnerId);
+    if (list) list.push(w);
+    else byPartner.set(w.partnerId, [w]);
+  }
   return (Object.keys(PARTNERS) as PartnerId[])
-    .filter((id) => present.has(id))
+    .filter((id) => byPartner.has(id))
     .map((partnerId) => {
+      const theirs = byPartner.get(partnerId)!;
       const own: PulseFilters = { ...filters, programme, partnerIds: [partnerId] };
       const districts = filterGrants(grants, own)
         .map(({ districtId, districtName }) => ({
           districtId,
           districtName,
-          figures: getGrantFigures(allWomen, grants, { ...own, district: districtId }, programme),
+          figures: getGrantFigures(theirs, grants, { ...own, district: districtId }, programme),
         }))
         .filter((d) => d.figures.women.value);
-      return { partnerId, total: getGrantFigures(allWomen, grants, own, programme), districts };
+      return { partnerId, total: getGrantFigures(theirs, grants, own, programme), districts };
     });
 }
 
@@ -1644,9 +1660,15 @@ export function getShareAtThreeMonths(
   women: readonly Woman[],
   indicator: IndicatorKey
 ): MetricResult {
-  const surveyed = women.filter((w) => w.m3 !== null);
-  if (surveyed.length === 0 && women.length > 0) {
+  let surveyed = 0;
+  let yes = 0;
+  for (const w of women) {
+    if (w.m3 === null) continue;
+    surveyed++;
+    if (w.m3[indicator]) yes++;
+  }
+  if (surveyed === 0 && women.length > 0) {
     return { value: null, numerator: 0, denominator: 0, status: 'not_due' };
   }
-  return ratioResult(surveyed.filter((w) => w.m3![indicator]).length, surveyed.length);
+  return ratioResult(yes, surveyed);
 }

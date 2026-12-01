@@ -2,7 +2,6 @@
 // "Grant and result": each cell is both numbers, a line on a shared scale and the change.
 
 import React, { useMemo } from 'react';
-import type { Woman } from '../../data/generate';
 import {
   type BeforeAfter,
   type IndicatorKey,
@@ -18,7 +17,7 @@ import { DEFINITIONS, InfoButton } from '../programmes/parts';
 import { formatChange } from '../programmes/values';
 import { ChangeMark, DOT, TICK, unavailable } from './marks';
 import { type PartnerColumn, PartnerTable } from './PartnerTable';
-import { Key, NameCell, type Row, SECONDARY, Section, Sub, womenOf } from './shared';
+import { Key, NameCell, type Row, SECONDARY, Section, Sub } from './shared';
 
 type Measure = IndicatorKey | 'income';
 
@@ -51,10 +50,9 @@ interface ChangeRow {
 }
 
 export const BeforeAfterBlock: React.FC<{
-  women: Woman[];
   groups: { key: string; rows: Row[] }[];
   isMicro: boolean;
-}> = ({ women, groups, isMicro }) => {
+}> = ({ groups, isMicro }) => {
   const measures = isMicro ? MICRO : LITERACY;
 
   const changeGroups = useMemo(
@@ -62,7 +60,7 @@ export const BeforeAfterBlock: React.FC<{
       groups.map((group) => ({
         key: group.key,
         rows: group.rows.map((row): ChangeRow => {
-          const own = womenOf(women, row);
+          const own = row.figures.members;
           // Every measure compares the followed-up women, so scan only them. With none,
           // keep all rows so the reason (not due, or no women) can still be told.
           const followed = getFollowedUp(own);
@@ -83,7 +81,7 @@ export const BeforeAfterBlock: React.FC<{
           };
         }),
       })),
-    [women, groups, measures]
+    [groups, measures]
   );
 
   const rows = changeGroups.flatMap((g) => g.rows);

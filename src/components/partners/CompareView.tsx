@@ -4,7 +4,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowUpRight, Download } from 'lucide-react';
 import type { ProgrammeId } from '../../data/config';
-import type { Woman } from '../../data/generate';
 import { useFilters } from '../../state/filters';
 import {
   type CompareMeasure,
@@ -19,8 +18,7 @@ import {
 } from './compareData';
 import { Mark, Track, colourOf } from './pickMarks';
 import { PriceResultChart } from './PriceResultChart';
-import type { Row } from './rows';
-import { Key, SECONDARY, Section } from './shared';
+import { Key, type Row, SECONDARY, Section } from './shared';
 import { formatChange } from '../programmes/values';
 
 const BUTTON =
@@ -36,11 +34,10 @@ const OpenRing = <span className="block h-2.5 w-2.5 rounded-full border-2 border
 const AllLine = <span className="block h-3.5 w-0.5 bg-[var(--text-primary)]" />;
 
 export const CompareView: React.FC<{
-  women: Woman[];
   programme: ProgrammeId;
   groups: { key: string; rows: Row[] }[];
   reference: Row;
-}> = ({ women, programme, groups, reference }) => {
+}> = ({ programme, groups, reference }) => {
   const { compare, setCompare, measure: chosen, setMeasure, openIn, openNgo } = useFilters();
   const [full, setFull] = useState(false);
   const isMicro = programme === 'micro-skilling';
@@ -60,7 +57,7 @@ export const CompareView: React.FC<{
               ? `${ngo} · ${row.name}`
               : `${ngo} · ${single ? row.detail : 'all'}`,
         grant: row.level === 'sub' || (row.level === 'total' && single),
-        values: compareValues(women, row, programme),
+        values: compareValues(row, programme),
       };
     };
     return {
@@ -69,7 +66,7 @@ export const CompareView: React.FC<{
         .filter((g) => g.key !== 'all')
         .flatMap((g) => g.rows.map((row) => entity(row, g.rows))),
     };
-  }, [women, programme, groups, reference]);
+  }, [programme, groups, reference]);
 
   // Three slots: a pick keeps its slot, so its colour does not change when others leave.
   const slots = [0, 1, 2].map((i) => entities.find((e) => e.key === compare[i]) ?? null);

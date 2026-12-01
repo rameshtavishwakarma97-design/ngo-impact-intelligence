@@ -16,7 +16,7 @@ import {
   getShareAtThreeMonths,
 } from '../../data/metrics';
 import { STATE_LABELS, formatInrExact, formatMetricResult, formatPct } from '../../pages/pulse/format';
-import { type Row, womenOf } from './rows';
+import type { Row } from './shared';
 
 export type Format = 'pct' | 'inr' | 'count';
 
@@ -102,8 +102,8 @@ export function compareMeasures(programme: ProgrammeId): CompareMeasure[] {
 
 const GROUPS: CompareMeasure['group'][] = ['Money', 'Result', 'Intake to 6 months', 'Delivery'];
 
-export function compareValues(women: Woman[], row: Row, programme: ProgrammeId): Record<string, Value> {
-  const own = womenOf(women, row);
+export function compareValues(row: Row, programme: ProgrammeId): Record<string, Value> {
+  const own = row.figures.members;
   const followed = getFollowedUp(own);
   // Before and after only looks at followed-up women. With none, keep all, so the reason shows.
   const same = followed.length ? followed : own;

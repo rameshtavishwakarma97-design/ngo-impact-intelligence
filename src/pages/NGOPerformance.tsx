@@ -341,7 +341,7 @@ export const NGOPerformance: React.FC = () => {
                   </button>
                 ))}
               </nav>
-              <CompareView women={women ?? []} programme={programme} groups={allGroups} reference={reference} />
+              <CompareView programme={programme} groups={allGroups} reference={reference} />
               <Section
                 id="open-flags"
                 startsOpen
@@ -385,8 +385,8 @@ export const NGOPerformance: React.FC = () => {
             isReference={(r) => r.level === 'reference'}
           />
         </Section>
-                  <BeforeAfterBlock women={women ?? []} groups={allGroups} isMicro={isMicro} />
-                  <DeliveryBlock women={women ?? []} groups={allGroups} isMicro={isMicro} />
+                  <BeforeAfterBlock groups={allGroups} isMicro={isMicro} />
+                  <DeliveryBlock groups={allGroups} isMicro={isMicro} />
                 </>
               )}
             </>

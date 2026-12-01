@@ -3,7 +3,7 @@
 import React, { useContext, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import type { PartnerId } from '../../data/config';
-import { type AttentionFlag, rollupFlagsForScope } from '../../data/metrics';
+import { type AttentionFlag, type GrantFigures, type PulseFilters, rollupFlagsForScope } from '../../data/metrics';
 
 
 export const MARK = {
@@ -11,9 +11,19 @@ export const MARK = {
   amber: { symbol: '●', className: 'bg-[var(--gold-subtle)] text-[var(--gold)]' },
 } as const;
 
-import type { Row } from './rows';
-export type { Row };
-export { womenOf } from './rows';
+export interface Row {
+  key: string;
+  name: string;
+  detail?: string;
+  level: 'reference' | 'total' | 'sub';
+  partnerId: PartnerId | null;
+  /** Set when the row is a single district grant. */
+  districtId?: string;
+  /** The filters that pick out this row's women. */
+  filters: PulseFilters;
+  figures: GrantFigures;
+  flags: AttentionFlag[];
+}
 
 export const SECONDARY = 'text-[var(--text-secondary)]';
 
