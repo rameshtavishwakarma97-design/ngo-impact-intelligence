@@ -1,6 +1,8 @@
 // NGO Partners: one control bar and two modes. All figures are simulated.
 
 import React, { useMemo, useState } from 'react';
+import { useFilters } from '../state/filters';
+import { useLedger } from '../state/ledger';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Download } from 'lucide-react';
 import { Segmented } from '../components/NgoSegmented';
@@ -20,10 +22,11 @@ import {
   VERTICALS,
   type Wave,
   formatCrore,
+  formatValue,
   gain,
   geographyOptions,
   getComparison,
-  getTotals,
+  type Source,
   netLift,
   ngoOptions,
   toCsv,
@@ -71,7 +74,21 @@ const Kpi: React.FC<{ label: string; value: string; note: string }> = ({ label, 
   </div>
 );
 
+/** Waits for the shared rows, then shows the page. */
 export const NGOPerformance: React.FC = () => {
+  const { women } = useFilters();
+  const ledger = useLedger();
+  const source = useMemo<Source | null>(
+    () => (women ? { women, grants: ledger.grants, tranches: ledger.tranches, issues: ledger.issues } : null),
+    [women, ledger]
+  );
+  if (!source) {
+    return <div aria-busy="true" aria-label="Loading" className="h-64 animate-pulse rounded-2xl bg-[#EFECE3] motion-reduce:animate-none" />;
+  }
+  return <NgoPartners source={source} />;
+};
+
+const NgoPartners: React.FC<{ source: Source }> = ({ source }) => {
   const [mode, setMode] = useState<Mode>('across');
   const [programme, setProgramme] = useState<Programme>('micro-skilling');
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
@@ -82,12 +99,15 @@ export const NGOPerformance: React.FC = () => {
   const [reference, setReference] = useState<Reference>('control');
   const [timeLens, setTimeLens] = useState<TimeLens>('pair');
 
-  const data = useMemo(() => getComparison(programme, filters), [programme, filters]);
-  const totals = getTotals(data);
+  const data = useMemo(() => getComparison(source, programme, filters), [source, programme, filters]);
+  const totals = data.totals;
   // Self-review reaches every NGO and district, whatever Mode 1 is narrowed to
-  const everyNgo = useMemo(() => getComparison(programme, { ...filters, ngos: null, area: 'all' }), [programme, filters]);
-  const options = ngoOptions(programme);
-  const geography = geographyOptions(programme);
+  const everyNgo = useMemo(
+    () => getComparison(source, programme, { ...filters, ngos: null, area: 'all' }),
+    [source, programme, filters]
+  );
+  const options = useMemo(() => ngoOptions(source, programme), [source, programme]);
+  const geography = geographyOptions(source, programme);
   const set = (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch }));
   const active = (Object.keys(NO_FILTERS) as (keyof Filters)[]).filter((k) => filters[k] !== NO_FILTERS[k]).length;
   const slices = Number(filters.band !== 'all') + Number(filters.trade !== 'all');
@@ -115,18 +135,18 @@ export const NGOPerformance: React.FC = () => {
         'Area',
         'Women',
         ...verticals.flatMap((v) => ['M0', 'M3', 'M6', 'Gross gain', 'Net of control'].map((h) => `${v.title} ${h}`)),
-        'Cost per success',
+        'Success % of due',
+        'Cost per successful woman',
         'Follow-up %',
-        'Return per rupee',
       ],
       ...units.map((u) => [
         u.name,
         u.area,
         u.women,
-        ...u.series.flatMap((s, i) => [s.m0, s.m3, s.m6, gain(s), netLift(s, data.control[i])]),
-        u.costPerSuccess,
+        ...u.series.flatMap((s, i) => [s.m0, s.m3, s.m6, gain(s), netLift(s, u.control[i])]),
+        u.success,
+        u.costPerSuccess && Math.round(u.costPerSuccess),
         u.followUp,
-        u.sroi,
       ]),
     ];
     const url = URL.createObjectURL(new Blob([`﻿${toCsv(rows)}`], { type: 'text/csv' }));
@@ -248,6 +268,7 @@ export const NGOPerformance: React.FC = () => {
         </div>
       ) : mode === 'self' ? (
         <SelfReview
+          source={source}
           programme={programme}
           data={everyNgo}
           unitId={unitId}
@@ -261,20 +282,20 @@ export const NGOPerformance: React.FC = () => {
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Kpi
-              label="Grant disbursed"
-              value={totals.disbursed === null ? '—' : formatCrore(totals.disbursed)}
+              label="Money released"
+              value={totals.released === null ? '—' : formatCrore(totals.released)}
               note={totals.grant === null ? 'Money is not recorded by slice' : `of ${formatCrore(totals.grant)} committed`}
             />
             <Kpi label="Women reached" value={totals.women.toLocaleString('en-IN')} note={`${shownNgos} NGO${shownNgos === 1 ? '' : 's'}`} />
             <Kpi
-              label="Income returned / ₹1"
-              value={totals.sroi === null ? '—' : `₹${totals.sroi.toFixed(2)}`}
-              note={totals.sroi === null ? 'Not recorded for this selection' : 'Recorded SROI, weighted by money'}
+              label="Cost per successful woman"
+              value={totals.costPerSuccess === null ? '—' : formatValue(totals.costPerSuccess, 'inr')}
+              note={totals.costPerSuccess === null ? 'Not available for this selection' : 'Cohort 1'}
             />
             <Kpi
-              label="Weighted survey follow-up"
+              label="Follow-up coverage"
               value={totals.followUp === null ? '—' : `${totals.followUp.toFixed(1)}%`}
-              note="Weighted by women"
+              note="6-month surveys of women due"
             />
           </div>
 
@@ -318,7 +339,7 @@ export const NGOPerformance: React.FC = () => {
             ) : view === 'cost' ? (
               <CostScatter programme={programme} data={data} onReview={review} />
             ) : (
-              <Simulator key={programme} programme={programme} />
+              <Simulator key={programme} source={source} programme={programme} />
             )}
           </section>
         </>

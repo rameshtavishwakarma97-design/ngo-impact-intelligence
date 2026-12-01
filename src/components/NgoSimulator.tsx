@@ -1,8 +1,8 @@
-// FY26 budget reallocation. It holds each NGO's cost per success and SROI constant
+// FY26 budget reallocation. It holds each NGO's cost per successful woman constant
 // and shows what changes against the current plan. The draft is saved in impactStore.
 
 import React, { useState } from 'react';
-import { type Programme, formatValue, simulatorRows } from '../data/ngoComparisonData';
+import { type Programme, type Source, formatValue, simulatorRows } from '../data/ngoComparisonData';
 import { useImpactStore } from '../data/impactStore';
 import { BUTTON } from './NgoFilterBar';
 
@@ -10,9 +10,9 @@ const CRORE = 10_000_000;
 const MUTE = 'text-[#5C574E]';
 const signed = (v: number, text: (n: number) => string) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${text(Math.abs(v))}`;
 
-export const Simulator: React.FC<{ programme: Programme }> = ({ programme }) => {
+export const Simulator: React.FC<{ source: Source; programme: Programme }> = ({ source, programme }) => {
   const { draftAllocation, saveDraftAllocation } = useImpactStore();
-  const rows = simulatorRows(programme);
+  const rows = simulatorRows(source, programme);
   const envelope = Math.round(rows.reduce((sum, r) => sum + r.crore, 0) * 10) / 10;
   const [alloc, setAlloc] = useState<Record<string, number>>(() =>
     Object.fromEntries(rows.map((r) => [r.unit.ngoId, draftAllocation?.[r.unit.ngoId] ?? r.crore]))
@@ -26,11 +26,11 @@ export const Simulator: React.FC<{ programme: Programme }> = ({ programme }) => 
   const change = rows.map((r) => successes(of(r.unit.ngoId, r.crore), r.cost) - successes(r.crore, r.cost));
   const income = rows.reduce((sum, r, i) => sum + change[i] * (r.extraMonthly ?? 0) * 12, 0);
   const blended = (pick: (r: (typeof rows)[number]) => number) => {
-    const money = rows.reduce((sum, r) => sum + pick(r), 0);
-    return money ? rows.reduce((sum, r) => sum + pick(r) * r.sroi, 0) / money : 0;
+    const won = rows.reduce((sum, r) => sum + successes(pick(r), r.cost), 0);
+    return won ? (rows.reduce((sum, r) => sum + pick(r), 0) * CRORE) / won : null;
   };
-  const sroiNow = blended((r) => r.crore);
-  const sroiNew = blended((r) => of(r.unit.ngoId, r.crore));
+  const costNow = blended((r) => r.crore);
+  const costNew = blended((r) => of(r.unit.ngoId, r.crore));
 
   const balance = () => {
     if (!total) return;
@@ -79,7 +79,7 @@ export const Simulator: React.FC<{ programme: Programme }> = ({ programme }) => 
           ['Allocated', `₹${total.toFixed(1)} of ₹${envelope.toFixed(1)} Cr`],
           ['Successful women vs. current plan', signed(change.reduce((a, b) => a + b, 0), (n) => n.toLocaleString('en-IN'))],
           ['First-year extra income vs. current plan', programme === 'micro-skilling' ? signed(income / CRORE, (n) => `₹${n.toFixed(2)} Cr`) : 'Not an income programme'],
-          ['Blended return per ₹1', `₹${sroiNow.toFixed(2)} → ₹${sroiNew.toFixed(2)}`],
+          ['Blended cost per successful woman', `${formatValue(costNow, 'inr')} → ${formatValue(costNew, 'inr')}`],
         ].map(([label, value]) => (
           <div key={label} className="rounded-xl bg-[#F6F3EC] px-3 py-2">
             <dt className={`text-[11px] ${MUTE}`}>{label}</dt>
@@ -119,7 +119,7 @@ export const Simulator: React.FC<{ programme: Programme }> = ({ programme }) => 
         {!balanced && <span className="text-xs text-[#92540B]">● The draft must add to ₹{envelope.toFixed(1)} Cr to be saved.</span>}
       </div>
       <p className={`text-[11px] ${MUTE}`}>
-        An assumption, not a forecast: cost per success and return stay as they are at any budget, and partners work in different places.
+        An assumption, not a forecast: cost per successful woman stays as it is at any budget, and partners work in different places.
       </p>
     </div>
   );

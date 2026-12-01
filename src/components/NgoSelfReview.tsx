@@ -7,6 +7,7 @@ import {
   type Comparison,
   type Programme,
   type Series,
+  type Source,
   type Unit,
   type Vertical,
   VERTICALS,
@@ -123,9 +124,9 @@ const Support: React.FC<{ title: string; aside?: React.ReactNode; note?: string;
   </div>
 );
 
-const percent = (value: number | null) => (value === null ? '—' : formatValue(value, 'pct'));
+const percent = (value: number | null) => formatValue(value, 'pct');
 
-type Kind = 'pair' | 'average' | 'risk' | 'classes' | 'year';
+type Kind = 'pair' | 'average' | 'risk' | 'classes';
 
 const MICRO_SUPPORT: { id: string; title: string; kind: Kind }[][] = [
   [
@@ -134,14 +135,14 @@ const MICRO_SUPPORT: { id: string; title: string; kind: Kind }[][] = [
     { id: 'sm-declined', title: 'Women who declined below M0', kind: 'risk' },
   ],
   [
-    { id: 'sm-1y', title: 'Still earning more at 1 year', kind: 'year' },
+    { id: 'sm-1y', title: 'Still open from 3 to 6 months', kind: 'average' },
     { id: 'sm-gap', title: 'Finished classes vs. still open', kind: 'classes' },
-    { id: 'sm-closed', title: 'Closed or paused shops', kind: 'risk' },
+    { id: 'sm-closed', title: 'Finished training, no business', kind: 'risk' },
   ],
   [
     { id: 'sm-bank', title: 'Own bank account', kind: 'pair' },
-    { id: 'sm-loan', title: 'Formal bank or Mudra loan', kind: 'pair' },
-    { id: 'sm-book', title: 'Digital bookkeeping', kind: 'pair' },
+    { id: 'sm-loan', title: 'Formal credit', kind: 'pair' },
+    { id: 'sm-book', title: 'Keeps sales and cost records', kind: 'pair' },
   ],
 ];
 
@@ -162,7 +163,8 @@ const SupportGrid: React.FC<{ programme: Programme; unit: Unit; index: number; o
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
       {items.map(({ id, title, kind }) => {
-        const m = subs.find((x) => x.id === id);
+        // The drop-off pair is drawn from the unit's own two shares
+        const m = subs.find((x) => x.id === id) ?? (kind === 'classes' ? { id, label: title, unit: '%' as const, m0: null, m6: null } : null);
         if (!m) return null;
         const average = averageOf(orgs, index, id);
         const tick = { value: average, label: `All-NGO avg ${percent(average)}` };
@@ -189,7 +191,7 @@ const SupportGrid: React.FC<{ programme: Programme; unit: Unit; index: number; o
             <Support
               key={id}
               title={title}
-              aside={drop !== null && <span className="rounded-full bg-[#FCECEB] px-2 text-[11px] font-bold text-[#B42318]">−{drop} pt drop-off</span>}
+              aside={drop !== null && <span className="rounded-full bg-[#FCECEB] px-2 text-[11px] font-bold text-[#B42318]">{formatDelta(-drop, 'pct')} drop-off</span>}
             >
               <Bars
                 max={100}
@@ -199,6 +201,7 @@ const SupportGrid: React.FC<{ programme: Programme; unit: Unit; index: number; o
                   { label: 'Open M6', value: open, color: tone },
                 ]}
               />
+              <p className={`mt-0.5 text-[11px] ${MUTE}`}>Among women surveyed at 6 months.</p>
             </Support>
           );
         }
@@ -208,13 +211,13 @@ const SupportGrid: React.FC<{ programme: Programme; unit: Unit; index: number; o
             key={id}
             title={title}
             aside={worse && <span className="text-[11px] font-bold text-[#B42318]">▲ above average</span>}
-            note={kind === 'risk' ? 'Lower is better.' : kind === 'year' ? 'Recorded for 1 year only here; no 3-month figure for it.' : undefined}
+            note={kind === 'risk' ? 'Lower is better.' : undefined}
           >
             <Bars
               max={100}
               text={percent}
               mark={tick}
-              rows={[{ label: kind === 'year' ? '1 year' : 'Now', value: m.m6, color: kind === 'risk' ? (worse ? TRAILS : AVERAGE) : tone }]}
+              rows={[{ label: 'Now', value: m.m6, color: kind === 'risk' ? (worse ? TRAILS : AVERAGE) : tone }]}
             />
           </Support>
         );
@@ -300,6 +303,7 @@ const Band: React.FC<{
 };
 
 export const SelfReview: React.FC<{
+  source: Source;
   programme: Programme;
   /** Every NGO of the programme, under the cohort and slice filters. */
   data: Comparison;
@@ -309,7 +313,7 @@ export const SelfReview: React.FC<{
   onLens: (lens: TimeLens) => void;
   reference: Reference;
   onReference: (reference: Reference) => void;
-}> = ({ programme, data, unitId, onUnit, lens, onLens, reference, onReference }) => {
+}> = ({ source, programme, data, unitId, onUnit, lens, onLens, reference, onReference }) => {
   const [centresOpen, setCentresOpen] = useState(false);
   const centresId = useId();
   const branchesOf = (org: Unit) => data.branches.filter((b) => b.ngoId === org.ngoId);
@@ -331,13 +335,13 @@ export const SelfReview: React.FC<{
     })),
   ]);
 
-  const referenceSeries = reference === 'control' ? data.control : data.portfolio;
+  const referenceSeries = reference === 'control' ? unit.control : data.portfolio;
   const verticals = VERTICALS[programme];
-  const centres = centresFor(programme, unit);
+  const centres = centresFor(source, programme, unit);
   const low = lowFollowUp(unit);
   const heads =
     programme === 'micro-skilling'
-      ? ['M0 → M6 earnings', 'Active shops %', 'UPI %']
+      ? ['M0 → M6 earnings', 'Running a business %', 'Active UPI %']
       : ['M0 → M6 reading', 'UPI on her own %', 'Money control %'];
 
   const stats: [string, React.ReactNode][] = [
@@ -438,7 +442,7 @@ export const SelfReview: React.FC<{
         <div id={centresId} className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${centresOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
           <div className="min-h-0 overflow-hidden" inert={!centresOpen}>
             <div className="px-4 pb-3">
-              <p className={`mb-1 text-[11px] ${MUTE}`}>All cohorts together. Follow-up is not recorded by centre; completion is shown beside it.</p>
+              <p className={`mb-1 text-[11px] ${MUTE}`}>Business and UPI figures are women followed up at 6 months; completion covers finished training.</p>
               <table className="w-full text-[13px] tabular-nums">
                 <caption className="sr-only">Centres for {nameOf(unit)}</caption>
                 <thead className="hidden lg:table-header-group">
@@ -452,27 +456,29 @@ export const SelfReview: React.FC<{
                 </thead>
                 <tbody>
                   {centres.map((c) => {
+                    const share = (v: number | null) => formatValue(v, 'pct');
                     const cells: [string, string][] = [
                       ['Field officer', c.fieldOfficer],
                       ['Women', c.womenCount.toLocaleString('en-IN')],
                       [heads[0], `${formatValue(c.v1M0, verticals[0].format)} → ${formatValue(c.v1M6, verticals[0].format)}`],
-                      [heads[1], `${c.v2M6}%`],
-                      [heads[2], `${c.v3M6}%`],
-                      ['Follow-up %', 'Not recorded'],
-                      ['Completion %', `${c.completionPct}%`],
+                      [heads[1], share(c.v2M6)],
+                      [heads[2], share(c.v3M6)],
+                      ['Follow-up %', share(c.followUpPct)],
+                      ['Completion %', share(c.completionPct)],
                     ];
                     return (
                       <tr key={c.id} className="grid grid-cols-2 gap-x-3 border-t border-[#E3DDD0] py-2 lg:table-row lg:py-0">
                         <th scope="row" className="col-span-2 py-1 text-left font-semibold">
                           {c.centreName}
-                          {c.status === 'flagged' && (
+                          {c.openFlags > 0 && (
                             <span className="ml-1.5 text-[11px] font-semibold text-[#B42318]">
-                              <span aria-hidden="true">● </span>audit hold
+                              <span aria-hidden="true">▲ </span>
+                              {c.openFlags} open flag{c.openFlags === 1 ? '' : 's'}
                             </span>
                           )}
                         </th>
                         {cells.map(([label, text], i) => (
-                          <td key={label} className={`py-1 ${i === 0 ? 'lg:text-left' : 'lg:text-right'} ${text === 'Not recorded' ? MUTE : ''}`}>
+                          <td key={label} className={`py-1 ${i === 0 ? 'lg:text-left' : 'lg:text-right'}`}>
                             <span className={`block text-[11px] lg:hidden ${MUTE}`}>{label}</span>
                             {text}
                           </td>

@@ -1,24 +1,45 @@
-// The single source for the NGO Partners page. All figures are simulated.
-// Money, women and SROI are read from impactStore. Cost per success is the canonical
-// figure in verticalMetrics (the one Pulse shows for districts); impactStore holds
-// different costs for Smile, Goonj and Magic Bus. It is not grant ÷ successful women.
-// Intake (M0) and 6-month (M6) figures, sub-measures, districts and centres come from
-// verticalMetrics.ts. Three-month (M3) figures exist only where they were supplied:
-// the four micro-skilling NGOs, the comparison group, and literacy reading. Nothing
-// else is interpolated. District midlines were supplied separately.
+// NGO Partners' view of the shared data. Every figure comes from the same rows and
+// metric functions as Pulse, Programmes and Audit & Payments, so the tabs agree.
+// All figures are simulated; the comparison group and some answers are mock data.
 
-import { CANONICAL_NGOS, getNgoColor, type ProgramType } from './impactStore';
+import { PARTNERS, TRADES, type PartnerId, type Trade } from './config';
+import { comparisonWomen } from './comparison';
+import type { Woman } from './generate';
+import { getNgoColor } from './impactStore';
 import {
-  CENTRE_DRILL_RECORDS,
-  DISTRICT_BRANCH_RECORDS,
-  PROGRAM_VERTICALS,
-  TRADE_INCOME_SLICES,
-  type StartingIncomeBand,
-  type TradeCategory,
-} from './verticalMetrics';
+  type IncomeBandFilter,
+  type PulseFilters,
+  filterWomen,
+  getCommittedMoney,
+  getCostPerSuccessfulWoman,
+  getFlags,
+  getFollowUpCoverage,
+  getFollowedUp,
+  getReleasedMoney,
+  getShareAtThreeMonths,
+  getShareOfWomen,
+  getSuccess,
+  type IndicatorKey,
+} from './metrics';
+import {
+  CENTRES,
+  FIELD_OFFICERS,
+  type GrantRecord,
+  type PartnerIssueRecord,
+  type TrancheRecord,
+} from './reference';
+import { type Figures, figuresFor } from './verticals';
 
-export type Programme = ProgramType;
+export type Programme = 'micro-skilling' | 'literacy';
 export type Wave = 'all' | 'c1' | 'c2';
+
+/** The shared rows and money records the figures are worked out from. */
+export interface Source {
+  women: Woman[];
+  grants: readonly GrantRecord[];
+  tranches: readonly TrancheRecord[];
+  issues: readonly PartnerIssueRecord[];
+}
 
 export interface Filters {
   /** Chosen NGOs, or null for all of them. */
@@ -26,13 +47,29 @@ export interface Filters {
   /** 'all', 'area:Hard Rural', 'state:Maharashtra' or 'district:Thane'. */
   area: string;
   wave: Wave;
-  band: 'all' | StartingIncomeBand;
-  trade: 'all' | TradeCategory;
+  band: 'all' | string;
+  trade: 'all' | string;
 }
 
 export const NO_FILTERS: Filters = { ngos: null, area: 'all', wave: 'all', band: 'all', trade: 'all' };
 
 export const AREA_TYPES = ['Big City', 'Mid-Size Town', 'Hard Rural'];
+const AREA_OF: Record<PartnerId, string> = {
+  pratham: 'Big City',
+  smile: 'Mid-Size Town',
+  goonj: 'Hard Rural',
+  'magic-bus': 'Big City',
+  'educate-girls': 'Hard Rural',
+  'room-to-read': 'Mid-Size Town',
+};
+
+const BAND_IDS: Record<string, IncomeBandFilter> = {
+  'Below ₹4,000': 'below_4000',
+  '₹4,000 to ₹6,000': '4000_6000',
+  'Above ₹6,000': 'above_6000',
+};
+export const BANDS = Object.keys(BAND_IDS);
+export { TRADES };
 
 export interface Series {
   m0: number | null;
@@ -43,10 +80,9 @@ export interface Series {
 export interface SubMetric {
   id: string;
   label: string;
-  unit: '₹/mo' | '%' | 'pts';
+  unit: '%';
   m0: number | null;
   m6: number | null;
-  lowerIsBetter?: boolean;
 }
 
 export interface Vertical {
@@ -54,18 +90,20 @@ export interface Vertical {
   measure: string;
   format: 'inr' | 'pct';
   accent: string;
+  /** The trajectory this vertical is read from. */
+  path: string;
 }
 
 export const VERTICALS: Record<Programme, Vertical[]> = {
   'micro-skilling': [
-    { title: 'Earnings & Income', measure: 'Median monthly earnings', format: 'inr', accent: '#0B4A7D' },
-    { title: 'Enterprise & Survival', measure: 'Women with an active shop', format: 'pct', accent: '#2E6B4E' },
-    { title: 'Financial & Digital', measure: 'Women actively using UPI', format: 'pct', accent: '#B5532A' },
+    { title: 'Earnings & Income', measure: 'Median monthly earnings', format: 'inr', accent: '#0B4A7D', path: 'income' },
+    { title: 'Enterprise & Survival', measure: 'Women running a business', format: 'pct', accent: '#2E6B4E', path: 'businessActive' },
+    { title: 'Financial & Digital', measure: 'Women actively using UPI', format: 'pct', accent: '#B5532A', path: 'upiActive' },
   ],
   literacy: [
-    { title: 'Reading & Math', measure: 'Passes the reading test', format: 'pct', accent: '#0B4A7D' },
-    { title: 'Phone & UPI Independence', measure: 'Pays by UPI on her own', format: 'pct', accent: '#2E6B4E' },
-    { title: 'Household Financial Control', measure: 'Manages household money', format: 'pct', accent: '#B5532A' },
+    { title: 'Reading & Math', measure: 'Passes the reading and numbers test', format: 'pct', accent: '#0B4A7D', path: 'passesReadingNumbers' },
+    { title: 'Phone & UPI Independence', measure: 'Pays by UPI on her own', format: 'pct', accent: '#2E6B4E', path: 'upiUnaided' },
+    { title: 'Household Financial Control', measure: 'Manages household money', format: 'pct', accent: '#B5532A', path: 'managesHouseholdMoney' },
   ],
 };
 
@@ -77,7 +115,7 @@ export const PROGRAMMES: { id: Programme; label: string }[] = [
 /** One NGO, or one of its district grants. */
 export interface Unit {
   id: string;
-  ngoId: string;
+  ngoId: PartnerId;
   branchId: string | null;
   name: string;
   short: string;
@@ -86,78 +124,174 @@ export interface Unit {
   /** The districts this unit works in, as [state, district]. */
   places: [string, string][];
   women: number;
-  /** Canonical SROI, rupees returned per rupee, from impactStore. */
-  sroi: number | null;
-  costPerSuccess: number | null;
-  /** Committed grant in rupees; null where money is not recorded for the selection. */
   grant: number | null;
-  /** Share of women followed up at 6 months, 0 to 100. */
+  released: number | null;
+  /** Released money for cohort 1 divided by its successful women. */
+  costPerSuccess: number | null;
+  /** Successful women out of all women due, 0 to 100. */
+  success: number | null;
   followUp: number | null;
   series: Series[];
+  /** The comparison group matched to this unit, vertical by vertical. */
+  control: Series[];
   subs: SubMetric[][];
-  /** Share who finished classes and share with a shop open at 6 months. */
+  /** Share who finished classes and share running a business at 6 months. */
   classes?: { completed: number; open: number };
   color: string;
-  /** Separates partners that share a colour. */
   dash?: string;
   onHold: boolean;
 }
 
-const CRORE = 10_000_000;
-const s = (m0: number | null, m3: number | null, m6: number | null): Series => ({ m0, m3, m6 });
+const round = (v: number) => Math.round(v * 10) / 10;
+const asNumber = (result: { status: string; value: number | null } | undefined, format: 'inr' | 'pct') =>
+  !result || result.status !== 'ok' || result.value === null
+    ? null
+    : format === 'pct'
+      ? round(result.value * 100)
+      : result.value;
 
-const CONTROL: Record<Programme, Series[]> = {
-  'micro-skilling': [s(5400, 5610, 5820), s(40, 43, 46), s(22, 28, 34)],
-  literacy: [s(17, null, 39), s(null, null, 28), s(null, null, 34)],
-};
-
-interface Seed {
-  state?: string;
-  district?: string;
-  id: string;
-  ngoId: string;
-  branchId: string | null;
-  name: string;
-  short: string;
-  place: string;
-  area: string;
-  women: number;
-  crore: number;
-  followUp: number;
-  series: Series[];
-  dash?: string;
-  /** District used for the partner colour. */
-  tone?: string;
-  onHold?: boolean;
+/** Cohort, income band and trade, in the shared filter's terms. */
+function slice(filters: Filters): PulseFilters {
+  return {
+    cohorts: filters.wave === 'c1' ? [1] : filters.wave === 'c2' ? [2] : [],
+    incomeBand: filters.band === 'all' ? null : BAND_IDS[filters.band],
+    trade: filters.trade === 'all' ? null : (filters.trade as Trade),
+  };
 }
 
-const storeRecord = (ngoId: string) => CANONICAL_NGOS.find((n) => n.ngoId === ngoId)!;
+/** Intake, 3 and 6 months for each vertical. Cohort 2 has reached 3 months only. */
+function seriesFor(rows: Woman[], figures: Figures, programme: Programme): Series[] {
+  const followed = getFollowedUp(rows).length > 0;
+  return VERTICALS[programme].map((v) => {
+    if (followed) {
+      const t = figures.paths[v.path];
+      return { m0: asNumber(t.m0, v.format), m3: asNumber(t.m3, v.format), m6: asNumber(t.m6, v.format) };
+    }
+    const midway = rows.filter((w) => w.m3 !== null);
+    if (v.path === 'income') {
+      const median = (key: 'm0' | 'm3') => {
+        const values = midway.map((w) => w[key]!.monthlyIncome).sort((a, b) => a - b);
+        return values.length < 20 ? null : values[Math.floor(values.length / 2)];
+      };
+      return { m0: median('m0'), m3: median('m3'), m6: null };
+    }
+    if (v.path === 'upiActive') return { m0: null, m3: null, m6: null };
+    const key = v.path as IndicatorKey;
+    return {
+      m0: asNumber(getShareOfWomen(midway, (w) => w.m0[key]), 'pct'),
+      m3: asNumber(getShareAtThreeMonths(rows, key), 'pct'),
+      m6: null,
+    };
+  });
+}
 
-const followedUpShare = (ngoId: string) => {
-  const record = CANONICAL_NGOS.find((n) => n.ngoId === ngoId)!;
-  return Math.round((record.retained / record.enrolled) * 1000) / 10;
-};
+function subMetrics(figures: Figures, programme: Programme): SubMetric[][] {
+  const path = (id: string, label: string): SubMetric => ({
+    id,
+    label,
+    unit: '%',
+    m0: asNumber(figures.paths[id]?.m0, 'pct'),
+    m6: asNumber(figures.paths[id]?.m6, 'pct'),
+  });
+  const single = (id: string, key: string, label: string): SubMetric => ({
+    id,
+    label,
+    unit: '%',
+    m0: null,
+    m6: asNumber(figures.singles[key], 'pct'),
+  });
+  if (programme === 'literacy') {
+    return [
+      [path('readsPassbookUnaided', 'Reads her passbook unaided')],
+      [path('upiActive', 'Actively using UPI')],
+      [path('hasBankAccount', 'Has own bank account'), path('canCover3000', 'Can raise ₹3,000 in a week')],
+    ];
+  }
+  return [
+    [
+      { ...path('canCover3000', 'Can handle a ₹3,000 emergency'), id: 'sm-emerg' },
+      single('sm-10pct', 'rose', 'Women earning ≥10% more'),
+      single('sm-declined', 'fell', 'Women who declined below M0'),
+    ],
+    [
+      single('sm-1y', 'survival', 'Still open from 3 to 6 months'),
+      single('sm-closed', 'completionGap', 'Finished training, no business'),
+    ],
+    [
+      { ...path('hasBankAccount', 'Own bank account'), id: 'sm-bank' },
+      { ...path('hasFormalCredit', 'Formal credit'), id: 'sm-loan' },
+      { ...path('keepsRecords', 'Keeps sales and cost records'), id: 'sm-book' },
+    ],
+  ];
+}
 
-const ORGS: Record<Programme, Seed[]> = {
-  'micro-skilling': [
-    { id: 'pratham', state: 'Maharashtra', district: 'Pune', ngoId: 'pratham', branchId: null, name: 'Pratham Foundation', short: 'Pratham', place: 'Pune', area: 'Big City', women: 9200, crore: 8.2, followUp: 92.6, series: [s(5200, 6100, 6800), s(44, 69, 81), s(26, 54, 79)] },
-    { id: 'smile', ngoId: 'smile', branchId: null, name: 'Smile Foundation', short: 'Smile', place: 'Coimbatore & Pune Rural', area: 'Mid-Size Town', women: 10100, crore: 9.0, followUp: 90.1, series: [s(4600, 5450, 6150), s(41, 64, 76), s(24, 47, 64)] },
-    { id: 'goonj', state: 'Madhya Pradesh', district: 'Chhindwara', ngoId: 'goonj', branchId: null, name: 'Goonj', short: 'Goonj', place: 'Chhindwara', area: 'Hard Rural', women: 3900, crore: 4.8, followUp: 91.4, series: [s(3400, 4350, 5200), s(38, 66, 84), s(11, 30, 49)] },
-    { id: 'magic-bus', ngoId: 'magic-bus', branchId: null, name: 'Magic Bus', short: 'Magic Bus', place: 'Thane & Pune Industrial', area: 'Big City', women: 5200, crore: 6.0, followUp: 77.9, series: [s(4800, 5350, 5750), s(40, 58, 62), s(25, 42, 51)], tone: 'thane', onHold: true },
-  ],
-  literacy: [
-    { id: 'educate-girls', state: 'Madhya Pradesh', district: 'Jabalpur', ngoId: 'educate-girls', branchId: null, name: 'Educate Girls', short: 'Educate Girls', place: 'Jabalpur', area: 'Hard Rural', women: 8100, crore: 7.5, followUp: followedUpShare('educate-girls'), series: [s(18, 52, 84), s(8, null, 74), s(21, null, 79)] },
-    { id: 'room-to-read', state: 'Maharashtra', district: 'Nashik', ngoId: 'room-to-read', branchId: null, name: 'Room to Read', short: 'Room to Read', place: 'Nashik', area: 'Mid-Size Town', women: 6350, crore: 6.5, followUp: followedUpShare('room-to-read'), series: [s(19, 49, 80), s(11, null, 70), s(24, null, 75)], dash: '7 4' },
-  ],
-};
+interface Scope {
+  partnerId?: PartnerId;
+  district?: string;
+}
 
-// District follow-up is set so that the two districts average to the NGO's figure.
-const BRANCHES: Seed[] = [
-  { id: 'br-smile-coimbatore', state: 'Tamil Nadu', district: 'Coimbatore', ngoId: 'smile', branchId: 'br-smile-coimbatore', name: 'Smile · Coimbatore', short: 'Smile · Coimbatore', place: 'Coimbatore', area: 'Mid-Size Town', women: 7600, crore: 6.8, followUp: 90.9, series: [s(4650, 5420, 6110), s(40, 62, 74), s(25, 48, 65)] },
-  { id: 'br-smile-pune-rural', state: 'Maharashtra', district: 'Pune', ngoId: 'smile', branchId: 'br-smile-pune-rural', name: 'Smile · Pune Rural', short: 'Smile · Pune Rural', place: 'Pune Rural', area: 'Mid-Size Town', women: 2500, crore: 2.2, followUp: 87.7, series: [s(4450, 5540, 6250), s(43, 70, 81), s(21, 44, 61)], dash: '7 4' },
-  { id: 'br-magicbus-thane', state: 'Maharashtra', district: 'Thane', ngoId: 'magic-bus', branchId: 'br-magicbus-thane', name: 'Magic Bus · Thane', short: 'Magic Bus · Thane', place: 'Thane', area: 'Big City', women: 3800, crore: 4.4, followUp: 73.7, series: [s(4800, 5180, 5400), s(39, 51, 54), s(24, 37, 45)], tone: 'thane', onHold: true },
-  { id: 'br-magicbus-pune', state: 'Maharashtra', district: 'Pune', ngoId: 'magic-bus', branchId: 'br-magicbus-pune', name: 'Magic Bus · Pune Industrial', short: 'Magic Bus · Pune', place: 'Pune Industrial', area: 'Big City', women: 1400, crore: 1.6, followUp: 89.4, series: [s(4800, 5720, 6450), s(43, 68, 84), s(28, 50, 67)], tone: 'pune' },
-];
+function figuresOf(source: Source, programme: Programme, scope: Scope, filters: Filters) {
+  const where: PulseFilters = {
+    programme,
+    partnerIds: scope.partnerId ? [scope.partnerId] : [],
+    district: scope.district ?? null,
+    ...slice(filters),
+  };
+  const rows = filterWomen(source.women, where);
+  const figures = figuresFor(rows, programme);
+  // The comparison group learns no trade, so a trade filter leaves it as it is
+  const others = filterWomen(comparisonWomen(source.women), { ...where, trade: null });
+  return {
+    where,
+    rows,
+    figures,
+    series: seriesFor(rows, figures, programme),
+    control: seriesFor(others, figuresFor(others, programme), programme),
+  };
+}
+
+function toUnit(source: Source, programme: Programme, filters: Filters, partnerId: PartnerId, districtId?: string): Unit {
+  const grants = source.grants.filter((g) => g.programme === programme && g.partnerId === partnerId);
+  const own = districtId ? grants.filter((g) => g.districtId === districtId) : grants;
+  const district = districtId ? own[0].districtName : undefined;
+  const scope: Scope = { partnerId, district };
+  const { where, rows, figures, series, control } = figuresOf(source, programme, scope, filters);
+
+  const money = (result: { status: string; value: number | null }) => (result.status === 'ok' ? result.value : null);
+  const share = (result: { status: string; value: number | null }) =>
+    result.status === 'ok' && result.value !== null ? round(result.value * 100) : null;
+  const cost = getCostPerSuccessfulWoman(source.women, source.grants, where, programme);
+  const completed = share(getShareOfWomen(getFollowedUp(rows), (w) => w.completed === true));
+  const open = series[1].m6;
+  const meta = PARTNERS[partnerId];
+  const isThane = partnerId === 'magic-bus' && district !== 'Pune';
+
+  return {
+    id: districtId ? `${partnerId} ${districtId}` : partnerId,
+    ngoId: partnerId,
+    branchId: districtId ? `${partnerId} ${districtId}` : null,
+    name: district ? `${meta.shortName} · ${district}` : meta.displayName,
+    short: district ? `${meta.shortName} · ${district}` : meta.shortName,
+    place: district ?? own.map((g) => g.districtName).join(' & '),
+    area: AREA_OF[partnerId],
+    places: own.map((g) => [CENTRES.find((c) => c.districtId === g.districtId)!.stateName, g.districtName]),
+    women: rows.length,
+    grant: money(getCommittedMoney(source.grants, where)),
+    released: money(getReleasedMoney(source.grants, where)),
+    costPerSuccess: money(cost),
+    success: share(getSuccess(rows, programme)),
+    followUp: share(getFollowUpCoverage(rows)),
+    series,
+    control,
+    subs: subMetrics(figures, programme),
+    classes: programme === 'micro-skilling' && completed !== null && open !== null ? { completed, open } : undefined,
+    color: getNgoColor(partnerId, partnerId === 'magic-bus' ? (isThane ? 'thane' : 'pune') : undefined),
+    dash: partnerId === 'room-to-read' || (partnerId === 'smile' && district === 'Pune') ? '7 4' : undefined,
+    onHold: source.tranches.some(
+      (t) => t.status === 'held' && t.partnerId === partnerId && (!districtId || t.districtId === districtId)
+    ),
+  };
+}
 
 export type Checkpoint = 'm3' | 'm6';
 
@@ -168,281 +302,209 @@ export function gain(series: Series, at: Checkpoint = latestOf(series)): number 
   return series.m0 === null || series[at] === null ? null : series[at]! - series.m0;
 }
 
-/** Difference in differences: the NGO's gain minus the control group's over the same months. */
+/** Difference in differences: the NGO's gain minus the comparison group's over the same months. */
 export function netLift(series: Series, control: Series): number | null {
   const at = latestOf(series);
   const [own, other] = [gain(series, at), gain(control, at)];
   return own === null || other === null ? null : own - other;
 }
 
-function subMetrics(programme: Programme, seed: Seed): SubMetric[][] {
-  if (seed.branchId) return [[], [], []];
-  const verticals = PROGRAM_VERTICALS[programme];
-  return verticals.map((vertical, index) => {
-    const own = vertical.ngoMetrics.find((n) => n.ngoId === seed.ngoId);
-    const rows: SubMetric[] = (own?.subMetrics ?? []).map((m) => ({
-      id: m.id,
-      label: m.label,
-      unit: m.unit,
-      m0: m.m0,
-      m6: m.m6,
-      lowerIsBetter: m.lowerIsBetter,
-    }));
-    const find = (id: string) => (own?.subMetrics ?? []).findIndex((m) => m.id === id);
-
-    if (programme === 'micro-skilling' && index === 0) {
-      // Recomputed from the series, so it agrees with the comparison group's figures
-      const at = find('sm-net');
-      if (at >= 0) rows[at] = { id: 'sm-net', label: 'Net lift vs. control (₹/mo)', unit: '₹/mo', m0: null, m6: netLift(seed.series[0], CONTROL[programme][0]) };
-    }
-    if (programme === 'micro-skilling' && index === 1) {
-      const at = find('sm-gap');
-      // m0 holds the share who finished classes and m6 the share with a shop open
-      if (at >= 0) rows[at] = { id: 'sm-gap', label: 'Finished classes vs. open gap (pts)', unit: 'pts', m0: null, m6: rows[at].m0! - rows[at].m6!, lowerIsBetter: true };
-    }
-    if (programme === 'micro-skilling' && index === 2) {
-      rows.splice(1, 0, { id: 'upi', label: 'Active UPI / QR', unit: '%', m0: seed.series[2].m0, m6: seed.series[2].m6 });
-    }
-    return rows;
-  });
-}
-
-function classesOf(programme: Programme, seed: Seed) {
-  if (programme !== 'micro-skilling' || seed.branchId) return undefined;
-  const gap = PROGRAM_VERTICALS[programme][1].ngoMetrics.find((n) => n.ngoId === seed.ngoId)?.subMetrics.find((m) => m.id === 'sm-gap');
-  return gap && { completed: gap.m0, open: gap.m6 };
-}
-
-function toUnit(programme: Programme, seed: Seed): Unit {
-  return {
-    id: seed.id,
-    ngoId: seed.ngoId,
-    branchId: seed.branchId,
-    name: seed.name,
-    short: seed.short,
-    place: seed.place,
-    area: seed.area,
-    places: seed.district
-      ? [[seed.state!, seed.district]]
-      : BRANCHES.filter((b) => b.ngoId === seed.ngoId).map((b) => [b.state!, b.district!]),
-    women: seed.women,
-    sroi: storeRecord(seed.ngoId).sroiMultiplier,
-    costPerSuccess: seed.branchId
-      ? DISTRICT_BRANCH_RECORDS.find((b) => b.id === seed.branchId)!.costPerSuccess
-      : PROGRAM_VERTICALS[programme][0].ngoMetrics.find((n) => n.ngoId === seed.ngoId)!.costPerSuccess,
-    grant: Math.round(seed.crore * CRORE),
-    followUp: seed.followUp,
-    series: seed.series,
-    subs: subMetrics(programme, seed),
-    classes: classesOf(programme, seed),
-    color: getNgoColor(seed.ngoId, seed.tone),
-    dash: seed.dash,
-    onHold: Boolean(seed.onHold),
-  };
-}
-
-/** Narrows a unit to the chosen cohort wave, starting income or trade. */
-function narrow(unit: Unit, programme: Programme, filters: Filters): Unit {
-  let next = unit;
-  if (filters.band !== 'all' || filters.trade !== 'all') {
-    const district = BRANCHES.find((b) => b.id === unit.branchId)?.place;
-    const slices = TRADE_INCOME_SLICES.filter(
-      (slice) =>
-        slice.program === programme &&
-        slice.ngoId === unit.ngoId &&
-        (!district || slice.district === district) &&
-        (filters.band === 'all' || slice.m0Band === filters.band) &&
-        (filters.trade === 'all' || slice.trade === filters.trade)
-    );
-    const women = slices.reduce((sum, x) => sum + x.womenCount, 0);
-    const mean = (key: 'v1M0' | 'v1M6' | 'v2M0' | 'v2M6' | 'v3M0' | 'v3M6') =>
-      women ? Math.round(slices.reduce((sum, x) => sum + x[key] * x.womenCount, 0) / women) : null;
-    next = {
-      ...unit,
-      women,
-      // Money, follow-up, midline and sub-measures are not recorded by slice
-      grant: null,
-      sroi: null,
-      costPerSuccess: null,
-      followUp: null,
-      series: [s(mean('v1M0'), null, mean('v1M6')), s(mean('v2M0'), null, mean('v2M6')), s(mean('v3M0'), null, mean('v3M6'))],
-      subs: [[], [], []],
-      classes: undefined,
-    };
-  }
-  if (filters.wave === 'c2') {
-    // This wave has reached its midline only
-    next = {
-      ...next,
-      followUp: null,
-      sroi: null,
-      costPerSuccess: null,
-      series: next.series.map((x) => ({ ...x, m6: null })),
-      subs: next.subs.map((rows) => rows.map((r) => ({ ...r, m6: null }))),
-      classes: undefined,
-    };
-  }
-  return next;
-}
-
-function weighted(units: Unit[], index: number): Series {
-  const at = (key: keyof Series) => {
-    const have = units.filter((u) => u.series[index][key] !== null && u.women > 0);
-    // A midline average over only some partners would not compare with the others
-    if (have.length === 0 || have.length < units.filter((u) => u.women > 0).length) return null;
-    const women = have.reduce((sum, u) => sum + u.women, 0);
-    return Math.round(have.reduce((sum, u) => sum + u.series[index][key]! * u.women, 0) / women);
-  };
-  return { m0: at('m0'), m3: at('m3'), m6: at('m6') };
-}
-
 export interface Comparison {
-  /** One per NGO, or the single district grant the filter asks for. */
+  /** One per NGO, or the part of it the area filter asks for. */
   orgs: Unit[];
   /** District grants of the NGOs that have two. */
   branches: Unit[];
+  /** The whole comparison group. */
   control: Series[];
+  /** All women of the NGOs shown, taken together. */
   portfolio: Series[];
-}
-
-export function getComparison(programme: Programme, filters: Filters = NO_FILTERS): Comparison {
-  const [kind, value] = filters.area.split(':');
-  const here = (unit: Unit) =>
-    filters.area === 'all' ||
-    (kind === 'area' ? unit.area === value : unit.places.some(([state, district]) => (kind === 'state' ? state : district) === value));
-
-  const allBranches = (programme === 'micro-skilling' ? BRANCHES : []).map((b) => narrow(toUnit(programme, b), programme, filters));
-  const orgs: Unit[] = [];
-  const branches: Unit[] = [];
-  for (const seed of ORGS[programme]) {
-    if (filters.ngos && !filters.ngos.includes(seed.ngoId)) continue;
-    const org = narrow(toUnit(programme, seed), programme, filters);
-    const own = allBranches.filter((b) => b.ngoId === seed.ngoId);
-    if (kind === 'area') {
-      if (!here(org)) continue;
-    } else if (filters.area !== 'all') {
-      // A state or district can hold only part of an NGO: show that part alone
-      const inside = own.filter(here);
-      if (own.length && inside.length < own.length) {
-        orgs.push(...inside);
-        continue;
-      }
-      if (!own.length && !here(org)) continue;
-    }
-    orgs.push(org);
-    branches.push(...own);
-  }
-
-  return {
-    orgs,
-    branches,
-    control: CONTROL[programme].map((x) => (filters.wave === 'c2' ? { ...x, m6: null } : x)),
-    portfolio: [0, 1, 2].map((index) => weighted(orgs, index)),
-  };
-}
-
-/** Every NGO of a programme, whatever the filters: for the pickers. */
-export function ngoOptions(programme: Programme) {
-  return ORGS[programme].map((seed) => ({
-    id: seed.ngoId,
-    name: seed.name,
-    area: seed.area,
-    flagged: Boolean(seed.onHold) || seed.followUp < 80,
-  }));
-}
-
-export function geographyOptions(programme: Programme) {
-  const places = ORGS[programme].flatMap((seed) => toUnit(programme, seed).places);
-  const unique = (values: string[]) => [...new Set(values)].sort();
-  return { states: unique(places.map((p) => p[0])), districts: unique(places.map((p) => p[1])) };
-}
-
-/** The measure that counts as success: an open shop, or passing the reading test. */
-const successIndex = (programme: Programme) => (programme === 'micro-skilling' ? 1 : 0);
-
-/** Share of all enrolled women who succeeded; a woman not surveyed does not count. */
-export function successShare(unit: Unit, programme: Programme): number | null {
-  const passed = unit.series[successIndex(programme)].m6;
-  return passed === null || unit.followUp === null ? null : (passed * unit.followUp) / 100;
-}
-
-/** A district's share of its NGO's disbursement follows its share of the commitment. */
-export function disbursedFor(unit: Unit): number | null {
-  if (unit.grant === null) return null;
-  const record = storeRecord(unit.ngoId);
-  return record.grantDisbursed * (unit.grant / record.grantAllocated);
+  totals: Totals;
+  /** Cost per successful woman across every NGO, the yardstick for a high cost. */
+  averageCost: number | null;
 }
 
 export interface Totals {
   grant: number | null;
-  disbursed: number | null;
+  released: number | null;
   women: number;
   followUp: number | null;
-  /** SROI weighted by disbursed money. */
-  sroi: number | null;
   costPerSuccess: number | null;
 }
 
-export function getTotals({ orgs }: Comparison): Totals {
-  const women = orgs.reduce((sum, u) => sum + u.women, 0);
-  const sum = (of: (u: Unit) => number | null, weight: (u: Unit) => number) => {
-    if (!orgs.length || orgs.some((u) => of(u) === null)) return null;
-    return orgs.reduce((total, u) => total + of(u)! * weight(u), 0);
-  };
-  const disbursed = sum(disbursedFor, () => 1);
-  const followUp = sum((u) => u.followUp, (u) => u.women);
-  const sroi = sum((u) => u.sroi, (u) => disbursedFor(u) ?? 0);
-  const cost = sum((u) => u.costPerSuccess, (u) => u.women);
+const partnersOf = (source: Source, programme: Programme) =>
+  (Object.keys(PARTNERS) as PartnerId[]).filter((id) => source.grants.some((g) => g.programme === programme && g.partnerId === id));
+
+export function getComparison(source: Source, programme: Programme, filters: Filters = NO_FILTERS): Comparison {
+  const [kind, value] = filters.area.split(':');
+  const here = ([state, district]: [string, string]) => (kind === 'state' ? state : district) === value;
+
+  const orgs: Unit[] = [];
+  const branches: Unit[] = [];
+  for (const partnerId of partnersOf(source, programme)) {
+    if (filters.ngos && !filters.ngos.includes(partnerId)) continue;
+    if (kind === 'area' && AREA_OF[partnerId] !== value) continue;
+    const grants = source.grants.filter((g) => g.programme === programme && g.partnerId === partnerId);
+    const own = grants.length > 1 ? grants.map((g) => toUnit(source, programme, filters, partnerId, g.districtId)) : [];
+    if (kind === 'state' || kind === 'district') {
+      // A state or district can hold only part of an NGO: show that part alone
+      const inside = own.filter((u) => u.places.some(here));
+      if (own.length && inside.length < own.length) {
+        orgs.push(...inside);
+        continue;
+      }
+    }
+    const org = toUnit(source, programme, filters, partnerId);
+    if ((kind === 'state' || kind === 'district') && !own.length && !org.places.some(here)) continue;
+    orgs.push(org);
+    branches.push(...own);
+  }
+
+  const shown = new Set(orgs.map((u) => u.ngoId));
+  const everyone = figuresOf(source, programme, {}, filters);
+  const ids = [...shown];
+  const together: PulseFilters = { programme, partnerIds: ids, ...slice(filters) };
+  const rows = ids.length ? filterWomen(source.women, together) : [];
+  const portfolio = seriesFor(rows, figuresFor(rows, programme), programme);
+
+  // Money and follow-up for exactly what is shown, from the same records as Pulse
+  const sum = (pick: (u: Unit) => number | null) =>
+    orgs.length && orgs.every((u) => pick(u) !== null) ? orgs.reduce((total, u) => total + pick(u)!, 0) : null;
+  const women = orgs.reduce((total, u) => total + u.women, 0);
+  const costNow = sum((u) => (u.costPerSuccess === null ? null : u.costPerSuccess * u.women));
+  const coverage = orgs.length === shown.size ? getFollowUpCoverage(rows) : null;
+  const followUp =
+    coverage !== null
+      ? coverage.status === 'ok'
+        ? round(coverage.value! * 100)
+        : null
+      : sum((u) => (u.followUp === null ? null : u.followUp * u.women));
+  const overall = getCostPerSuccessfulWoman(source.women, source.grants, { programme, ...slice(filters) }, programme);
+  const chosenCost =
+    orgs.length === shown.size ? getCostPerSuccessfulWoman(source.women, source.grants, together, programme) : null;
+
   return {
-    grant: sum((u) => u.grant, () => 1),
-    disbursed,
-    women,
-    followUp: followUp === null || !women ? null : followUp / women,
-    sroi: sroi === null || !disbursed ? null : sroi / disbursed,
-    costPerSuccess: cost === null || !women ? null : cost / women,
+    orgs,
+    branches,
+    control: everyone.control,
+    portfolio,
+    totals: {
+      grant: sum((u) => u.grant),
+      released: sum((u) => u.released),
+      women,
+      followUp: coverage !== null ? followUp : followUp === null || !women ? null : round(followUp / women),
+      costPerSuccess:
+        chosenCost !== null
+          ? chosenCost.status === 'ok'
+            ? chosenCost.value
+            : null
+          : costNow === null || !women
+            ? null
+            : costNow / women,
+    },
+    averageCost: overall.status === 'ok' ? overall.value : null,
   };
 }
 
-/** Whole-programme figures the budget simulator starts from. */
-export function simulatorRows(programme: Programme) {
-  return ORGS[programme].map((seed) => {
-    const unit = toUnit(programme, seed);
+/** Every NGO of a programme, whatever the filters: for the pickers. */
+export function ngoOptions(source: Source, programme: Programme) {
+  return partnersOf(source, programme).map((id) => {
+    const coverage = getFollowUpCoverage(filterWomen(source.women, { programme, partnerIds: [id] }));
+    const held = source.tranches.some((t) => t.status === 'held' && t.partnerId === id);
     return {
-      unit,
-      crore: seed.crore,
-      cost: unit.costPerSuccess!,
-      sroi: unit.sroi!,
-      extraMonthly: programme === 'micro-skilling' ? gain(seed.series[0])! : null,
+      id,
+      name: PARTNERS[id].displayName,
+      area: AREA_OF[id],
+      flagged: held || (coverage.status === 'ok' && coverage.value! < 0.8),
     };
   });
 }
 
-export function centresFor(programme: Programme, unit: Unit) {
-  return CENTRE_DRILL_RECORDS.filter(
-    (c) => c.program === programme && c.ngoId === unit.ngoId && (!unit.branchId || c.branchId === unit.branchId)
+export function geographyOptions(source: Source, programme: Programme) {
+  const grants = source.grants.filter((g) => g.programme === programme);
+  const unique = (values: string[]) => [...new Set(values)].sort();
+  return {
+    states: unique(grants.map((g) => CENTRES.find((c) => c.districtId === g.districtId)!.stateName)),
+    districts: unique(grants.map((g) => g.districtName)),
+  };
+}
+
+export interface CentreRow {
+  id: string;
+  centreName: string;
+  fieldOfficer: string;
+  womenCount: number;
+  openFlags: number;
+  v1M0: number | null;
+  v1M6: number | null;
+  v2M6: number | null;
+  v3M6: number | null;
+  completionPct: number | null;
+  followUpPct: number | null;
+}
+
+export function centresFor(source: Source, programme: Programme, unit: Unit): CentreRow[] {
+  const districts = new Set(unit.places.map((p) => p[1]));
+  const flags = getFlags(source.women, CENTRES, source.grants, source.issues, source.tranches, {
+    programme,
+    partnerIds: [unit.ngoId],
+  });
+  return CENTRES.filter((c) => c.programme === programme && c.partnerId === unit.ngoId && districts.has(c.districtName)).map(
+    (centre) => {
+      const rows = filterWomen(source.women, { programme, centreId: centre.id });
+      const series = seriesFor(rows, figuresFor(rows, programme), programme);
+      const officers = FIELD_OFFICERS.filter((o) => o.centreId === centre.id).map((o) => o.name);
+      const share = (result: { status: string; value: number | null }) =>
+        result.status === 'ok' ? round(result.value! * 100) : null;
+      return {
+        id: centre.id,
+        centreName: centre.name,
+        fieldOfficer: officers.length > 2 ? `${officers.slice(0, 2).join(', ')} +${officers.length - 2}` : officers.join(', '),
+        womenCount: rows.length,
+        openFlags: flags.filter((f) => f.centreId === centre.id).length,
+        v1M0: series[0].m0,
+        v1M6: series[0].m6,
+        v2M6: series[1].m6,
+        v3M6: series[2].m6,
+        completionPct: share(getShareOfWomen(rows.filter((w) => w.completed !== null), (w) => w.completed === true)),
+        followUpPct: share(getFollowUpCoverage(rows)),
+      };
+    }
   );
 }
 
-export const TRADES: TradeCategory[] = ['Tailoring', 'Food & Culinary', 'Dairy', 'Retail / Kirana'];
-export const BANDS: StartingIncomeBand[] = ['< ₹4,000/mo', '₹4,000–₹6,000/mo', '> ₹6,000/mo'];
+/** Whole-programme figures the budget simulator starts from. */
+export function simulatorRows(source: Source, programme: Programme) {
+  return partnersOf(source, programme).map((partnerId) => {
+    const unit = toUnit(source, programme, NO_FILTERS, partnerId);
+    return {
+      unit,
+      crore: Math.round((unit.grant! / 10_000_000) * 10) / 10,
+      cost: unit.costPerSuccess!,
+      extraMonthly: programme === 'micro-skilling' ? gain(unit.series[0]) : null,
+    };
+  });
+}
 
-export function formatValue(value: number | null, format: 'inr' | 'pct' | 'pts' | '₹/mo' | '%'): string {
+export function formatValue(value: number | null, format: 'inr' | 'pct' | 'pts' | '%'): string {
   if (value === null) return '—';
-  const n = Math.round(value);
-  if (format === 'inr' || format === '₹/mo') return `${n < 0 ? '−' : ''}₹${Math.abs(n).toLocaleString('en-IN')}`;
-  if (format === 'pts') return `${n} pts`;
-  return `${n}%`;
+  if (format === 'inr') {
+    const n = Math.round(value);
+    return `${n < 0 ? '−' : ''}₹${Math.abs(n).toLocaleString('en-IN')}`;
+  }
+  // One decimal, as on Pulse and Programmes
+  const n = value.toFixed(1);
+  return format === 'pts' ? `${n} pts` : `${n}%`;
 }
 
 export function formatDelta(value: number | null, format: 'inr' | 'pct'): string {
   if (value === null) return '—';
-  const n = Math.round(value);
+  const n = format === 'inr' ? Math.round(value) : round(value);
   const sign = n > 0 ? '+' : n < 0 ? '−' : '±';
-  return format === 'inr' ? `${sign}₹${Math.abs(n).toLocaleString('en-IN')}` : `${sign}${Math.abs(n)} pts`;
+  return format === 'inr' ? `${sign}₹${Math.abs(n).toLocaleString('en-IN')}` : `${sign}${Math.abs(n).toFixed(1)} pts`;
 }
 
 export function formatCrore(rupees: number): string {
-  return `₹${(rupees / CRORE).toFixed(1)} Cr`;
+  return `₹${(rupees / 10_000_000).toFixed(1)} Cr`;
 }
 
 export function toCsv(rows: (string | number | null)[][]): string {

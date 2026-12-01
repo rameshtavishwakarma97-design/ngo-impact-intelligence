@@ -12,7 +12,8 @@ import {
   getStagesOfDue,
   getSuccessMicroSkilling,
 } from '../metrics';
-import { GRANTS } from '../reference';
+import { getComparison } from '../ngoComparisonData';
+import { GRANTS, TRANCHES } from '../reference';
 import { buildAreaModel } from '../../pages/pulse/pulseAreas';
 import { parseUrlState, resolvePlace, serializeUrlState } from '../../state/filters';
 
@@ -89,5 +90,19 @@ describe('Comparison in the address', () => {
     const state = parseUrlState('?screen=ngo&cmp=pratham,magic-bus+mh%2Fthane');
     expect(state.compare).toEqual(['pratham', 'magic-bus mh/thane']);
     expect(parseUrlState(serializeUrlState(state))).toEqual(state);
+  });
+});
+
+describe('NGO Partners page data', () => {
+  it('gives the same figures as the metrics Pulse uses', () => {
+    const page = getComparison({ women: WOMEN, grants: GRANTS, tranches: TRANCHES, issues: [] }, 'micro-skilling');
+    const magicBus = page.orgs.find((u) => u.ngoId === 'magic-bus')!;
+    const filters = { programme: 'micro-skilling' as const, partnerIds: ['magic-bus' as const] };
+    const rows = filterWomen(WOMEN, filters);
+    expect(magicBus.name).toBe('Magic Bus');
+    expect(magicBus.women).toBe(rows.length);
+    expect(magicBus.followUp!).toBeCloseTo(getFollowUpCoverage(rows).value! * 100, 1);
+    expect(magicBus.costPerSuccess).toBe(getCostPerSuccessfulWoman(WOMEN, GRANTS, filters, 'micro-skilling').value);
+    expect(page.totals.women).toBe(28400);
   });
 });

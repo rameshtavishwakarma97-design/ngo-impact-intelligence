@@ -14,10 +14,8 @@ import {
   formatDelta,
   formatValue,
   gain,
-  getTotals,
   latestOf,
   netLift,
-  successShare,
 } from '../data/ngoComparisonData';
 import { PRESS } from './ngoStyles';
 
@@ -98,7 +96,7 @@ const Cell: React.FC<{
 }> = ({ lens, unit, index, vertical, control, scale }) => {
   const series = unit.series[index];
   const at = latestOf(series);
-  const net = netLift(series, control);
+  const net = netLift(series, unit.control[index]);
   const tone = toneOf(unit, net);
   const value = (v: number | null) => formatValue(v, vertical.format);
   const delta = (v: number | null) => formatDelta(v, vertical.format);
@@ -169,12 +167,12 @@ export const Matrix: React.FC<{
 }> = ({ programme, data, lens, sort, onSort, onReview }) => {
   const [open, setOpen] = useState<string[]>([]);
   const verticals = VERTICALS[programme];
-  const average = getTotals(data).costPerSuccess;
+  const average = data.averageCost;
   const everyone = [...data.orgs, ...data.branches];
 
   const scales: Scale[] = verticals.map((vertical, i) => {
     if (lens === 'net') {
-      const nets = everyone.map((u) => netLift(u.series[i], data.control[i])).filter((v): v is number => v !== null);
+      const nets = everyone.map((u) => netLift(u.series[i], u.control[i])).filter((v): v is number => v !== null);
       const high = Math.max(1, ...nets) * 1.05;
       return { low: Math.min(-high * 0.25, ...nets), high };
     }
@@ -187,7 +185,7 @@ export const Matrix: React.FC<{
     if (key === 'follow') return unit.followUp ?? -Infinity;
     const i = Number(key[1]);
     const series = unit.series[i];
-    return (lens === 'net' ? netLift(series, data.control[i]) : series[latestOf(series)]) ?? -Infinity;
+    return (lens === 'net' ? netLift(series, unit.control[i]) : series[latestOf(series)]) ?? -Infinity;
   };
   const ordered = (units: Unit[]) =>
     sort
@@ -381,12 +379,11 @@ export const CostScatter: React.FC<{
   onReview: (unitId: string) => void;
 }> = ({ programme, data, onReview }) => {
   const points = data.orgs.flatMap((unit) => {
-    const share = successShare(unit, programme);
-    return unit.costPerSuccess === null || share === null ? [] : [{ x: unit.costPerSuccess, y: Math.round(share * 10) / 10, unit }];
+    return unit.costPerSuccess === null || unit.success === null ? [] : [{ x: Math.round(unit.costPerSuccess), y: unit.success, unit }];
   });
   if (points.length === 0) return <p className={`py-16 text-center text-sm ${MUTE}`}>No cost or 6-month figures for this selection.</p>;
   const xs = points.map((p) => p.x);
-  const domain: [number, number] = [Math.floor((Math.min(...xs) - 700) / 500) * 500, Math.ceil((Math.max(...xs) + 900) / 500) * 500];
+  const domain: [number, number] = [Math.floor((Math.min(...xs) - 1500) / 1000) * 1000, Math.ceil((Math.max(...xs) + 1500) / 1000) * 1000];
 
   return (
     <div>
@@ -448,10 +445,12 @@ export const CostScatter: React.FC<{
           </ScatterChart>
         </ResponsiveContainer>
       </div>
-      {/* Cost per success is the programme's recorded figure, not grant divided by these women */}
       <p className={`text-[11px] ${MUTE}`}>
-        Success: {programme === 'micro-skilling' ? 'active shop' : 'passes the reading test'} at 6 months out of all enrolled women (unreached
-        women count as not succeeded). Click any dot to review that NGO.
+        Success:{' '}
+        {programme === 'micro-skilling'
+          ? 'running a business at 6 months with income at least 10% up after price rises'
+          : 'passes the reading test and does a money task unaided'}
+        , out of all women due (unreached women count as not succeeded). Click any dot to review that NGO.
       </p>
     </div>
   );
