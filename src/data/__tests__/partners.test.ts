@@ -12,7 +12,7 @@ import {
   getStagesOfDue,
   getSuccessMicroSkilling,
 } from '../metrics';
-import { getComparison } from '../ngoComparisonData';
+import { gain, getComparison, netLift } from '../ngoComparisonData';
 import { GRANTS, TRANCHES } from '../reference';
 import { buildAreaModel } from '../../pages/pulse/pulseAreas';
 import { parseUrlState, resolvePlace, serializeUrlState } from '../../state/filters';
@@ -104,5 +104,17 @@ describe('NGO Partners page data', () => {
     expect(magicBus.followUp!).toBeCloseTo(getFollowUpCoverage(rows).value! * 100, 1);
     expect(magicBus.costPerSuccess).toBe(getCostPerSuccessfulWoman(WOMEN, GRANTS, filters, 'micro-skilling').value);
     expect(page.totals.women).toBe(28400);
+  });
+
+  it('has a comparison group that rises, so net of it is below the gross gain', () => {
+    const source = { women: WOMEN, grants: GRANTS, tranches: TRANCHES, issues: [] };
+    for (const programme of ['micro-skilling', 'literacy'] as const) {
+      const { orgs, branches } = getComparison(source, programme);
+      for (const unit of [...orgs, ...branches]) {
+        unit.series.forEach((series, i) => {
+          expect(netLift(series, unit.control[i])!, `${unit.name} ${i}`).toBeLessThan(gain(series)!);
+        });
+      }
+    }
   });
 });

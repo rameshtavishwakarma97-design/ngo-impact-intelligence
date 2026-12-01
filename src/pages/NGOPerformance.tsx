@@ -35,9 +35,10 @@ import {
 type Mode = 'across' | 'self';
 type View = 'matrix' | 'cost' | 'simulator';
 
-const MODES: { id: Mode; label: string }[] = [
-  { id: 'across', label: 'Compare Across NGOs' },
-  { id: 'self', label: 'NGO Self-Review (Before vs. After)' },
+// `rest` is dropped on a phone so neither mode wraps
+const MODES: { id: Mode; label: string; rest: string }[] = [
+  { id: 'across', label: 'Compare', rest: ' Across NGOs' },
+  { id: 'self', label: 'NGO Self-Review', rest: ' (Before vs. After)' },
 ];
 
 const ModeSwitch: React.FC<{ mode: Mode; onMode: (mode: Mode) => void }> = ({ mode, onMode }) => {
@@ -59,7 +60,10 @@ const ModeSwitch: React.FC<{ mode: Mode; onMode: (mode: Mode) => void }> = ({ mo
               transition={reduced ? { duration: 0 } : { type: 'spring', duration: 0.4, bounce: 0 }}
             />
           )}
-          <span className="relative">{m.label}</span>
+          <span className="relative whitespace-nowrap">
+            {m.label}
+            <span className="hidden sm:inline">{m.rest}</span>
+          </span>
         </button>
       ))}
     </div>
@@ -187,6 +191,9 @@ const NgoPartners: React.FC<{ source: Source }> = ({ source }) => {
               </option>
             ))}
           </select>
+          {/* Self-review picks its own NGO, so the cross-NGO pickers are not shown there */}
+          {mode === 'across' && (
+            <>
           <NgoPicker options={options} value={filters.ngos} onChange={(ngos) => set({ ngos })} />
           <select aria-label="Area or geography" value={filters.area} onChange={(e) => set({ area: e.target.value })} className={FIELD}>
             <option value="all">All Areas</option>
@@ -212,6 +219,8 @@ const NgoPartners: React.FC<{ source: Source }> = ({ source }) => {
               ))}
             </optgroup>
           </select>
+            </>
+          )}
           <select aria-label="Cohort" value={filters.wave} onChange={(e) => set({ wave: e.target.value as Wave })} className={FIELD}>
             <option value="all">All Cohorts</option>
             <option value="c1">Cohort 1 (M6 Complete)</option>
@@ -301,7 +310,7 @@ const NgoPartners: React.FC<{ source: Source }> = ({ source }) => {
 
           <section className={`${CARD} space-y-2 p-3.5`} aria-labelledby="ngo-card-title">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="ngo-card-title" className="font-narrative text-lg">
+              <h2 id="ngo-card-title" className="font-narrative! text-lg">
                 {view === 'matrix' ? 'Cross-NGO 3-Vertical Comparison' : view === 'cost' ? 'Cost vs. Result' : 'FY26 Simulator'}
                 <span className="ml-2 font-sans text-xs text-[#5C574E]">
                   {view === 'simulator' ? 'All NGOs in the programme' : `Showing ${shownNgos} of ${options.length} NGOs`}
@@ -313,9 +322,9 @@ const NgoPartners: React.FC<{ source: Source }> = ({ source }) => {
                 value={view}
                 onChange={setView}
                 options={[
-                  { id: 'matrix', label: '3-Vertical Matrix' },
+                  { id: 'matrix', label: '3-Vertical Matrix', short: 'Matrix' },
                   { id: 'cost', label: 'Cost vs. Result' },
-                  { id: 'simulator', label: 'FY26 Simulator' },
+                  { id: 'simulator', label: 'FY26 Simulator', short: 'Simulator' },
                 ]}
               />
             </div>
@@ -323,13 +332,14 @@ const NgoPartners: React.FC<{ source: Source }> = ({ source }) => {
               <>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Segmented
+                    shape="three"
                     label="Math lens"
                     value={lens}
                     onChange={changeLens}
                     options={[
-                      { id: 'range', label: 'M0 → M6 Range' },
-                      { id: 'net', label: 'Net Gain vs. Control (Δ)' },
-                      { id: 'checkpoints', label: 'M0 · M3 · M6 Checkpoints' },
+                      { id: 'range', label: 'M0 → M6 Range', short: 'M0→M6' },
+                      { id: 'net', label: 'Net Gain vs. Control (Δ)', short: 'Net (Δ)' },
+                      { id: 'checkpoints', label: 'M0 · M3 · M6 Checkpoints', short: 'M0·M3·M6' },
                     ]}
                   />
                   <MatrixLegend lens={lens} />

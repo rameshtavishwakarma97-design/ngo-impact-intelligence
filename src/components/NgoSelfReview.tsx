@@ -1,7 +1,7 @@
 // NGO Self-Review: one NGO or district against itself, before and after, as three
 // full-width bands of paired bars. Bars start at zero; every value is also written.
 
-import React, { useId, useState } from 'react';
+import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   type Comparison,
@@ -34,10 +34,13 @@ const MUTE = 'text-[#5C574E]';
 
 const lowFollowUp = (unit: Unit) => unit.followUp !== null && unit.followUp < 80;
 
-/** Crimson where it trails the reference, ochre where follow-up is low, else blue. */
-function toneOf(unit: Unit, ahead: number | null) {
-  if (ahead !== null && ahead <= 0) return TRAILS;
-  return lowFollowUp(unit) ? LOW : BEATS;
+/**
+ * Crimson where it ends below the reference; ochre where it gains no faster than the
+ * reference, follow-up is under 80%, or an audit holds a payment; else blue.
+ */
+function toneOf(unit: Unit, net: number | null, gap: number | null) {
+  if (gap !== null && gap <= 0) return TRAILS;
+  return (net !== null && net <= 0) || lowFollowUp(unit) || unit.onHold ? LOW : BEATS;
 }
 
 const share = (value: number, max: number) => `${Math.max(0, Math.min(100, (value / max) * 100))}%`;
@@ -48,26 +51,70 @@ interface BarRow {
   color: string;
 }
 
-/** Bars on one scale from zero, with an optional reference line running through them. */
+/**
+ * The figure at the tip of a bar. Where the dashed reference line would cross it, it moves
+ * just inside the bar, or past the line when the bar is too short to hold it.
+ */
+const BarValue: React.FC<{
+  value: number | null;
+  line: number | null;
+  max: number;
+  dark: boolean;
+  thick?: boolean;
+  children: React.ReactNode;
+}> = ({ value, line, max, dark, thick, children }) => {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [place, setPlace] = useState<'tip' | 'inside' | 'past'>('tip');
+
+  useLayoutEffect(() => {
+    const label = ref.current!;
+    const track = label.parentElement!;
+    const fit = () => {
+      const tip = ((value ?? 0) / max) * track.clientWidth;
+      const at = line === null ? null : (line / max) * track.clientWidth;
+      const size = label.offsetWidth;
+      const crosses = at !== null && at > tip - 2 && at < tip + 12 + size;
+      setPlace(!crosses ? 'tip' : tip >= size + 8 ? 'inside' : 'past');
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [value, line, max]);
+
+  return (
+    <span
+      ref={ref}
+      data-testid="bar-value"
+      className={`absolute top-1/2 z-10 -translate-y-1/2 whitespace-nowrap font-semibold ${thick ? 'text-sm leading-5' : 'text-xs leading-3'} ${
+        place === 'inside' ? `-ml-1.5 -translate-x-full ${dark ? '' : 'text-white'}` : place === 'past' ? 'ml-1.5' : 'ml-2.5'
+      }`}
+      style={{ left: share(place === 'past' ? line! : (value ?? 0), max) }}
+    >
+      {children}
+    </span>
+  );
+};
+
+/** Bars on one scale from zero, each value written at the tip of its bar. */
 const Bars: React.FC<{
   rows: BarRow[];
   max: number;
   text: (value: number | null) => string;
-  mark?: { value: number | null; label: string };
+  mark?: { value: number | null; label?: string };
   thick?: boolean;
 }> = ({ rows, max, text, mark, thick }) => {
   const line = mark && mark.value !== null ? mark.value : null;
-  const columns = thick
-    ? 'grid-cols-[5.5rem_minmax(0,1fr)_4.5rem] sm:grid-cols-[8rem_minmax(0,1fr)_6rem]'
-    : 'grid-cols-[3.5rem_minmax(0,1fr)_3.5rem]';
+  const columns = thick ? 'grid-cols-[5.5rem_minmax(0,1fr)] sm:grid-cols-[7.5rem_minmax(0,1fr)]' : 'grid-cols-[3.25rem_minmax(0,1fr)]';
+  // Room on the right so a full bar still has space for its figure
+  const room = thick ? 'mr-20' : 'mr-14';
   return (
     <div className="tabular-nums">
-      {line !== null && (
+      {line !== null && mark!.label && (
         <div className={`grid gap-x-2 ${columns}`}>
           <span />
-          <span className="relative h-4">
+          <span className={`relative h-[18px] ${room}`}>
             <span
-              className={`absolute whitespace-nowrap text-[11px] ${MUTE}`}
+              className="absolute top-0 whitespace-nowrap rounded-full border border-[#E3DDD0] bg-[#FCFBF8] px-1.5 text-[10px] font-semibold leading-4 text-[#5C574E]"
               style={{ left: share(line, max), transform: `translateX(-${Math.min(100, (line / max) * 100)}%)` }}
             >
               {mark!.label}
@@ -78,7 +125,7 @@ const Bars: React.FC<{
       {rows.map((row) => (
         <div key={row.label} className={`grid items-center gap-x-2 ${columns} ${thick ? 'py-1' : 'py-0.5'}`}>
           <span className={`${thick ? 'text-xs font-medium' : 'text-[11px]'} ${MUTE}`}>{row.label}</span>
-          <span className={`relative block ${thick ? 'h-5' : 'h-3'}`}>
+          <span className={`relative block ${room} ${thick ? 'h-5' : 'h-3'}`}>
             <span aria-hidden="true" className="absolute inset-0 rounded-sm bg-[#F6F3EC]" />
             {row.value !== null && (
               <span aria-hidden="true" className="absolute inset-y-0 left-0 rounded-sm" style={{ width: share(row.value, max), background: row.color }} />
@@ -90,8 +137,10 @@ const Bars: React.FC<{
                 style={{ left: share(line, max) }}
               />
             )}
+            <BarValue value={row.value} line={line} max={max} dark={row.color === BEFORE} thick={thick}>
+              {text(row.value)}
+            </BarValue>
           </span>
-          <span className={`text-right ${thick ? 'text-sm' : 'text-xs'} font-semibold`}>{text(row.value)}</span>
         </div>
       ))}
     </div>
@@ -108,19 +157,23 @@ function averageOf(orgs: Unit[], index: number, id: string): number | null {
   return women ? have.reduce((sum, x) => sum + x.value * x.women, 0) / women : null;
 }
 
-const Support: React.FC<{ title: string; aside?: React.ReactNode; note?: string; children: React.ReactNode }> = ({
-  title,
-  aside,
-  note,
-  children,
-}) => (
-  <div className="min-w-0">
-    <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2">
-      <h3 className="text-xs font-semibold">{title}</h3>
-      {aside}
+const Support: React.FC<{
+  title: string;
+  subtitle?: string;
+  aside?: React.ReactNode;
+  children: React.ReactNode;
+}> = ({ title, subtitle, aside, children }) => (
+  <div data-testid="support-card" className="flex min-h-[84px] min-w-0 flex-col justify-between gap-1">
+    <div className="flex items-start justify-between gap-2">
+      <div className="min-w-0">
+        <h3 className="text-xs font-semibold leading-4" style={{ fontFamily: 'var(--font-sans)' }}>
+          {title}
+        </h3>
+        <p className={`min-h-4 text-[11px] leading-4 ${MUTE}`}>{subtitle}</p>
+      </div>
+      <div className="shrink-0 text-right">{aside}</div>
     </div>
     {children}
-    {note && <p className={`mt-0.5 text-[11px] ${MUTE}`}>{note}</p>}
   </div>
 );
 
@@ -167,7 +220,8 @@ const SupportGrid: React.FC<{ programme: Programme; unit: Unit; index: number; o
         const m = subs.find((x) => x.id === id) ?? (kind === 'classes' ? { id, label: title, unit: '%' as const, m0: null, m6: null } : null);
         if (!m) return null;
         const average = averageOf(orgs, index, id);
-        const tick = { value: average, label: `All-NGO avg ${percent(average)}` };
+        // The average is named in the subtitle; the line alone marks it on the bar
+        const tick = { value: average };
 
         if (kind === 'pair') {
           const delta = m.m0 === null || m.m6 === null ? null : m.m6 - m.m0;
@@ -191,7 +245,8 @@ const SupportGrid: React.FC<{ programme: Programme; unit: Unit; index: number; o
             <Support
               key={id}
               title={title}
-              aside={drop !== null && <span className="rounded-full bg-[#FCECEB] px-2 text-[11px] font-bold text-[#B42318]">{formatDelta(-drop, 'pct')} drop-off</span>}
+              subtitle="Among women surveyed at 6 months"
+              aside={drop !== null && <span className="rounded-full bg-[#FCECEB] px-2 text-[11px] font-bold text-[#B42318]">{formatDelta(-drop, 'pct')}</span>}
             >
               <Bars
                 max={100}
@@ -201,7 +256,6 @@ const SupportGrid: React.FC<{ programme: Programme; unit: Unit; index: number; o
                   { label: 'Open M6', value: open, color: tone },
                 ]}
               />
-              <p className={`mt-0.5 text-[11px] ${MUTE}`}>Among women surveyed at 6 months.</p>
             </Support>
           );
         }
@@ -210,15 +264,10 @@ const SupportGrid: React.FC<{ programme: Programme; unit: Unit; index: number; o
           <Support
             key={id}
             title={title}
-            aside={worse && <span className="text-[11px] font-bold text-[#B42318]">▲ above average</span>}
-            note={kind === 'risk' ? 'Lower is better.' : undefined}
+            subtitle={`All-NGO avg ${percent(average)}${kind === 'risk' ? ' · lower is better' : ''}`}
+            aside={worse && <span className="text-[11px] font-bold text-[#B42318]">▲ above avg</span>}
           >
-            <Bars
-              max={100}
-              text={percent}
-              mark={tick}
-              rows={[{ label: 'Now', value: m.m6, color: kind === 'risk' ? (worse ? TRAILS : AVERAGE) : tone }]}
-            />
+            <Bars max={100} text={percent} mark={tick} rows={[{ label: 'Now', value: m.m6, color: kind === 'risk' ? (worse ? TRAILS : AVERAGE) : tone }]} />
           </Support>
         );
       })}
@@ -242,7 +291,8 @@ const Band: React.FC<{
   const net = netLift(series, reference);
   const gap = series[at] === null || reference[at] === null ? null : series[at]! - reference[at]!;
   // Without the reference's starting figure, compare levels instead
-  const tone = toneOf(unit, net ?? gap);
+  const tone = toneOf(unit, net, gap);
+  const below = gap !== null && gap <= 0;
   const everything = [series.m0, series.m3, series.m6, reference[at]].filter((v): v is number => v !== null);
   const max = vertical.format === 'inr' ? Math.ceil((Math.max(...everything, 1) * 1.12) / 500) * 500 : 100;
   const midline: BarRow = { label: 'Midline (M3)', value: series.m3, color: `${tone}99` };
@@ -260,21 +310,23 @@ const Band: React.FC<{
     <section className={`${CARD} space-y-5 p-5`} aria-label={vertical.title}>
       <div className="space-y-2">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h2 className="font-narrative text-xl">{vertical.title}</h2>
+          <h2 className="font-narrative! text-xl">{vertical.title}</h2>
           <span className="text-xl font-semibold tabular-nums">
             {value(series.m0)} → {value(series[at])}
             {at === 'm3' && <span className={`ml-1 text-xs font-normal ${MUTE}`}>at M3</span>}
           </span>
           <span className="text-sm font-bold tabular-nums">Gross {formatDelta(gain(series), vertical.format)}</span>
-          {net !== null && (
-            <span className="rounded-full border px-2.5 py-0.5 text-xs font-bold tabular-nums" style={{ color: tone, borderColor: tone }}>
-              {net <= 0 && <span aria-hidden="true">▼ </span>}
-              Net {formatDelta(net, vertical.format)} vs. {referenceName}
-            </span>
-          )}
-          {gap !== null && (
-            <span className={`text-xs tabular-nums ${MUTE}`}>
-              {formatDelta(gap, vertical.format)} against its {at.toUpperCase()} level
+          {(below || net !== null) && (
+            <span data-testid="band-pill" className="rounded-full border px-2.5 py-0.5 text-xs font-bold tabular-nums" style={{ color: tone, borderColor: tone }}>
+              {below ? (
+                <>
+                  <span aria-hidden="true">▼ </span>Below {referenceName} {at.toUpperCase()}
+                </>
+              ) : (
+                <>
+                  Net {formatDelta(net, vertical.format)} vs. {referenceName}
+                </>
+              )}
             </span>
           )}
         </div>
@@ -365,8 +417,8 @@ export const SelfReview: React.FC<{
 
   return (
     <div className="space-y-3">
-      <div className={`${CARD} space-y-3 p-4`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div data-testid="screening-card" className={`${CARD} space-y-2 p-3`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <OnePicker options={options} value={unit.id} label={nameOf(unit)} onChange={onUnit} />
             <button type="button" onClick={() => step(-1)} className={BUTTON}>
@@ -381,34 +433,42 @@ export const SelfReview: React.FC<{
               {position + 1} of {data.orgs.length}
             </span>
           </div>
-          <div className="flex max-w-full flex-wrap gap-2">
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
             <Segmented
+              shape="two"
               label="Time lens"
               value={lens}
               onChange={onLens}
               options={[
-                { id: 'pair', label: 'Before vs. After (M0 vs. M6)' },
-                { id: 'checkpoints', label: 'M0 · M3 · M6' },
+                { id: 'pair', label: 'Before vs. After (M0 vs. M6)', short: 'M0 vs. M6' },
+                { id: 'checkpoints', label: 'M0 · M3 · M6', short: 'M0·M3·M6' },
               ]}
             />
             <Segmented
+              shape="two"
               label="Reference line"
               value={reference}
               onChange={onReference}
               options={[
-                { id: 'control', label: 'vs. Control Group' },
-                { id: 'portfolio', label: 'vs. All-NGO Avg' },
+                { id: 'control', label: 'vs. Control Group', short: 'vs. Control' },
+                { id: 'portfolio', label: 'vs. All-NGO Avg', short: 'vs. All-NGO' },
               ]}
             />
           </div>
         </div>
-        <dl className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-1 border-t border-[#E3DDD0] pt-2 text-xs sm:flex sm:flex-wrap">
           {stats.map(([label, value]) => (
-            <div key={label} className="rounded-xl bg-[#F6F3EC] px-3 py-1.5">
-              <dt className={`text-[11px] ${MUTE}`}>{label}</dt>
-              <dd className="text-[15px] font-semibold tabular-nums">{value}</dd>
+            <div key={label} className="flex items-baseline gap-1.5">
+              <dt className={MUTE}>{label}</dt>
+              <dd className="font-semibold tabular-nums">{value}</dd>
             </div>
           ))}
+          {unit.onHold && (
+            <div className="rounded-full bg-[#FDF4E3] px-2 font-semibold text-[#92540B]">
+              <dt className="sr-only">Payment</dt>
+              <dd>Audit hold</dd>
+            </div>
+          )}
         </dl>
       </div>
 
@@ -433,7 +493,7 @@ export const SelfReview: React.FC<{
             aria-expanded={centresOpen}
             aria-controls={centresId}
             onClick={() => setCentresOpen((v) => !v)}
-            className={`${PRESS} flex min-h-12 w-full items-center gap-2 rounded-2xl px-4 text-left font-narrative text-lg active:scale-100`}
+            className={`${PRESS} flex min-h-12 w-full items-center gap-2 rounded-2xl px-4 text-left font-narrative! text-lg active:scale-100`}
           >
             <ChevronRight size={17} aria-hidden="true" className={`transition-transform duration-150 motion-reduce:transition-none ${centresOpen ? 'rotate-90' : ''}`} />
             Centres &amp; Cohorts Behind These Numbers ({centres.length} centre{centres.length === 1 ? '' : 's'})

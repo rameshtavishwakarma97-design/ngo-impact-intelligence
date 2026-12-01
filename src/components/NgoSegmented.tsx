@@ -18,7 +18,8 @@ export function Segmented<T extends string>({
 }: {
   label: string;
   value: T;
-  options: { id: T; label: string }[];
+  /** `short` replaces the label on a phone, so the row never wraps. */
+  options: { id: T; label: string; short?: string }[];
   onChange: (id: T) => void;
   shape?: keyof typeof SHAPE;
 }) {
@@ -34,7 +35,14 @@ export function Segmented<T extends string>({
             shape === 'scroll' ? 'whitespace-nowrap' : ''
           } ${value === o.id ? 'bg-[#181D24] text-[#FCFBF8]' : 'text-[#5C574E]'}`}
         >
-          {o.label}
+          {o.short ? (
+            <>
+              <span className="sm:hidden">{o.short}</span>
+              <span className="hidden sm:inline">{o.label}</span>
+            </>
+          ) : (
+            o.label
+          )}
         </button>
       ))}
     </div>

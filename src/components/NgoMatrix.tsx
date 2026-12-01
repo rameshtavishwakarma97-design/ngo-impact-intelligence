@@ -1,7 +1,7 @@
 // Compare Across NGOs: the three-vertical matrix (each column one shared scale with
 // the control group's hairline) and the cost against result scatter.
 
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import { ArrowDown, ArrowUp, ChevronRight } from 'lucide-react';
 import { CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from 'recharts';
 import {
@@ -29,10 +29,12 @@ const MUTE = 'text-[#5C574E]';
 
 const lowFollowUp = (unit: Unit) => unit.followUp !== null && unit.followUp < 80;
 
-/** Crimson where the gain trails the control group's; ochre where follow-up is low. */
+/**
+ * Ochre where the gain trails the control group's, follow-up is below 80%, or an audit
+ * holds a payment; blue otherwise. The reason is written beside the name or the figure.
+ */
 function toneOf(unit: Unit, net: number | null) {
-  if (net !== null && net <= 0) return TRAILS;
-  return lowFollowUp(unit) ? LOW : BEATS;
+  return (net !== null && net <= 0) || lowFollowUp(unit) || unit.onHold ? LOW : BEATS;
 }
 
 interface Scale {
@@ -42,7 +44,8 @@ interface Scale {
 
 const percent = (scale: Scale, v: number) => `${Math.max(0, Math.min(100, ((v - scale.low) / (scale.high - scale.low)) * 100))}%`;
 
-const DOT = 'absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full';
+const DOT = 'absolute top-1/2 h-[9px] w-[9px] -translate-x-1/2 -translate-y-1/2 rounded-full';
+const BAR = 'absolute top-1/2 h-[5px] -translate-y-1/2 rounded-full';
 
 const Track: React.FC<{
   lens: Lens;
@@ -58,30 +61,37 @@ const Track: React.FC<{
     left: at(Math.min(from, to)),
     width: `calc(${at(Math.max(from, to))} - ${at(Math.min(from, to))})`,
   });
+  const rail = <span className="absolute inset-x-0 top-1/2 h-px bg-[#E3DDD0]" />;
 
   if (lens === 'net') {
     return (
       <span aria-hidden="true" className="relative mx-1.5 block h-3">
-        <span className="absolute inset-x-0 top-1/2 h-px bg-[#E3DDD0]" />
+        {rail}
         <span className="absolute -inset-y-0.5 w-px bg-[#181D24]" style={{ left: at(0) }} />
-        {net !== null && <span className="absolute inset-y-0.5 rounded-sm" style={{ ...bar(0, net), background: tone }} />}
+        {net !== null && <span className={BAR} style={{ ...bar(0, net), background: tone }} />}
       </span>
     );
   }
 
   const hair = control[latestOf(series)];
+  // The checkpoint lens splits the bar at 3 months: light before it, solid after
+  const midway = lens === 'checkpoints' && series.m6 !== null ? series.m3 : null;
   return (
     <span aria-hidden="true" className="relative mx-1.5 block h-3">
-      <span className="absolute inset-x-0 top-1/2 h-px bg-[#E3DDD0]" />
+      {rail}
+      {series.m0 !== null && end !== null && midway === null && (
+        <span className={BAR} style={{ ...bar(series.m0, end), background: tone, opacity: lens === 'checkpoints' ? 0.45 : 1 }} />
+      )}
+      {series.m0 !== null && end !== null && midway !== null && (
+        <>
+          <span className={BAR} style={{ ...bar(series.m0, midway), background: tone, opacity: 0.45 }} />
+          <span className={BAR} style={{ ...bar(midway, end), background: tone }} />
+          <span className="absolute inset-y-0 w-0.5 -translate-x-1/2" style={{ left: at(midway), background: tone }} />
+        </>
+      )}
       {hair !== null && <span className="absolute -inset-y-1 border-l border-dashed border-[#181D24]/70" style={{ left: at(hair) }} />}
-      {series.m0 !== null && end !== null && (
-        <span className="absolute top-1/2 h-[3px] -translate-y-1/2 opacity-60" style={{ ...bar(series.m0, end), background: tone }} />
-      )}
-      {series.m0 !== null && <span className={`${DOT} h-2.5 w-2.5 border-2 bg-[#FCFBF8]`} style={{ left: at(series.m0), borderColor: STONE }} />}
-      {lens === 'checkpoints' && series.m3 !== null && series.m6 !== null && (
-        <span className="absolute inset-y-0 w-0.5 -translate-x-1/2" style={{ left: at(series.m3), background: tone }} />
-      )}
-      {end !== null && <span className={`${DOT} h-2.5 w-2.5`} style={{ left: at(end), background: tone }} />}
+      {series.m0 !== null && <span className={`${DOT} border-2 bg-[#FCFBF8]`} style={{ left: at(series.m0), borderColor: STONE }} />}
+      {end !== null && <span className={DOT} style={{ left: at(end), background: tone }} />}
     </span>
   );
 };
@@ -94,29 +104,44 @@ const Cell: React.FC<{
   control: Series;
   scale: Scale;
 }> = ({ lens, unit, index, vertical, control, scale }) => {
+  const tip = useId();
   const series = unit.series[index];
   const at = latestOf(series);
   const net = netLift(series, unit.control[index]);
   const tone = toneOf(unit, net);
   const value = (v: number | null) => formatValue(v, vertical.format);
   const delta = (v: number | null) => formatDelta(v, vertical.format);
-  // A post-training stall: the last leg gains no more than the control group's did
+  const trails = net !== null && net <= 0;
   const legs =
-    series.m0 !== null && series.m3 !== null && series.m6 !== null && control.m3 !== null && control.m6 !== null
-      ? { first: series.m3 - series.m0, second: series.m6 - series.m3, stalled: series.m6 - series.m3 <= control.m6 - control.m3 }
+    series.m0 !== null && series.m3 !== null && series.m6 !== null
+      ? { first: series.m3 - series.m0, second: series.m6 - series.m3, total: series.m6 - series.m0 }
       : null;
+  // The second leg has faded: under 30% of the whole gain came after midway
+  const faded = legs !== null && legs.total > 0 && legs.second < 0.3 * legs.total;
 
   return (
-    <span className="block tabular-nums">
+    <span tabIndex={0} aria-describedby={tip} className="group relative block rounded tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]">
       <span className="mb-1 flex items-baseline justify-between gap-1.5">
         {lens === 'net' ? (
           <>
             <span className="font-bold" style={{ color: tone }}>
-              {net !== null && net <= 0 && <span aria-hidden="true">▼ </span>}
+              {trails && <span aria-hidden="true">▼ </span>}
               {delta(net)}
               <span className="sr-only"> net of control</span>
             </span>
             <span className={`text-[11px] ${MUTE}`}>gross {delta(gain(series))}</span>
+          </>
+        ) : lens === 'checkpoints' ? (
+          <>
+            <span className={MUTE}>
+              <span className="sr-only">Intake to 3 months </span>
+              {legs ? delta(legs.first) : '—'}
+            </span>
+            <span className="font-bold" style={{ color: faded ? TRAILS : undefined }}>
+              <span className="sr-only">, 3 to 6 months </span>
+              {legs ? delta(legs.second) : value(series[at])}
+              {faded && <span className="sr-only"> (most of the gain came before midway)</span>}
+            </span>
           </>
         ) : (
           <>
@@ -125,28 +150,32 @@ const Cell: React.FC<{
               {at === 'm3' && series[at] !== null && <span className={`ml-1 text-[11px] font-normal ${MUTE}`}>at M3</span>}
             </span>
             <span className="font-bold" style={{ color: tone }}>
-              {net !== null && net <= 0 && <span aria-hidden="true">▼ </span>}
+              {trails && <span aria-hidden="true">▼ </span>}
               {delta(gain(series))}
             </span>
           </>
         )}
       </span>
       <Track lens={lens} scale={scale} series={series} control={control} tone={tone} net={net} />
-      {lens === 'checkpoints' && (
-        <span className={`mt-1 block text-[11px] ${MUTE}`}>
-          {value(series.m0)} · {value(series.m3)} · {value(series.m6)}
-          {legs && (
-            <span className="block">
-              {delta(legs.first)} then{' '}
-              <span className="font-semibold" style={{ color: legs.stalled ? TRAILS : undefined }}>
-                {legs.stalled && <span aria-hidden="true">▼ </span>}
-                {delta(legs.second)}
-                {legs.stalled && <span className="sr-only"> stalled after training</span>}
-              </span>
-            </span>
-          )}
-        </span>
-      )}
+      <span
+        id={tip}
+        role="tooltip"
+        className="pointer-events-none invisible absolute inset-x-0 bottom-full z-20 mb-1 rounded-lg border border-[#E3DDD0] bg-[#FCFBF8] p-2 text-xs shadow-lg group-hover:visible group-focus-visible:visible"
+      >
+        {(
+          [
+            ['M0 Start', series.m0],
+            ['M3 Midline', series.m3],
+            ['M6 Endline', series.m6],
+            ['Control M6', unit.control[index].m6],
+          ] as const
+        ).map(([label, v]) => (
+          <span key={label} className="flex justify-between gap-3">
+            <span className={MUTE}>{label}</span>
+            <span className="font-semibold">{value(v)}</span>
+          </span>
+        ))}
+      </span>
     </span>
   );
 };
@@ -205,10 +234,10 @@ export const Matrix: React.FC<{
   });
 
   const heads: { key: SortKey; label: string; width: string }[] = [
-    { key: 'name', label: 'NGO partner & area', width: '23%' },
+    { key: 'name', label: 'NGO partner & area', width: '21%' },
     ...verticals.map((v, i) => ({ key: `v${i}` as SortKey, label: v.title, width: '18%' })),
     { key: 'cost', label: 'Cost / success', width: '10%' },
-    { key: 'follow', label: 'Follow-up %', width: '13%' },
+    { key: 'follow', label: 'Follow-up %', width: '9%' },
   ];
   const toggleSort = (key: SortKey) => onSort({ key, down: sort?.key === key ? !sort.down : key !== 'name' && key !== 'cost' });
 
@@ -233,6 +262,7 @@ export const Matrix: React.FC<{
           <span className="block font-semibold">{isBranch ? unit.place : unit.name}</span>
           <span className={`flex flex-wrap items-center gap-x-1.5 text-[11px] ${MUTE}`}>
             <span className="rounded-full border border-[#E3DDD0] px-1.5">{unit.area}</span>
+            {unit.onHold && <span className="rounded-full bg-[#FDF4E3] px-1.5 font-semibold text-[#92540B]">Audit hold</span>}
             {unit.women.toLocaleString('en-IN')} women
           </span>
         </span>
@@ -268,15 +298,18 @@ export const Matrix: React.FC<{
       ) : (
         <span>{unit.followUp.toFixed(1)}%</span>
       )}
-      <button
-        type="button"
-        onClick={() => onReview(unit.id)}
-        aria-label={`Review ${unit.name}`}
-        className={`${PRESS} min-h-6 whitespace-nowrap rounded text-xs font-semibold text-[#0B4A7D] hover:underline pointer-coarse:min-h-11`}
-      >
-        Review →
-      </button>
     </span>
+  );
+
+  const review = (unit: Unit) => (
+    <button
+      type="button"
+      onClick={() => onReview(unit.id)}
+      aria-label={`Review ${unit.name}`}
+      className={`${PRESS} min-h-6 whitespace-nowrap rounded text-xs font-semibold text-[#0B4A7D] hover:underline pointer-coarse:min-h-11`}
+    >
+      Review →
+    </button>
   );
 
   const cell = (unit: Unit, i: number) => (
@@ -310,6 +343,9 @@ export const Matrix: React.FC<{
                 )}
               </th>
             ))}
+            <th scope="col" style={{ width: '6%' }} className="px-1">
+              <span className="sr-only">Review</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -325,6 +361,7 @@ export const Matrix: React.FC<{
               ))}
               <td className="px-2.5 py-2 text-right align-top tabular-nums">{cost(unit)}</td>
               <td className="px-2.5 py-2 text-right align-top tabular-nums">{follow(unit)}</td>
+              <td className="px-1 py-2 text-right align-top">{review(unit)}</td>
             </tr>
           ))}
         </tbody>
@@ -346,6 +383,7 @@ export const Matrix: React.FC<{
                 {cost(unit)}
               </span>
               {follow(unit)}
+              {review(unit)}
             </div>
           </li>
         ))}
@@ -361,14 +399,14 @@ export const MatrixLegend: React.FC<{ lens: Lens }> = ({ lens }) => {
       {label}
     </span>
   );
-  const square = (color: string) => <span className="block h-2.5 w-2.5 rounded-sm" style={{ background: color }} />;
+  const dot = (color: string) => <span className="block h-[9px] w-[9px] rounded-full" style={{ background: color }} />;
   return (
     <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] ${MUTE}`}>
-      {lens !== 'net' && item(<span className="block h-2.5 w-2.5 rounded-full border-2" style={{ borderColor: STONE }} />, 'M0 start')}
-      {item(square(BEATS), 'Gain beats control')}
-      {item(square(LOW), 'Follow-up below 80%')}
-      {item(<span style={{ color: TRAILS }}>▼</span>, 'Gain trails control')}
-      {lens !== 'net' && item(<span className="block h-3 border-l border-dashed border-[#181D24]" />, 'Control group’s level')}
+      {lens !== 'net' && item(<span className="block h-[9px] w-[9px] rounded-full border-2" style={{ borderColor: STONE }} />, 'M0 start')}
+      {item(dot(BEATS), 'Beats control')}
+      {item(dot(LOW), 'Trails, <80% follow-up or audit hold')}
+      {lens !== 'net' && item(<span className="block h-3 border-l border-dashed border-[#181D24]" />, 'Control')}
+      {lens === 'checkpoints' && <span>Light = M0→M3 · Bold = M3→M6</span>}
     </div>
   );
 };

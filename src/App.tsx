@@ -68,7 +68,7 @@ const PILLARS: PillarNav[] = [
   { id: 'pulse',       label: 'Pulse',               icon: LayoutDashboard, defaultScreen: 'geographic' },
   { id: 'programmes',  label: 'Programmes',          icon: FolderKanban,    defaultScreen: 'income' },
   { id: 'ngo',         label: 'NGO Partners',        icon: Building2,       defaultScreen: 'ngo' },
-  { id: 'operations',  label: 'Audit & Payments',  icon: ShieldCheck,     defaultScreen: 'operations' },
+  { id: 'operations',  label: 'NGO Health & Trust',  icon: ShieldCheck,     defaultScreen: 'operations' },
 ];
 
 const PROGRAMME_TABS: { id: ScreenId; label: string }[] = [
@@ -91,9 +91,9 @@ const SEARCHABLE_ITEMS: { id: ScreenId; label: string; pillar: string }[] = [
   { id: 'digital', label: 'Financial and digital', pillar: 'Programmes' },
   { id: 'prepost', label: 'Before and after', pillar: 'Programmes' },
   { id: 'ngo', label: 'NGO partners', pillar: 'NGO Partners' },
-  { id: 'operations', label: 'Flags and payments', pillar: 'Audit & Payments' },
-  { id: 'training', label: 'Training', pillar: 'Audit & Payments' },
-  { id: 'baseline', label: 'Intake baseline', pillar: 'Audit & Payments' },
+  { id: 'operations', label: 'Flags and payments', pillar: 'NGO Health & Trust' },
+  { id: 'training', label: 'Training', pillar: 'NGO Health & Trust' },
+  { id: 'baseline', label: 'Intake baseline', pillar: 'NGO Health & Trust' },
 ];
 
 function getActivePillar(screenId: ScreenId): PillarId {
@@ -698,13 +698,10 @@ function AppShell() {
             <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
               {perspective === 'funder' && (
                 <>
-                  {/* Data Date & Simulated Tag (replaces FY dropdown) */}
+                  {/* Data date (replaces FY dropdown) */}
                   <div className="hidden sm:flex items-center gap-2 text-xs">
                     <span className="text-[#48443D] font-medium tabular-nums whitespace-nowrap">
                       {asOfLabel}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-md border border-[#E5DFD3] bg-[#EFECE4] text-[11px] font-semibold text-[#48443D] whitespace-nowrap">
-                      Simulated data
                     </span>
                   </div>
 
@@ -743,9 +740,6 @@ function AppShell() {
                 <div className="flex items-center gap-2">
                   <div className="hidden sm:flex items-center gap-2 text-xs">
                     <span className="text-[#48443D] font-medium tabular-nums">{asOfLabel}</span>
-                    <span className="px-2 py-0.5 rounded-md border border-[#E5DFD3] bg-[#EFECE4] text-[11px] font-semibold text-[#48443D]">
-                      Simulated data
-                    </span>
                   </div>
                   <span className="text-[10px] sm:text-[11px] font-semibold text-[#2E6B4E] bg-[#E8F3EC] border border-[#2E6B4E]/20 px-2 sm:px-2.5 py-1 rounded-lg flex items-center gap-1">
                     <CheckCircle2 size={12} /> <span className="hidden sm:inline">Synced to </span>Bajaj
@@ -764,13 +758,10 @@ function AppShell() {
             </div>
           </header>
 
-          {/* Mobile Data Metadata Bar (keeps Simulated data & Data as of visible at 390px without crowding top bar) */}
+          {/* Mobile Data Metadata Bar (keeps Data as of visible at 390px without crowding the top bar) */}
           {perspective === 'funder' && (
             <div className="sm:hidden border-b border-[#E5DFD3] bg-[#F7F4ED] px-3 py-1.5 flex items-center justify-between text-[11px]">
               <span className="text-[#48443D] font-medium tabular-nums">{asOfLabel}</span>
-              <span className="px-2 py-0.5 rounded border border-[#E5DFD3] bg-[#EFECE4] text-[10px] font-semibold text-[#48443D]">
-                Simulated data
-              </span>
             </div>
           )}
 
