@@ -21,7 +21,9 @@ import { CENTRES, type TrancheRecord } from '../../data/reference';
 import { useFilters } from '../../state/filters';
 import { STATE_LABELS, formatCount, formatInrShort, formatMetricResult, formatPct } from '../../pages/pulse/format';
 import { DEFINITIONS, InfoButton } from '../programmes/parts';
-import { FlagTable } from './FlagTable';
+import { useEntities } from './useEntities';
+import { VerticalSection } from './VerticalSection';
+import { verticalsFor } from './verticals';
 import { type PartnerColumn, PartnerTable } from './PartnerTable';
 import { FlagCell, MARK, type Row, SECONDARY, Section, Sub } from './shared';
 
@@ -82,12 +84,16 @@ export const NgoView: React.FC<{
   women: Woman[];
   /** This NGO's total row, then its district rows when it has more than one. */
   rows: Row[];
+  /** All NGOs, the reference every chart is read against. */
+  reference: Row;
   successAll: MetricResult;
   flags: AttentionFlag[];
   tranches: TrancheRecord[];
-}> = ({ partnerId, programme, women, rows, successAll, flags, tranches }) => {
+}> = ({ partnerId, programme, women, rows, successAll, flags, tranches, reference }) => {
   const { openIn } = useFilters();
   const name = PARTNERS[partnerId].displayName;
+  const groups = useMemo(() => [{ key: 'all', rows: [reference] }, { key: partnerId, rows }], [reference, partnerId, rows]);
+  const { all, entities } = useEntities(women, programme, groups);
 
   const { places, scopes } = useMemo(() => {
     const own = filterWomen(women, rows[0].filters);
@@ -197,7 +203,19 @@ export const NgoView: React.FC<{
 
   return (
     <>
-      <Section id="centres" startsOpen title="Districts and centres" legend={<span>Success against all NGOs</span>}>
+      {all &&
+        verticalsFor(programme).map((vertical) => (
+          <VerticalSection
+            key={vertical.id}
+            vertical={vertical}
+            startsOpen={vertical.id === 'earnings'}
+            shown={entities.slice(0, 4)}
+            all={all.figures}
+            comparison={all.comparison}
+          />
+        ))}
+
+      <Section id="centres" title="Districts and centres" legend={<span>Success against all NGOs</span>}>
         <PartnerTable
           caption={`${name} by district and centre`}
           testId="centre-table"
@@ -248,9 +266,6 @@ export const NgoView: React.FC<{
         </Section>
       </div>
 
-      <Section id="ngo-flags" title="Open flags" legend={<span>{formatCount(flags.length)} open</span>}>
-        <FlagTable flags={flags} />
-      </Section>
 
       <Section
         id="tranches"

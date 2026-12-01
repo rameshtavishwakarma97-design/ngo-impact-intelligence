@@ -4,8 +4,9 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { formatInrExact, formatPct } from '../../pages/pulse/format';
-import { type Entity, formatResult, numberOf } from './compareData';
-import { colourOf } from './pickMarks';
+import { colourOf, shapePath } from './pickMarks';
+import type { Entity } from './useEntities';
+import { formatResult, numberOf } from './verticals';
 
 const HEIGHT = 380;
 const PAD = { left: 46, right: 16, top: 16, bottom: 40 };
@@ -23,13 +24,6 @@ function useWidth() {
   return { ref, width };
 }
 
-const Shape: React.FC<{ slot: number | null; x: number; y: number }> = ({ slot, x, y }) => {
-  const paint = { fill: colourOf(slot), stroke: 'var(--surface-card)', strokeWidth: 2 };
-  if (slot === 1) return <rect x={x - 7} y={y - 7} width={14} height={14} {...paint} />;
-  if (slot === 2) return <path d={`M${x} ${y - 9}L${x + 9} ${y}L${x} ${y + 9}L${x - 9} ${y}Z`} {...paint} />;
-  return <circle cx={x} cy={y} r={8} {...paint} />;
-};
-
 type Box = [number, number, number, number];
 const overlaps = (a: Box, b: Box) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
 
@@ -37,23 +31,23 @@ export const PriceResultChart: React.FC<{
   grants: Entity[];
   all: Entity;
   isMicro: boolean;
-  slotFor: (grant: Entity) => number | null;
+  isShown: (grant: Entity) => boolean;
   onToggle: (key: string) => void;
-}> = ({ grants, all, isMicro, slotFor, onToggle }) => {
+}> = ({ grants, all, isMicro, isShown, onToggle }) => {
   const { ref, width } = useWidth();
 
   const points = grants.flatMap((e) => {
-    const price = numberOf(e.values.price.to);
-    const success = numberOf(e.values.success.to);
+    const price = numberOf(e.row.figures.pricePerWoman);
+    const success = numberOf(e.row.figures.success);
     return price !== null && success !== null ? [{ e, price, success }] : [];
   });
   const missing = grants.filter((e) => !points.some((p) => p.e === e));
-  const allPrice = numberOf(all.values.price.to);
-  const allSuccess = numberOf(all.values.success.to);
-  const allCost = numberOf(all.values.cost.to);
+  const allPrice = numberOf(all.row.figures.pricePerWoman);
+  const allSuccess = numberOf(all.row.figures.success);
+  const allCost = numberOf(all.row.figures.cost);
 
   const reason = (e: Entity) => {
-    const failed = e.values.price.to.status !== 'ok' ? e.values.price.to : e.values.success.to;
+    const failed = e.row.figures.pricePerWoman.status !== 'ok' ? e.row.figures.pricePerWoman : e.row.figures.success;
     return formatResult(failed, 'pct');
   };
 
@@ -160,21 +154,21 @@ export const PriceResultChart: React.FC<{
         </g>
         {/* picked points are drawn last, on top */}
         {[...points]
-          .sort((a, b) => Number(slotFor(a.e) !== null) - Number(slotFor(b.e) !== null))
+          .sort((a, b) => Number(isShown(a.e)) - Number(isShown(b.e)))
           .map(({ e, price, success }) => {
-            const slot = slotFor(e);
+            const on = isShown(e);
             const x = X(price);
             const y = Y(success);
             const flags = e.row.flags.length;
             const text = `${e.label}${flags ? ` ▲${flags}` : ''}`;
-            const spot = !narrow || slot !== null ? place(x, y, text) : null;
-            const summary = `${e.label}: price ${formatInrExact(price)}, success ${formatPct(success)}, cost per success ${formatResult(e.values.cost.to, 'inr')}, ${flags} open flags`;
+            const spot = !narrow || on ? place(x, y, text) : null;
+            const summary = `${e.label}: price ${formatInrExact(price)}, success ${formatPct(success)}, cost per success ${formatResult(e.row.figures.cost, 'inr')}, ${flags} open flags`;
             return (
               <g
                 key={e.key}
                 role="button"
                 tabIndex={0}
-                aria-pressed={slot !== null}
+                aria-pressed={on}
                 aria-label={summary}
                 className="cursor-pointer focus:outline-none [&:focus-visible>circle:first-of-type]:stroke-[var(--accent)]"
                 onClick={() => onToggle(e.key)}
@@ -186,14 +180,15 @@ export const PriceResultChart: React.FC<{
               >
                 <title>{summary}</title>
                 <circle cx={x} cy={y} r={16} fill="transparent" strokeWidth={2} />
-                <Shape slot={slot} x={x} y={y} />
+                {on && <circle cx={x} cy={y} r={13} fill="none" stroke={colourOf(e.slot)} strokeWidth={1.5} />}
+                <path d={shapePath(e.slot, x, y, 7)} fill={colourOf(e.slot)} stroke="var(--surface-card)" strokeWidth={2} />
                 {spot && (
                   <text
                     x={spot.x}
                     y={spot.y}
                     textAnchor={spot.anchor as 'start' | 'middle' | 'end'}
-                    className={`text-xs ${slot !== null ? 'font-semibold' : ''}`}
-                    fill={slot !== null ? colourOf(slot) : 'var(--text-secondary)'}
+                    className={`text-xs ${on ? 'font-semibold' : ''}`}
+                    fill={on ? colourOf(e.slot) : 'var(--text-secondary)'}
                   >
                     {text}
                   </text>

@@ -17,7 +17,6 @@ import { CompareView } from '../components/partners/CompareView';
 import { BeforeAfterBlock } from '../components/partners/BeforeAfterBlock';
 import { type PartnerColumn, PartnerTable } from '../components/partners/PartnerTable';
 import { DeliveryBlock } from '../components/partners/DeliveryBlock';
-import { FlagTable } from '../components/partners/FlagTable';
 import { NgoView } from '../components/partners/NgoView';
 import { FlagCell, Key, MARK, NameCell, OpenNgo, type Row, SECONDARY, Section, Sub } from '../components/partners/shared';
 import { SharedFilters } from '../components/programmes/SharedFilters';
@@ -306,6 +305,7 @@ export const NGOPerformance: React.FC = () => {
             programme={programme}
             women={women ?? []}
             rows={opened.rows}
+            reference={reference}
             successAll={all.success}
             flags={openFlags.filter((f) => f.partnerId === openId)}
             tranches={ledger.tranches.filter(
@@ -321,10 +321,11 @@ export const NGOPerformance: React.FC = () => {
               <nav aria-label="Jump to" className="hidden lg:flex flex-wrap items-center gap-x-4 text-xs">
                 <span className={SECONDARY}>Jump to</span>
                 {[
+                  ['scorecard', 'At a glance'],
+                  ['earnings', isMicro ? 'Earnings' : 'Reading'],
+                  ['enterprise', isMicro ? 'Enterprise' : 'Household'],
+                  ['financial', 'Financial and digital'],
                   ['price-result', 'Price against result'],
-                  ['one-measure', 'One measure'],
-                  ['every-measure', 'Every measure'],
-                  ['open-flags', 'Flags'],
                   ['exact', 'Exact figures'],
                 ].map(([id, label]) => (
                   // Buttons, not #links: the URL hash is read as the screen name
@@ -341,15 +342,7 @@ export const NGOPerformance: React.FC = () => {
                   </button>
                 ))}
               </nav>
-              <CompareView programme={programme} groups={allGroups} reference={reference} />
-              <Section
-                id="open-flags"
-                startsOpen
-                title="Open flags"
-                legend={<span>{formatCount(openFlags.length)} across all NGOs shown</span>}
-              >
-                <FlagTable flags={openFlags} withNgo />
-              </Section>
+              <CompareView women={women ?? []} programme={programme} groups={allGroups} />
               <button
                 id="exact"
                 type="button"

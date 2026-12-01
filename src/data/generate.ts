@@ -19,6 +19,7 @@ import {
   BLOCKS,
   type CentreRecord,
 } from './reference';
+import { addExtraAnswers } from './comparison';
 
 export type AgeBand = '18-25' | '26-35' | '36-45' | '46+';
 
@@ -37,6 +38,11 @@ export interface Round {
   managesHouseholdMoney: boolean;
   hasBankAccount: boolean;
   hasFormalCredit: boolean;
+  // Mock answers, not collected yet (see comparison.ts). Count of UPI payments in 30
+  // days from payment messages; null where the woman did not agree to share it.
+  upiTxns30d?: number | null;
+  canCover3000?: boolean;
+  keepsRecords?: boolean;
 }
 
 export interface Woman {
@@ -679,5 +685,6 @@ export function generateWomen(seed: number = SEED): Woman[] {
     districtCounters[distKey] = seq;
   }
 
+  addExtraAnswers(women, seed); // its own random stream, so nothing above changes
   return women;
 }
