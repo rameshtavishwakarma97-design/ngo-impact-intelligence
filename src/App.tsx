@@ -306,6 +306,11 @@ function AppShell() {
                   </div>
                 );
               })()}
+              <p data-testid="sim-notice" className="mt-3 text-center text-[10px] font-semibold leading-tight text-[#48443D]">
+                Simulated
+                <br />
+                data
+              </p>
             </div>
           ) : (
             <>
@@ -572,6 +577,11 @@ function AppShell() {
             </div>
           </div>
 
+          {/* Every figure in this app is simulated; say so wherever the sidebar is open */}
+          <div className="flex-shrink-0">
+          <p data-testid="sim-notice" className="border-t border-[#E2DDD2] px-3.5 py-1.5 text-[11px] font-semibold text-[#48443D]">
+            Simulated data
+          </p>
           {/* Footer: User Profile with Theme Toggle Button */}
           <div className="p-3.5 pb-4 border-t border-[#E2DDD2] flex items-center justify-between bg-[#EFECE4] flex-shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -597,6 +607,7 @@ function AppShell() {
             >
               {theme === 'dark' ? <Sun size={14} strokeWidth={1.5} /> : <Moon size={14} strokeWidth={1.5} />}
             </button>
+          </div>
           </div>
             </>
           )}
@@ -807,6 +818,12 @@ function AppShell() {
             <Suspense fallback={<LoadingFallback />}>
               {renderPage()}
             </Suspense>
+            {/* The same notice under the page when the sidebar is closed or a drawer */}
+            {(isMobile || !sidebarOpen) && (
+              <p data-testid="sim-notice" className="mt-6 text-center text-[11px] font-semibold text-[#48443D]">
+                Simulated data
+              </p>
+            )}
           </main>
         </div>
 
