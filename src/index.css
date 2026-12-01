@@ -63,6 +63,9 @@
 
 :root,
 [data-theme="dark"] {
+  --pick-1: #4a86e8;
+  --pick-2: #c94fb5;
+  --pick-3: #12936f;
   --bg-page: #0B0D14;
   --bg-sidebar: #07090E;
   --surface-card: #131722;
@@ -151,6 +154,9 @@ input[type="range"]::-moz-range-thumb {
 }
 
 [data-theme="light"] {
+  --pick-1: #1d4ed8;
+  --pick-2: #c026a3;
+  --pick-3: #0f8a6d;
   /* Canonical Semantic Tokens (Bajaj Institutional Trust & Botanical Moss) */
   --canvas-khadi: #F6F3EC;
   --surface-ivory: #FCFBF8;

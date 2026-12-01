@@ -3,34 +3,17 @@
 import React, { useContext, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import type { PartnerId } from '../../data/config';
-import type { Woman } from '../../data/generate';
-import { type AttentionFlag, type GrantFigures, type PulseFilters, filterWomen, rollupFlagsForScope } from '../../data/metrics';
+import { type AttentionFlag, rollupFlagsForScope } from '../../data/metrics';
 
-export interface Row {
-  key: string;
-  name: string;
-  detail?: string;
-  level: 'reference' | 'total' | 'sub';
-  partnerId: PartnerId | null;
-  /** The filters that pick out this row's women. */
-  filters: PulseFilters;
-  figures: GrantFigures;
-  flags: AttentionFlag[];
-}
 
 export const MARK = {
   red: { symbol: '▲', className: 'bg-[var(--red-subtle)] text-[var(--red)]' },
   amber: { symbol: '●', className: 'bg-[var(--gold-subtle)] text-[var(--gold)]' },
 } as const;
 
-// Keyed by the row's filter object, which is new on every change of filters.
-const cache = new WeakMap<PulseFilters, Woman[]>();
-
-export function womenOf(women: Woman[], row: Row): Woman[] {
-  let own = cache.get(row.filters);
-  if (!own) cache.set(row.filters, (own = filterWomen(women, row.filters)));
-  return own;
-}
+import type { Row } from './rows';
+export type { Row };
+export { womenOf } from './rows';
 
 export const SECONDARY = 'text-[var(--text-secondary)]';
 
@@ -84,7 +67,7 @@ export const Section: React.FC<{
   return (
     <section
       aria-labelledby={id}
-      className="scroll-mt-16 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-4 sm:p-5 space-y-3"
+      className="scroll-mt-16 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-card)] p-4 sm:p-5 space-y-3 text-[var(--text-primary)]"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <h2 id={id} className="scroll-mt-20 font-narrative text-xl font-normal">

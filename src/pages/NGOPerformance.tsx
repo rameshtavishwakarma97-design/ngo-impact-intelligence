@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { PARTNERS } from '../data/config';
 import {
   type GrantFigures,
@@ -12,6 +13,7 @@ import {
   stripPlaceFromFilters,
 } from '../data/metrics';
 import { CENTRES } from '../data/reference';
+import { CompareView } from '../components/partners/CompareView';
 import { BeforeAfterBlock } from '../components/partners/BeforeAfterBlock';
 import { type PartnerColumn, PartnerTable } from '../components/partners/PartnerTable';
 import { DeliveryBlock } from '../components/partners/DeliveryBlock';
@@ -93,6 +95,8 @@ export const NGOPerformance: React.FC = () => {
   const { programme, isMicro } = data;
   const filters = useMemo(() => ({ ...pulseFilters, programme }), [pulseFilters, programme]);
 
+  const [showTables, setShowTables] = useState(false);
+
   const { groups, all } = useMemo(
     () => ({
       groups: getPartnerGrantGroups(women ?? [], ledger.grants, filters, programme),
@@ -115,7 +119,7 @@ export const NGOPerformance: React.FC = () => {
     return rollupFlagsForScope(flags, resolvedPlace).flags;
   }, [women, ledger, filters, programme, resolvedPlace]);
 
-  const rowGroups = groups.map(({ partnerId, total, districts }) => {
+  const rowGroups = useMemo(() => groups.map(({ partnerId, total, districts }) => {
     const name = PARTNERS[partnerId].displayName;
     const own = openFlags.filter((f) => f.partnerId === partnerId);
     const single = districts.length === 1;
@@ -126,6 +130,7 @@ export const NGOPerformance: React.FC = () => {
         detail: single ? districts[0].districtName : `${districts.length} districts`,
         level: 'total',
         partnerId,
+        districtId: single ? districts[0].districtId : undefined,
         filters: { ...filters, partnerIds: [partnerId] },
         figures: total,
         flags: own,
@@ -139,6 +144,7 @@ export const NGOPerformance: React.FC = () => {
               detail: name,
               level: 'sub',
               partnerId,
+              districtId: d.districtId,
               filters: { ...filters, partnerIds: [partnerId], district: d.districtId },
               figures: d.figures,
               flags: own.filter((f) => f.districtId === d.districtId),
@@ -146,7 +152,7 @@ export const NGOPerformance: React.FC = () => {
           )),
     ];
     return { key: partnerId, rows };
-  });
+  }), [groups, openFlags, filters]);
 
   const rows = rowGroups.flatMap((g) => g.rows);
   const maxOf = (pick: (f: GrantFigures) => MetricResult) =>
@@ -154,7 +160,7 @@ export const NGOPerformance: React.FC = () => {
   const priceMax = maxOf((f) => f.pricePerWoman);
   const costMax = maxOf((f) => f.cost);
 
-  const reference: Row = {
+  const reference = useMemo<Row>(() => ({
     key: 'all',
     name: 'All NGOs',
     detail: isMicro ? 'Micro-skilling, every place' : 'Literacy, every place',
@@ -163,9 +169,9 @@ export const NGOPerformance: React.FC = () => {
     filters: comparisonFilters(filters),
     figures: all,
     flags: [],
-  };
+  }), [all, filters, isMicro]);
 
-  const allGroups = [{ key: 'all', rows: [reference] }, ...rowGroups];
+  const allGroups = useMemo(() => [{ key: 'all', rows: [reference] }, ...rowGroups], [reference, rowGroups]);
 
   const columns: PartnerColumn<Row>[] = [
     {
@@ -252,8 +258,10 @@ export const NGOPerformance: React.FC = () => {
       </section>
 
       <OutcomeScreen title="NGO partners" data={data}>
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <nav aria-label="NGO shown" className="flex flex-wrap gap-1.5">
+        <OpenNgo.Provider value={openId ? null : openNgo}>
+          {opened && openId ? (
+            <>
+              <nav aria-label="NGO shown" className="flex flex-wrap gap-1.5">
           {[null, ...groups.map((g) => g.partnerId)].map((id) => (
             <button
               key={id ?? 'all'}
@@ -270,26 +278,6 @@ export const NGOPerformance: React.FC = () => {
             </button>
           ))}
         </nav>
-        <nav aria-label="Jump to" className="hidden lg:flex flex-wrap items-center gap-x-3 text-xs">
-          <span className={SECONDARY}>Jump to</span>
-          {(openId
-            ? [['centres', 'Centres'], ['stages', 'Stages'], ['ngo-flags', 'Flags'], ['tranches', 'Tranches']]
-            : [['grant-result', 'Grant'], ['before-after', 'Change'], ['delivery', 'Delivery'], ['open-flags', 'Flags']]
-          ).map(([id, label]) => (
-            // Buttons, not #links: the URL hash is read as the screen name
-            <button
-              key={id}
-              type="button"
-              onClick={() => document.getElementById(id)?.scrollIntoView({ block: 'start' })}
-              className="min-h-8 rounded font-semibold text-[var(--accent)] hover:underline cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-        </div>
-
-        <OpenNgo.Provider value={openId ? null : openNgo}>
         <Section
           id="grant-result"
           startsOpen
@@ -308,13 +296,11 @@ export const NGOPerformance: React.FC = () => {
             caption="Grant and result by NGO and district"
             testId="grant-table"
             columns={columns}
-            groups={openId ? allGroups.filter((g) => g.key === 'all' || g.key === openId) : allGroups}
+            groups={allGroups.filter((g) => g.key === 'all' || g.key === openId)}
             rowKey={(r) => r.key}
             isReference={(r) => r.level === 'reference'}
           />
         </Section>
-
-        {opened && openId ? (
           <NgoView
             partnerId={openId}
             programme={programme}
@@ -329,19 +315,82 @@ export const NGOPerformance: React.FC = () => {
                 (!resolvedPlace.districtId || t.districtId === resolvedPlace.districtId)
             )}
           />
-        ) : (
-          <>
-            <BeforeAfterBlock women={women ?? []} groups={allGroups} isMicro={isMicro} />
-            <DeliveryBlock women={women ?? []} groups={allGroups} isMicro={isMicro} />
-            <Section
-              id="open-flags"
-              title="Open flags"
-              legend={<span>{formatCount(openFlags.length)} across all NGOs shown</span>}
-            >
-              <FlagTable flags={openFlags} withNgo />
-            </Section>
-          </>
-        )}
+            </>
+          ) : (
+            <>
+              <nav aria-label="Jump to" className="hidden lg:flex flex-wrap items-center gap-x-4 text-xs">
+                <span className={SECONDARY}>Jump to</span>
+                {[
+                  ['price-result', 'Price against result'],
+                  ['one-measure', 'One measure'],
+                  ['every-measure', 'Every measure'],
+                  ['open-flags', 'Flags'],
+                  ['exact', 'Exact figures'],
+                ].map(([id, label]) => (
+                  // Buttons, not #links: the URL hash is read as the screen name
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      if (id === 'exact') setShowTables(true);
+                      document.getElementById(id)?.scrollIntoView({ block: 'start' });
+                    }}
+                    className="min-h-8 rounded font-semibold text-[var(--accent)] hover:underline cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </nav>
+              <CompareView women={women ?? []} programme={programme} groups={allGroups} reference={reference} />
+              <Section
+                id="open-flags"
+                startsOpen
+                title="Open flags"
+                legend={<span>{formatCount(openFlags.length)} across all NGOs shown</span>}
+              >
+                <FlagTable flags={openFlags} withNgo />
+              </Section>
+              <button
+                id="exact"
+                type="button"
+                aria-expanded={showTables}
+                onClick={() => setShowTables((v) => !v)}
+                className="scroll-mt-20 flex min-h-11 w-full items-center gap-2 rounded-2xl border border-dashed border-[var(--border-visible)] text-[var(--text-primary)] px-5 text-left font-narrative text-lg cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+              >
+                <ChevronRight size={18} aria-hidden="true" className={showTables ? 'rotate-90' : ''} />
+                Exact figures: the tables
+              </button>
+              {showTables && (
+                <>
+        <Section
+          id="grant-result"
+          startsOpen
+          title="Grant and result"
+          legend={
+            <>
+              <Key mark={<span className="block h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />} label="This row" />
+              <Key mark={<span className="block h-3 w-0.5 bg-[var(--text-secondary)]" />} label="All NGOs" />
+              <Key mark={<span className="text-[var(--red)]">▲</span>} label="Limit broken" />
+              <Key mark={<span className="text-[var(--gold)]">●</span>} label="Worth a look" />
+              <InfoButton label="Worth a look" lines={[DEFINITIONS.compared, 'Success more than 5 points below all NGOs, or cost per success more than 15% above it, is marked worth a look. Neither is a target.']} />
+            </>
+          }
+        >
+          <PartnerTable
+            caption="Grant and result by NGO and district"
+            testId="grant-table"
+            columns={columns}
+            groups={allGroups}
+            rowKey={(r) => r.key}
+            isReference={(r) => r.level === 'reference'}
+          />
+        </Section>
+                  <BeforeAfterBlock women={women ?? []} groups={allGroups} isMicro={isMicro} />
+                  <DeliveryBlock women={women ?? []} groups={allGroups} isMicro={isMicro} />
+                </>
+              )}
+            </>
+          )}
         </OpenNgo.Provider>
       </OutcomeScreen>
     </div>

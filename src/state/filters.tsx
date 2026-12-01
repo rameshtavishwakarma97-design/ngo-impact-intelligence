@@ -218,6 +218,9 @@ interface ParsedUrlState {
   filters: FilterState;
   /** The NGO opened on NGO Partners. */
   ngo?: PartnerId | null;
+  /** NGO Partners: the three comparison slots, and the measure on the one-measure chart. */
+  compare?: (string | null)[];
+  measure?: string | null;
 }
 
 const VALID_VIEWS = new Set<string>(['map', 'table', 'attention']);
@@ -274,6 +277,8 @@ export function parseUrlState(search: string, hash = ''): ParsedUrlState {
   return {
     screen,
     ngo,
+    compare: (params.get('cmp') ?? '').split(',').slice(0, 3).map((key) => key || null),
+    measure: params.get('measure'),
     place: resolvedPlace.raw,
     view,
     filters: {
@@ -301,6 +306,12 @@ export function serializeUrlState(state: ParsedUrlState): string {
   }
   if (state.screen === 'ngo' && state.ngo) {
     params.set('ngo', state.ngo);
+  }
+  if (state.screen === 'ngo' && state.compare?.some(Boolean)) {
+    params.set('cmp', state.compare.map((key) => key ?? '').join(','));
+  }
+  if (state.screen === 'ngo' && state.measure) {
+    params.set('measure', state.measure);
   }
   if (state.filters.programme !== 'all') {
     params.set('programme', state.filters.programme);
@@ -348,6 +359,10 @@ export interface FiltersContextValue {
   isLoadingWomen: boolean;
   ngo: PartnerId | null;
   openNgo: (partnerId: PartnerId | null) => void;
+  compare: (string | null)[];
+  setCompare: (compare: (string | null)[]) => void;
+  measure: string | null;
+  setMeasure: (measure: string) => void;
   /** Another tab, narrowed to one NGO and place, as a single history entry. */
   openIn: (screen: string, target: { partnerId: PartnerId; place: string | null; view?: PulseView }) => void;
 }
@@ -451,6 +466,15 @@ export const FiltersProvider: React.FC<{
     (partnerId: PartnerId | null) => {
       commitUrl({ ...urlStateRef.current, ngo: partnerId }, 'push');
     },
+    [commitUrl]
+  );
+
+  const setCompare = useCallback(
+    (compare: (string | null)[]) => commitUrl({ ...urlStateRef.current, compare }, 'replace'),
+    [commitUrl]
+  );
+  const setMeasure = useCallback(
+    (measure: string) => commitUrl({ ...urlStateRef.current, measure }, 'replace'),
     [commitUrl]
   );
 
@@ -572,6 +596,10 @@ export const FiltersProvider: React.FC<{
     ngo: urlState.ngo ?? null,
     openNgo,
     openIn,
+    compare: urlState.compare ?? [],
+    setCompare,
+    measure: urlState.measure ?? null,
+    setMeasure,
     place: urlState.place,
     view: activeView,
     setView,

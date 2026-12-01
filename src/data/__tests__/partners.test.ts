@@ -14,7 +14,7 @@ import {
 } from '../metrics';
 import { GRANTS } from '../reference';
 import { buildAreaModel } from '../../pages/pulse/pulseAreas';
-import { resolvePlace } from '../../state/filters';
+import { parseUrlState, resolvePlace, serializeUrlState } from '../../state/filters';
 
 const WOMEN: Woman[] = generateWomen(SEED);
 
@@ -81,5 +81,13 @@ describe('Warnings compare against all partners', () => {
     expect(filtered.parentRow.costMsStatus.tone).toBe('amber');
     // flags still follow the partner filter
     expect(filtered.baselines.flags.every((f) => f.partnerId === 'magic-bus')).toBe(true);
+  });
+});
+
+describe('Comparison in the address', () => {
+  it('keeps the picked NGOs in their slots, and the measure', () => {
+    const state = parseUrlState('?screen=ngo&cmp=pratham,,magic-bus+mh%2Fthane&measure=cost');
+    expect(state.compare).toEqual(['pratham', null, 'magic-bus mh/thane']);
+    expect(parseUrlState(serializeUrlState(state))).toEqual(state);
   });
 });
