@@ -24,7 +24,7 @@ export function Segmented<T extends string>({
   shape?: keyof typeof SHAPE;
 }) {
   return (
-    <div role="group" aria-label={label} className={`${SHAPE[shape]} rounded-xl border border-[#E3DDD0] bg-[#F6F3EC] p-0.5`}>
+    <div role="group" aria-label={label} className={`${SHAPE[shape]} rounded-xl border border-[#DCE3E7] bg-[#F7F9FA] p-0.5`}>
       {options.map((o) => (
         <button
           key={o.id}
@@ -33,7 +33,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.id)}
           className={`${PRESS} min-h-8 shrink-0 rounded-[10px] px-2 text-xs font-semibold leading-tight pointer-coarse:min-h-11 sm:px-3 sm:whitespace-nowrap ${
             shape === 'scroll' ? 'whitespace-nowrap' : ''
-          } ${value === o.id ? 'bg-[#181D24] text-[#FCFBF8]' : 'text-[#5C574E]'}`}
+          } ${value === o.id ? 'bg-[#0B4A7D] text-white' : 'text-[#46565E]'}`}
         >
           {o.short ? (
             <>

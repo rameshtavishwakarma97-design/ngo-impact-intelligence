@@ -142,7 +142,7 @@ const MicroEarnings: React.FC<{ data: ProgrammeData }> = ({ data }) => {
                     <Dumbbell before={r.income.m0} after={r.income.m6} max={maxIncome} />
                   </div>
                 ) : (
-                  <span className="text-[#646058]">{formatValue(r.income.m6, 'inr')}</span>
+                  <span className="text-[#5D6B72]">{formatValue(r.income.m6, 'inr')}</span>
                 ),
             },
             { label: 'Change', align: 'right', render: (r) => formatChange(r.income.change, 'inr') },
@@ -205,7 +205,7 @@ const LiteracyReading: React.FC<{ data: ProgrammeData }> = ({ data }) => {
           info={[DEFINITIONS.successLiteracy]}
         >
           {outcomes.due === 0 ? (
-            <div className="py-6 text-center text-xs text-[#646058]">Follow-up not due</div>
+            <div className="py-6 text-center text-xs text-[#5D6B72]">Follow-up not due</div>
           ) : (
             <ShareBars
               testId="literacy-outcomes"

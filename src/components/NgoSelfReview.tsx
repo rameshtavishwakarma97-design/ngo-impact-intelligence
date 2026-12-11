@@ -7,17 +7,20 @@ import {
   type Comparison,
   type Programme,
   type Series,
+  type SubMetric,
   type Source,
   type Unit,
   type Vertical,
   VERTICALS,
   centresFor,
+  reviewUnit,
   formatDelta,
   formatValue,
   gain,
   latestOf,
   netLift,
 } from '../data/ngoComparisonData';
+import { useCompactLayout } from './useCompactLayout';
 import { BUTTON, OnePicker } from './NgoFilterBar';
 import { Segmented } from './NgoSegmented';
 import { CARD, PRESS } from './ngoStyles';
@@ -25,12 +28,12 @@ import { CARD, PRESS } from './ngoStyles';
 export type TimeLens = 'pair' | 'checkpoints';
 export type Reference = 'control' | 'portfolio';
 
-const BEFORE = '#D6D1C7';
+const BEFORE = '#C3CDD2';
 const BEATS = '#0B4A7D';
 const LOW = '#A86414';
 const TRAILS = '#B42318';
-const AVERAGE = '#5C574E';
-const MUTE = 'text-[#5C574E]';
+const AVERAGE = '#46565E';
+const MUTE = 'text-[#46565E]';
 
 const lowFollowUp = (unit: Unit) => unit.followUp !== null && unit.followUp < 80;
 
@@ -114,7 +117,7 @@ const Bars: React.FC<{
           <span />
           <span className={`relative h-[18px] ${room}`}>
             <span
-              className="absolute top-0 whitespace-nowrap rounded-full border border-[#E3DDD0] bg-[#FCFBF8] px-1.5 text-[10px] font-semibold leading-4 text-[#5C574E]"
+              className="absolute top-0 whitespace-nowrap rounded-full border border-[#DCE3E7] bg-[#FFFFFF] px-1.5 text-xs font-semibold leading-4 text-[#46565E]"
               style={{ left: share(line, max), transform: `translateX(-${Math.min(100, (line / max) * 100)}%)` }}
             >
               {mark!.label}
@@ -124,16 +127,16 @@ const Bars: React.FC<{
       )}
       {rows.map((row) => (
         <div key={row.label} className={`grid items-center gap-x-2 ${columns} ${thick ? 'py-1' : 'py-0.5'}`}>
-          <span className={`${thick ? 'text-xs font-medium' : 'text-[11px]'} ${MUTE}`}>{row.label}</span>
+          <span className={`${thick ? 'text-xs font-medium' : 'text-xs'} ${MUTE}`}>{row.label}</span>
           <span className={`relative block ${room} ${thick ? 'h-5' : 'h-3'}`}>
-            <span aria-hidden="true" className="absolute inset-0 rounded-sm bg-[#F6F3EC]" />
+            <span aria-hidden="true" className="absolute inset-0 rounded-sm bg-[#F7F9FA]" />
             {row.value !== null && (
               <span aria-hidden="true" className="absolute inset-y-0 left-0 rounded-sm" style={{ width: share(row.value, max), background: row.color }} />
             )}
             {line !== null && (
               <span
                 aria-hidden="true"
-                className={`absolute border-l-[1.5px] border-dashed border-[#181D24] ${thick ? '-inset-y-1' : '-inset-y-0.5'}`}
+                className={`absolute border-l-[1.5px] border-dashed border-[#1F3038] ${thick ? '-inset-y-1' : '-inset-y-0.5'}`}
                 style={{ left: share(line, max) }}
               />
             )}
@@ -147,14 +150,9 @@ const Bars: React.FC<{
   );
 };
 
-/** A measure's average over every NGO, weighted by women. */
-function averageOf(orgs: Unit[], index: number, id: string): number | null {
-  const have = orgs.flatMap((u) => {
-    const m = u.subs[index].find((x) => x.id === id);
-    return m && m.m6 !== null ? [{ value: m.m6, women: u.women }] : [];
-  });
-  const women = have.reduce((sum, x) => sum + x.women, 0);
-  return women ? have.reduce((sum, x) => sum + x.value * x.women, 0) / women : null;
+/** Pooled benchmark computed from all eligible women, never averages of percentages. */
+function averageOf(benchmark: SubMetric[][], index: number, id: string): number | null {
+  return benchmark[index].find((m) => m.id === id)?.m6 ?? null;
 }
 
 const Support: React.FC<{
@@ -169,7 +167,7 @@ const Support: React.FC<{
         <h3 className="text-xs font-semibold leading-4" style={{ fontFamily: 'var(--font-sans)' }}>
           {title}
         </h3>
-        <p className={`min-h-4 text-[11px] leading-4 ${MUTE}`}>{subtitle}</p>
+        <p className={`min-h-4 text-xs leading-4 ${MUTE}`}>{subtitle}</p>
       </div>
       <div className="shrink-0 text-right">{aside}</div>
     </div>
@@ -199,11 +197,11 @@ const MICRO_SUPPORT: { id: string; title: string; kind: Kind }[][] = [
   ],
 ];
 
-const SupportGrid: React.FC<{ programme: Programme; unit: Unit; index: number; orgs: Unit[]; tone: string }> = ({
+const SupportGrid: React.FC<{ programme: Programme; unit: Unit; index: number; benchmark: SubMetric[][]; tone: string }> = ({
   programme,
   unit,
   index,
-  orgs,
+  benchmark,
   tone,
 }) => {
   const subs = unit.subs[index];
@@ -219,7 +217,7 @@ const SupportGrid: React.FC<{ programme: Programme; unit: Unit; index: number; o
         // The drop-off pair is drawn from the unit's own two shares
         const m = subs.find((x) => x.id === id) ?? (kind === 'classes' ? { id, label: title, unit: '%' as const, m0: null, m6: null } : null);
         if (!m) return null;
-        const average = averageOf(orgs, index, id);
+        const average = averageOf(benchmark, index, id);
         // The average is named in the subtitle; the line alone marks it on the bar
         const tick = { value: average };
 
@@ -246,7 +244,7 @@ const SupportGrid: React.FC<{ programme: Programme; unit: Unit; index: number; o
               key={id}
               title={title}
               subtitle="Among women surveyed at 6 months"
-              aside={drop !== null && <span className="rounded-full bg-[#FCECEB] px-2 text-[11px] font-bold text-[#B42318]">{formatDelta(-drop, 'pct')}</span>}
+              aside={drop !== null && <span className="rounded-full bg-[#FCECEB] px-2 text-xs font-bold text-[#B42318]">{formatDelta(-drop, 'pct')}</span>}
             >
               <Bars
                 max={100}
@@ -265,7 +263,7 @@ const SupportGrid: React.FC<{ programme: Programme; unit: Unit; index: number; o
             key={id}
             title={title}
             subtitle={`All-NGO avg ${percent(average)}${kind === 'risk' ? ' · lower is better' : ''}`}
-            aside={worse && <span className="text-[11px] font-bold text-[#B42318]">▲ above avg</span>}
+            aside={worse && <span className="text-xs font-bold text-[#B42318]">▲ above avg</span>}
           >
             <Bars max={100} text={percent} mark={tick} rows={[{ label: 'Now', value: m.m6, color: kind === 'risk' ? (worse ? TRAILS : AVERAGE) : tone }]} />
           </Support>
@@ -283,8 +281,9 @@ const Band: React.FC<{
   lens: TimeLens;
   reference: Series;
   referenceName: string;
-  orgs: Unit[];
-}> = ({ programme, unit, index, vertical, lens, reference, referenceName, orgs }) => {
+  benchmark: SubMetric[][];
+  earningsScaleMax: number;
+}> = ({ programme, unit, index, vertical, lens, reference, referenceName, benchmark, earningsScaleMax }) => {
   const series = unit.series[index];
   const at = latestOf(series);
   const value = (v: number | null) => formatValue(v, vertical.format);
@@ -294,7 +293,7 @@ const Band: React.FC<{
   const tone = toneOf(unit, net, gap);
   const below = gap !== null && gap <= 0;
   const everything = [series.m0, series.m3, series.m6, reference[at]].filter((v): v is number => v !== null);
-  const max = vertical.format === 'inr' ? Math.ceil((Math.max(...everything, 1) * 1.12) / 500) * 500 : 100;
+  const max = vertical.format === 'inr' ? Math.max(earningsScaleMax, Math.ceil(Math.max(...everything, 1) * 1.12 / 500) * 500) : 100;
   const midline: BarRow = { label: 'Midline (M3)', value: series.m3, color: `${tone}99` };
   const rows: BarRow[] = [
     { label: 'Before (M0)', value: series.m0, color: BEFORE },
@@ -343,12 +342,13 @@ const Band: React.FC<{
               mark={{ value: reference[at], label: `${referenceName === 'control' ? 'Control' : 'All-NGO avg'}: ${value(reference[at])}` }}
             />
           )}
+          <p className={`mt-2 flex justify-between text-xs tabular-nums ${MUTE}`}><span>{value(0)}</span><span>{value(max)}</span></p>
           {legs && <p className={`mt-1 text-xs tabular-nums ${MUTE}`}>{legs}</p>}
-          {lens === 'checkpoints' && series.m3 === null && <p className={`mt-1 text-[11px] ${MUTE}`}>No 3-month figure is recorded here.</p>}
+          {lens === 'checkpoints' && series.m3 === null && <p className={`mt-1 text-xs ${MUTE}`}>No 3-month figure is recorded here.</p>}
         </div>
       </div>
-      <div className="border-t border-[#EEEAE0] pt-3">
-        <SupportGrid programme={programme} unit={unit} index={index} orgs={orgs} tone={tone} />
+      <div className="border-t border-[#ECF0F2] pt-3">
+        <SupportGrid programme={programme} unit={unit} index={index} benchmark={benchmark} tone={tone} />
       </div>
     </section>
   );
@@ -366,11 +366,14 @@ export const SelfReview: React.FC<{
   reference: Reference;
   onReference: (reference: Reference) => void;
 }> = ({ source, programme, data, unitId, onUnit, lens, onLens, reference, onReference }) => {
+  const compact = useCompactLayout();
+  const [controlsOpen, setControlsOpen] = useState(false);
+  const controlsId = useId();
   const [centresOpen, setCentresOpen] = useState(false);
   const centresId = useId();
   const branchesOf = (org: Unit) => data.branches.filter((b) => b.ngoId === org.ngoId);
-  const every = data.orgs.flatMap((org) => [org, ...branchesOf(org)]);
-  const unit = every.find((u) => u.id === unitId) ?? every[0];
+  const unit = reviewUnit(data, unitId);
+  if (!unit) return <p role="status">No women match these filters.</p>;
   const position = data.orgs.findIndex((o) => o.ngoId === unit.ngoId);
   const step = (by: number) => onUnit(data.orgs[(position + by + data.orgs.length) % data.orgs.length].id);
   const nameOf = (u: Unit) => (u.branchId ? u.short : branchesOf(u).length ? `${u.name} · All` : u.name);
@@ -405,7 +408,7 @@ export const SelfReview: React.FC<{
       unit.followUp === null ? (
         '—'
       ) : low ? (
-        <span className="rounded bg-[#FCECEB] px-1.5 py-0.5 text-[#B42318]">
+        <span key="follow-up-warning" className="rounded bg-[#FCECEB] px-1.5 py-0.5 text-[#B42318]">
           <span aria-hidden="true">▲ </span>
           {unit.followUp.toFixed(1)}%<span className="sr-only">, below 80%</span>
         </span>
@@ -421,11 +424,11 @@ export const SelfReview: React.FC<{
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <OnePicker options={options} value={unit.id} label={nameOf(unit)} onChange={onUnit} />
-            <button type="button" onClick={() => step(-1)} className={BUTTON}>
+            <button type="button" onClick={() => step(-1)} disabled={data.orgs.length < 2} className={`${BUTTON} disabled:opacity-40 disabled:cursor-default`}>
               <ChevronLeft size={14} aria-hidden="true" />
               Prev
             </button>
-            <button type="button" onClick={() => step(1)} className={BUTTON}>
+            <button type="button" onClick={() => step(1)} disabled={data.orgs.length < 2} className={`${BUTTON} disabled:opacity-40 disabled:cursor-default`}>
               Next
               <ChevronRight size={14} aria-hidden="true" />
             </button>
@@ -433,7 +436,8 @@ export const SelfReview: React.FC<{
               {position + 1} of {data.orgs.length}
             </span>
           </div>
-          <div className="flex w-full flex-wrap gap-2 sm:w-auto">
+          {compact && <button type="button" aria-controls={controlsId} aria-expanded={controlsOpen} onClick={() => setControlsOpen((v) => !v)} className={BUTTON}>Time & reference</button>}
+          <div id={controlsId} hidden={compact && !controlsOpen} className="flex w-full flex-wrap gap-2 sm:w-auto">
             <Segmented
               shape="two"
               label="Time lens"
@@ -456,7 +460,7 @@ export const SelfReview: React.FC<{
             />
           </div>
         </div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-1 border-t border-[#E3DDD0] pt-2 text-xs sm:flex sm:flex-wrap">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-1 border-t border-[#DCE3E7] pt-2 text-xs sm:flex sm:flex-wrap">
           {stats.map(([label, value]) => (
             <div key={label} className="flex items-baseline gap-1.5">
               <dt className={MUTE}>{label}</dt>
@@ -472,6 +476,7 @@ export const SelfReview: React.FC<{
         </dl>
       </div>
 
+      <p className={`text-xs ${MUTE}`}>Control: matched non-programme women. All-NGO reference: women in the same place, cohort and slices, across partners. UPI activity excludes missing activity records.</p>
       {verticals.map((vertical, index) => (
         <Band
           key={vertical.title}
@@ -482,7 +487,8 @@ export const SelfReview: React.FC<{
           lens={lens}
           reference={referenceSeries[index]}
           referenceName={reference === 'control' ? 'control' : 'all-NGO avg'}
-          orgs={data.orgs}
+          benchmark={data.portfolioSubs}
+          earningsScaleMax={data.earningsScaleMax}
         />
       ))}
 
@@ -502,7 +508,7 @@ export const SelfReview: React.FC<{
         <div id={centresId} className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${centresOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
           <div className="min-h-0 overflow-hidden" inert={!centresOpen}>
             <div className="px-4 pb-3">
-              <p className={`mb-1 text-[11px] ${MUTE}`}>Business and UPI figures are women followed up at 6 months; completion covers finished training.</p>
+              <p className={`mb-1 text-xs ${MUTE}`}>Business and UPI figures are women followed up at 6 months; completion covers finished training.</p>
               <table className="w-full text-[13px] tabular-nums">
                 <caption className="sr-only">Centres for {nameOf(unit)}</caption>
                 <thead className="hidden lg:table-header-group">
@@ -527,11 +533,11 @@ export const SelfReview: React.FC<{
                       ['Completion %', share(c.completionPct)],
                     ];
                     return (
-                      <tr key={c.id} className="grid grid-cols-2 gap-x-3 border-t border-[#E3DDD0] py-2 lg:table-row lg:py-0">
+                      <tr key={c.id} className="grid grid-cols-2 gap-x-3 border-t border-[#DCE3E7] py-2 lg:table-row lg:py-0">
                         <th scope="row" className="col-span-2 py-1 text-left font-semibold">
                           {c.centreName}
                           {c.openFlags > 0 && (
-                            <span className="ml-1.5 text-[11px] font-semibold text-[#B42318]">
+                            <span className="ml-1.5 text-xs font-semibold text-[#B42318]">
                               <span aria-hidden="true">▲ </span>
                               {c.openFlags} open flag{c.openFlags === 1 ? '' : 's'}
                             </span>
@@ -539,7 +545,7 @@ export const SelfReview: React.FC<{
                         </th>
                         {cells.map(([label, text], i) => (
                           <td key={label} className={`py-1 ${i === 0 ? 'lg:text-left' : 'lg:text-right'}`}>
-                            <span className={`block text-[11px] lg:hidden ${MUTE}`}>{label}</span>
+                            <span className={`block text-xs lg:hidden ${MUTE}`}>{label}</span>
                             {text}
                           </td>
                         ))}

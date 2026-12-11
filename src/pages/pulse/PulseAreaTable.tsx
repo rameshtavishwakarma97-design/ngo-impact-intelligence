@@ -84,8 +84,8 @@ const SortHeaderButton: React.FC<{
     <button
       type="button"
       onClick={() => onSort(colKey)}
-      className={`inline-flex items-center gap-1 font-semibold text-[11px] uppercase tracking-wider cursor-pointer hover:text-[#0B4A7D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D] rounded whitespace-nowrap ${
-        isActive ? 'text-[#0B4A7D]' : 'text-[#646058]'
+      className={`inline-flex items-center gap-1 font-semibold text-xs   cursor-pointer hover:text-[#0B4A7D]  focus-visible:ring-2 focus-visible:ring-[#0B4A7D] rounded whitespace-nowrap ${
+        isActive ? 'text-[#0B4A7D]' : 'text-[#5D6B72]'
       } ${alignRight ? 'justify-end ml-auto' : ''}`}
     >
       <span>{label}</span>
@@ -279,15 +279,15 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
     return (
       <div
         data-testid="pulse-empty-state"
-        className="border border-[#E5DFD3] rounded-xl bg-[#FCFBF8] py-12 px-6 text-center space-y-3"
+        className="border border-[#DCE3E7] rounded-xl bg-[#FFFFFF] py-12 px-6 text-center space-y-3"
       >
-        <div className="text-base font-medium text-[#181D24]">
+        <div className="text-base font-medium text-[#1F3038]">
           {STATE_LABELS.noWomenMatch}
         </div>
         <button
           type="button"
           onClick={resetFilters}
-          className="px-4 py-1.5 rounded-lg bg-[#0B4A7D] text-white text-xs font-semibold hover:bg-[#083A63] cursor-pointer"
+          className="px-4 py-1.5 rounded-lg bg-[#0B4A7D] text-white text-xs font-semibold hover:bg-[#083B64] cursor-pointer"
         >
           Reset
         </button>
@@ -303,7 +303,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
 
   const renderSuccessCell = (row: AreaSummaryRow, isParent: boolean) => {
     if (row.isUnreached) {
-      return <span className="text-[#646058]">{STATE_LABELS.noProgramme}</span>;
+      return <span className="text-[#5D6B72]">{STATE_LABELS.noProgramme}</span>;
     }
     const res = activeProgramme === 'micro-skilling' ? row.successMs : row.successLit;
     const st =
@@ -313,7 +313,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
 
     if (res.status !== 'ok' || res.value === null) {
       return (
-        <span className="text-[#646058]">
+        <span className="text-[#5D6B72]">
           {formatMetricResult(res, (v) => formatPct(v))}
         </span>
       );
@@ -329,7 +329,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
           <span>{formatPct(res.value)}</span>
         </span>
         {!isParent && vsParent !== null && (
-          <span className="text-[11px] text-[#646058]">{formatPtsDelta(vsParent)}</span>
+          <span className="text-xs text-[#5D6B72]">{formatPtsDelta(vsParent)}</span>
         )}
       </div>
     );
@@ -337,10 +337,10 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
 
   const renderCostCell = (row: AreaSummaryRow) => {
     if (areaModel.moneyUntracked || row.rowLevel === 'block' || row.rowLevel === 'centre') {
-      return <span className="text-[#646058]">{STATE_LABELS.notTracked}</span>;
+      return <span className="text-[#5D6B72]">{STATE_LABELS.notTracked}</span>;
     }
     if (row.isUnreached) {
-      return <span className="text-[#646058]">{STATE_LABELS.noProgramme}</span>;
+      return <span className="text-[#5D6B72]">{STATE_LABELS.noProgramme}</span>;
     }
     const res = activeProgramme === 'micro-skilling' ? row.costMs : row.costLit;
     const st =
@@ -348,7 +348,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
 
     if (res.status !== 'ok' || res.value === null) {
       return (
-        <span className="text-[#646058]">
+        <span className="text-[#5D6B72]">
           {formatMetricResult(res, formatInrExact)}
         </span>
       );
@@ -384,12 +384,12 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
       <React.Fragment key={row.id}>
         <tr
           data-testid={`area-row-${row.id}`}
-          className={`h-11 border-b border-[#E5DFD3] last:border-b-0 transition-colors ${
+          className={`h-11 border-b border-[#DCE3E7] last:border-b-0 transition-colors ${
             row.isUnreached
-              ? 'bg-[#F7F4ED]/65 hover:bg-[#F7F4ED]'
+              ? 'bg-[#F7F9FA]/65 hover:bg-[#F7F9FA]'
               : isExpandedChild
-              ? 'bg-[#FCFBF8]/60 hover:bg-[#F7F4ED]'
-              : 'hover:bg-[#F7F4ED]'
+              ? 'bg-[#FFFFFF]/60 hover:bg-[#F7F9FA]'
+              : 'hover:bg-[#F7F9FA]'
           }`}
         >
           {/* 1. Area (Pin checkbox + Expand chevron inside cell + Drill button) */}
@@ -398,11 +398,11 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
           >
             {row.isUnreached ? (
               <div className="flex items-center gap-2">
-                <span className="font-medium text-[#181D24]">{row.label}</span>
-                <span className="px-1.5 py-0.2 rounded bg-[#EFECE4] border border-[#D5CEC0] text-[10px] font-medium text-[#48443D]">
+                <span className="font-medium text-[#1F3038]">{row.label}</span>
+                <span className="px-1.5 py-0.2 rounded bg-[#ECF0F2] border border-[#C3CDD2] text-xs font-medium text-[#3A4A52]">
                   Estimate
                 </span>
-                <span className="text-[11px] text-[#646058] tabular-nums">
+                <span className="text-xs text-[#5D6B72] tabular-nums">
                   {formatCount(row.unreachedEstimate)} unreached
                 </span>
               </div>
@@ -415,7 +415,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                     disabled={disablePin}
                     aria-label={`Compare ${row.label}`}
                     onChange={() => togglePin(row.id)}
-                    className="rounded border-[#D5CEC0] text-[#0B4A7D] focus:ring-[#0B4A7D] cursor-pointer disabled:opacity-35 flex-shrink-0"
+                    className="rounded border-[#C3CDD2] text-[#0B4A7D] focus:ring-[#0B4A7D] cursor-pointer disabled:opacity-35 flex-shrink-0"
                   />
                 )}
                 {!isExpandedChild && row.hasExpandableChildren ? (
@@ -425,7 +425,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                     aria-expanded={isExpanded}
                     aria-label={isExpanded ? `Collapse ${row.label}` : `Expand ${row.label}`}
                     onClick={() => toggleExpand(row.id)}
-                    className="p-0.5 rounded text-[#646058] hover:text-[#181D24] hover:bg-[#EFECE3] cursor-pointer flex-shrink-0"
+                    className="p-0.5 rounded text-[#5D6B72] hover:text-[#1F3038] hover:bg-[#ECF0F2] cursor-pointer flex-shrink-0"
                   >
                     {isExpanded ? (
                       <ChevronDown size={13} aria-hidden="true" />
@@ -439,7 +439,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                 <button
                   type="button"
                   onClick={() => row.drillPlace && drillToPlace(row.drillPlace)}
-                  className="font-medium text-[#0B4A7D] hover:underline text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D] rounded"
+                  className="font-medium text-[#0B4A7D] hover:underline text-left cursor-pointer focus-visible:ring-2 focus-visible:ring-[#0B4A7D] rounded"
                   title={row.subLabel}
                 >
                   {row.label}
@@ -451,7 +451,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
           {/* 2. Flags */}
           <td className="px-3 text-right tabular-nums">
             {row.isUnreached ? (
-              <span className="text-[#646058]">—</span>
+              <span className="text-[#5D6B72]">—</span>
             ) : (
               <span className={getFlagBadgeClass(row.flagsRollup.status)}>
                 <span aria-hidden="true">{row.flagsRollup.symbol}</span>
@@ -465,7 +465,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
           </td>
 
           {/* 3. Women */}
-          <td className="px-3 text-right tabular-nums font-medium text-[#181D24]">
+          <td className="px-3 text-right tabular-nums font-medium text-[#1F3038]">
             {row.isUnreached ? '0' : formatCount(row.enrolled.value)}
           </td>
 
@@ -481,7 +481,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
             }
           >
             {row.isUnreached ? (
-              <span className="text-[#646058]">{STATE_LABELS.noProgramme}</span>
+              <span className="text-[#5D6B72]">{STATE_LABELS.noProgramme}</span>
             ) : (
               <span className={getStatusBadgeClass(row.completionStatus.tone)}>
                 {row.completionStatus.symbol && (
@@ -504,7 +504,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
             }
           >
             {row.isUnreached ? (
-              <span className="text-[#646058]">{STATE_LABELS.noProgramme}</span>
+              <span className="text-[#5D6B72]">{STATE_LABELS.noProgramme}</span>
             ) : (
               <span className={getStatusBadgeClass(row.coverageStatus.tone)}>
                 {row.coverageStatus.symbol && (
@@ -559,7 +559,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
           <div
             role="group"
             aria-label="Success and cost programme"
-            className="inline-flex items-center rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] p-0.5 text-xs"
+            className="inline-flex items-center rounded-lg border border-[#DCE3E7] bg-[#FFFFFF] p-0.5 text-xs"
           >
             <button
               type="button"
@@ -568,7 +568,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
               className={`px-2.5 py-1 rounded-md font-medium cursor-pointer transition-colors ${
                 activeProgramme === 'micro-skilling'
                   ? 'bg-[#0B4A7D] text-white'
-                  : 'text-[#48443D] hover:text-[#181D24]'
+                  : 'text-[#3A4A52] hover:text-[#1F3038]'
               }`}
             >
               Micro-skilling
@@ -580,7 +580,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
               className={`px-2.5 py-1 rounded-md font-medium cursor-pointer transition-colors ${
                 activeProgramme === 'literacy'
                   ? 'bg-[#0B4A7D] text-white'
-                  : 'text-[#48443D] hover:text-[#181D24]'
+                  : 'text-[#3A4A52] hover:text-[#1F3038]'
               }`}
             >
               Literacy
@@ -593,7 +593,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
           type="button"
           data-testid="export-csv"
           onClick={handleExportCsv}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] px-2.5 py-1 text-xs font-medium text-[#0B4A7D] hover:border-[#0B4A7D] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#C3CDD2] bg-transparent px-2.5 py-1 text-xs font-medium text-[#1F3038] hover:border-[#0B4A7D] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
         >
           <Download size={13} aria-hidden="true" />
           <span>Export CSV</span>
@@ -604,10 +604,10 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
       {pinnedComparisonRows.length > 0 && (
         <div
           data-testid="pinned-comparison-panel"
-          className="border border-[#E5DFD3] rounded-xl bg-[#FCFBF8] p-3.5 space-y-2.5"
+          className="border border-[#DCE3E7] rounded-xl bg-[#FFFFFF] p-3.5 space-y-2.5"
         >
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#181D24]">
+            <span className="font-semibold text-[#1F3038]">
               Comparison ({pinnedComparisonRows.length}/3)
             </span>
             <button
@@ -619,25 +619,25 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
               <span>Clear</span>
             </button>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 divide-y md:divide-y-0 md:divide-x divide-[#E5DFD3]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 divide-y md:divide-y-0 md:divide-x divide-[#DCE3E7]">
             {pinnedComparisonRows.map((item) => (
               <div
                 key={item.id}
                 className="pt-2 md:pt-0 md:pl-3 first:md:pl-0 first:pt-0 space-y-1 text-xs"
               >
-                <div className="font-semibold text-[#181D24]">{item.label}</div>
-                <div className="grid grid-cols-2 gap-1 tabular-nums text-[11px]">
-                  <span className="text-[#646058]">Flags</span>
+                <div className="font-semibold text-[#1F3038]">{item.label}</div>
+                <div className="grid grid-cols-2 gap-1 tabular-nums text-xs">
+                  <span className="text-[#5D6B72]">Flags</span>
                   <span className="text-right">
                     <span className={getFlagBadgeClass(item.flagsRollup.status)}>
                       {item.flagsRollup.label}
                     </span>
                   </span>
-                  <span className="text-[#646058]">Women</span>
-                  <span className="text-right font-medium text-[#181D24]">
+                  <span className="text-[#5D6B72]">Women</span>
+                  <span className="text-right font-medium text-[#1F3038]">
                     {formatCount(item.enrolled.value)}
                   </span>
-                  <span className="text-[#646058]">Completion</span>
+                  <span className="text-[#5D6B72]">Completion</span>
                   <span className="text-right font-medium">
                     <span className={getStatusBadgeClass(item.completionStatus.tone)}>
                       {item.completionStatus.symbol && (
@@ -648,7 +648,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                       </span>
                     </span>
                   </span>
-                  <span className="text-[#646058]">Follow-up</span>
+                  <span className="text-[#5D6B72]">Follow-up</span>
                   <span className="text-right font-medium">
                     <span className={getStatusBadgeClass(item.coverageStatus.tone)}>
                       {item.coverageStatus.symbol && (
@@ -659,11 +659,11 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                       </span>
                     </span>
                   </span>
-                  <span className="text-[#646058]">Success</span>
+                  <span className="text-[#5D6B72]">Success</span>
                   <span className="text-right">{renderSuccessCell(item, true)}</span>
                   {showCostCol && (
                     <>
-                      <span className="text-[#646058]">Cost per success</span>
+                      <span className="text-[#5D6B72]">Cost per success</span>
                       <span className="text-right">{renderCostCell(item)}</span>
                     </>
                   )}
@@ -675,10 +675,10 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
       )}
 
       {/* Desktop Full-Width Table: 6 or 7 cols, zero horizontal scroll at >= 1280px, sticky header & parent row */}
-      <div className="hidden lg:block w-full max-h-[calc(100vh-300px)] overflow-y-auto overflow-x-hidden border border-[#E5DFD3] rounded-xl bg-[#FCFBF8]">
+      <div className="hidden lg:block w-full max-h-[calc(100vh-300px)] overflow-y-auto overflow-x-hidden border border-[#DCE3E7] rounded-xl bg-[#FFFFFF]">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="h-[38px] border-b border-[#E5DFD3] bg-[#F7F4ED]">
+            <tr className="h-[38px] border-b border-[#DCE3E7] bg-[#F7F9FA]">
               <th
                 scope="col"
                 aria-sort={
@@ -688,7 +688,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                       : 'descending'
                     : 'none'
                 }
-                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2"
+                className="sticky top-0 z-20 bg-[#F7F9FA] px-3 py-2"
               >
                 <SortHeaderButton
                   colKey="name"
@@ -706,7 +706,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                       : 'descending'
                     : 'none'
                 }
-                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2 text-right"
+                className="sticky top-0 z-20 bg-[#F7F9FA] px-3 py-2 text-right"
               >
                 <SortHeaderButton
                   colKey="flags"
@@ -725,7 +725,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                       : 'descending'
                     : 'none'
                 }
-                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2 text-right"
+                className="sticky top-0 z-20 bg-[#F7F9FA] px-3 py-2 text-right"
               >
                 <SortHeaderButton
                   colKey="enrolled"
@@ -744,7 +744,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                       : 'descending'
                     : 'none'
                 }
-                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2 text-right"
+                className="sticky top-0 z-20 bg-[#F7F9FA] px-3 py-2 text-right"
               >
                 <SortHeaderButton
                   colKey="completion"
@@ -763,7 +763,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                       : 'descending'
                     : 'none'
                 }
-                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2 text-right"
+                className="sticky top-0 z-20 bg-[#F7F9FA] px-3 py-2 text-right"
               >
                 <SortHeaderButton
                   colKey="coverage"
@@ -782,7 +782,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                       : 'descending'
                     : 'none'
                 }
-                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2 text-right"
+                className="sticky top-0 z-20 bg-[#F7F9FA] px-3 py-2 text-right"
               >
                 <SortHeaderButton
                   colKey="success"
@@ -802,7 +802,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                         : 'descending'
                       : 'none'
                   }
-                  className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2 text-right"
+                  className="sticky top-0 z-20 bg-[#F7F9FA] px-3 py-2 text-right"
                 >
                   <SortHeaderButton
                     colKey="cost"
@@ -820,12 +820,12 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
             {/* Sticky Pinned Parent Row (Check 9: matches headline figures for that place) */}
             <tr
               data-testid="pinned-parent-row"
-              className="h-11 font-semibold text-[#181D24]"
+              className="h-11 font-semibold text-[#1F3038]"
             >
-              <td className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 whitespace-nowrap">
+              <td className="sticky top-[38px] z-10 bg-[#ECF0F2] border-b-2 border-[#C3CDD2] px-3 whitespace-nowrap">
                 {parentRow.label}
               </td>
-              <td className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-right tabular-nums">
+              <td className="sticky top-[38px] z-10 bg-[#ECF0F2] border-b-2 border-[#C3CDD2] px-3 text-right tabular-nums">
                 <span className={getFlagBadgeClass(parentRow.flagsRollup.status)}>
                   <span aria-hidden="true">{parentRow.flagsRollup.symbol}</span>
                   <span>
@@ -835,11 +835,11 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                   </span>
                 </span>
               </td>
-              <td className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-right tabular-nums">
+              <td className="sticky top-[38px] z-10 bg-[#ECF0F2] border-b-2 border-[#C3CDD2] px-3 text-right tabular-nums">
                 {formatCount(parentRow.enrolled.value)}
               </td>
               <td
-                className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-right tabular-nums"
+                className="sticky top-[38px] z-10 bg-[#ECF0F2] border-b-2 border-[#C3CDD2] px-3 text-right tabular-nums"
                 title={`${formatCount(parentRow.completion.numerator)} completed`}
               >
                 <span className={getStatusBadgeClass(parentRow.completionStatus.tone)}>
@@ -852,7 +852,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                 </span>
               </td>
               <td
-                className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-right tabular-nums"
+                className="sticky top-[38px] z-10 bg-[#ECF0F2] border-b-2 border-[#C3CDD2] px-3 text-right tabular-nums"
                 title={`${formatCount(parentRow.coverage.numerator)} followed up`}
               >
                 <span className={getStatusBadgeClass(parentRow.coverageStatus.tone)}>
@@ -864,11 +864,11 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                   </span>
                 </span>
               </td>
-              <td className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-right">
+              <td className="sticky top-[38px] z-10 bg-[#ECF0F2] border-b-2 border-[#C3CDD2] px-3 text-right">
                 {renderSuccessCell(parentRow, true)}
               </td>
               {showCostCol && (
-                <td className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-right">
+                <td className="sticky top-[38px] z-10 bg-[#ECF0F2] border-b-2 border-[#C3CDD2] px-3 text-right">
                   {renderCostCell(parentRow)}
                 </td>
               )}
@@ -883,20 +883,20 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
       <div className="lg:hidden space-y-2.5">
         <div
           data-testid="mobile-pinned-parent-card"
-          className="rounded-xl border border-[#D5CEC0] bg-[#EFECE3] p-3 text-xs space-y-2"
+          className="rounded-xl border border-[#C3CDD2] bg-[#ECF0F2] p-3 text-xs space-y-2"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="font-semibold text-[#181D24]">{parentRow.label}</span>
+            <span className="font-semibold text-[#1F3038]">{parentRow.label}</span>
             <span className={getFlagBadgeClass(parentRow.flagsRollup.status)}>
               {parentRow.flagsRollup.label}
             </span>
           </div>
-          <div className="grid grid-cols-2 gap-1.5 tabular-nums text-[11px]">
-            <span className="text-[#646058]">Women</span>
-            <span className="text-right font-semibold text-[#181D24]">
+          <div className="grid grid-cols-2 gap-1.5 tabular-nums text-xs">
+            <span className="text-[#5D6B72]">Women</span>
+            <span className="text-right font-semibold text-[#1F3038]">
               {formatCount(parentRow.enrolled.value)}
             </span>
-            <span className="text-[#646058]">Completion</span>
+            <span className="text-[#5D6B72]">Completion</span>
             <span className="text-right">
               <span className={getStatusBadgeClass(parentRow.completionStatus.tone)}>
                 {parentRow.completionStatus.symbol && (
@@ -907,7 +907,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                 </span>
               </span>
             </span>
-            <span className="text-[#646058]">Follow-up</span>
+            <span className="text-[#5D6B72]">Follow-up</span>
             <span className="text-right">
               <span className={getStatusBadgeClass(parentRow.coverageStatus.tone)}>
                 {parentRow.coverageStatus.symbol && (
@@ -918,11 +918,11 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                 </span>
               </span>
             </span>
-            <span className="text-[#646058]">Success</span>
+            <span className="text-[#5D6B72]">Success</span>
             <span className="text-right">{renderSuccessCell(parentRow, true)}</span>
             {showCostCol && (
               <>
-                <span className="text-[#646058]">Cost per success</span>
+                <span className="text-[#5D6B72]">Cost per success</span>
                 <span className="text-right">{renderCostCell(parentRow)}</span>
               </>
             )}
@@ -951,8 +951,8 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
               data-testid={`mobile-area-card-${row.id}`}
               className={`rounded-xl border p-3 text-xs space-y-2 ${
                 row.isUnreached
-                  ? 'border-[#D5CEC0] bg-[#F7F4ED]/70'
-                  : 'border-[#E5DFD3] bg-[#FCFBF8]'
+                  ? 'border-[#C3CDD2] bg-[#F7F9FA]/70'
+                  : 'border-[#DCE3E7] bg-[#FFFFFF]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -964,7 +964,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                       disabled={disablePin}
                       aria-label={`Compare ${row.label}`}
                       onChange={() => togglePin(row.id)}
-                      className="rounded border-[#D5CEC0] text-[#0B4A7D]"
+                      className="rounded border-[#C3CDD2] text-[#0B4A7D]"
                     />
                   )}
                   {row.hasExpandableChildren && !row.isUnreached && (
@@ -973,7 +973,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                       aria-expanded={isExpanded}
                       aria-label={isExpanded ? `Collapse ${row.label}` : `Expand ${row.label}`}
                       onClick={() => toggleExpand(row.id)}
-                      className="p-0.5 rounded text-[#646058] hover:bg-[#EFECE3]"
+                      className="p-0.5 rounded text-[#5D6B72] hover:bg-[#ECF0F2]"
                     >
                       {isExpanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
                     </button>
@@ -987,10 +987,10 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                       {row.label}
                     </button>
                   ) : (
-                    <span className="font-semibold text-[#181D24] truncate">{row.label}</span>
+                    <span className="font-semibold text-[#1F3038] truncate">{row.label}</span>
                   )}
                   {row.isUnreached && (
-                    <span className="px-1.5 py-0.2 rounded bg-[#EFECE4] border border-[#D5CEC0] text-[10px]">
+                    <span className="px-1.5 py-0.2 rounded bg-[#ECF0F2] border border-[#C3CDD2] text-xs">
                       Estimate
                     </span>
                   )}
@@ -1004,16 +1004,16 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
               </div>
 
               {row.isUnreached ? (
-                <div className="text-[11px] text-[#48443D] tabular-nums">
+                <div className="text-xs text-[#3A4A52] tabular-nums">
                   {formatCount(row.unreachedEstimate)} unreached · {STATE_LABELS.noProgramme}
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-1.5 tabular-nums text-[11px]">
-                  <span className="text-[#646058]">Women</span>
-                  <span className="text-right font-medium text-[#181D24]">
+                <div className="grid grid-cols-2 gap-1.5 tabular-nums text-xs">
+                  <span className="text-[#5D6B72]">Women</span>
+                  <span className="text-right font-medium text-[#1F3038]">
                     {formatCount(row.enrolled.value)}
                   </span>
-                  <span className="text-[#646058]">Completion</span>
+                  <span className="text-[#5D6B72]">Completion</span>
                   <span className="text-right">
                     <span className={getStatusBadgeClass(row.completionStatus.tone)}>
                       {row.completionStatus.symbol && (
@@ -1024,7 +1024,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                       </span>
                     </span>
                   </span>
-                  <span className="text-[#646058]">Follow-up</span>
+                  <span className="text-[#5D6B72]">Follow-up</span>
                   <span className="text-right">
                     <span className={getStatusBadgeClass(row.coverageStatus.tone)}>
                       {row.coverageStatus.symbol && (
@@ -1035,11 +1035,11 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                       </span>
                     </span>
                   </span>
-                  <span className="text-[#646058]">Success</span>
+                  <span className="text-[#5D6B72]">Success</span>
                   <span className="text-right">{renderSuccessCell(row, false)}</span>
                   {showCostCol && (
                     <>
-                      <span className="text-[#646058]">Cost per success</span>
+                      <span className="text-[#5D6B72]">Cost per success</span>
                       <span className="text-right">{renderCostCell(row)}</span>
                     </>
                   )}
@@ -1047,11 +1047,11 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
               )}
 
               {isExpanded && expandedChildren.length > 0 && (
-                <div className="pt-2 border-t border-[#E5DFD3] space-y-1.5">
+                <div className="pt-2 border-t border-[#DCE3E7] space-y-1.5">
                   {expandedChildren.map((child) => (
                     <div
                       key={child.id}
-                      className="rounded-lg border border-[#E5DFD3] bg-[#F7F4ED] px-2.5 py-2 flex items-center justify-between gap-2 text-[11px]"
+                      className="rounded-lg border border-[#DCE3E7] bg-[#F7F9FA] px-2.5 py-2 flex items-center justify-between gap-2 text-xs"
                     >
                       <div className="min-w-0">
                         {child.drillPlace ? (
@@ -1063,7 +1063,7 @@ export const PulseAreaTable: React.FC<PulseAreaTableProps> = ({
                             {child.label}
                           </button>
                         ) : (
-                          <span className="font-medium text-[#181D24] truncate">
+                          <span className="font-medium text-[#1F3038] truncate">
                             {child.label} · Estimate
                           </span>
                         )}

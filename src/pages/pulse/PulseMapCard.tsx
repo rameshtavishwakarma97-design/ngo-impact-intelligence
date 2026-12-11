@@ -76,21 +76,21 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
   return (
     <div
       data-testid="pulse-map-card"
-      className="flex flex-col w-full lg:w-[320px] rounded-xl border border-[#D5CEC0] bg-[#FCFBF8]/96 shadow-lg overflow-hidden text-xs text-[#181D24]"
+      className="flex flex-col w-full lg:w-[320px] rounded-xl border border-[#C3CDD2] bg-[#FFFFFF]/96 shadow-lg overflow-hidden text-xs text-[#1F3038]"
     >
       {/* 1. Header: Place name + close button */}
-      <div className="px-3 py-2 border-b border-[#E5DFD3] bg-[#F7F4ED] flex items-start justify-between gap-2 flex-shrink-0">
+      <div className="px-3 py-2 border-b border-[#DCE3E7] bg-[#F7F9FA] flex items-start justify-between gap-2 flex-shrink-0">
         <div className="min-w-0">
           <div
             data-testid="map-card-place-name"
-            className="font-semibold text-sm text-[#181D24] truncate"
+            className="font-semibold text-sm text-[#1F3038] truncate"
           >
             {isCentreCard && resolvedPlace.level !== 'centre'
               ? `${resolvedPlace.label} · ${mapSingleCentre.label}`
               : resolvedPlace.label}
           </div>
           {isCentreCard && mapSingleCentre.subLabel && (
-            <div className="text-[11px] text-[#646058] truncate">
+            <div className="text-xs text-[#5D6B72] truncate">
               {mapSingleCentre.subLabel}
             </div>
           )}
@@ -100,7 +100,7 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
           data-testid="map-card-close"
           aria-label="Close place card"
           onClick={onClose}
-          className="p-1 rounded-md text-[#646058] hover:text-[#181D24] hover:bg-[#EFECE3] cursor-pointer flex-shrink-0"
+          className="p-1 rounded-md text-[#5D6B72] hover:text-[#1F3038] hover:bg-[#ECF0F2] cursor-pointer flex-shrink-0"
         >
           <X size={14} aria-hidden="true" />
         </button>
@@ -111,16 +111,16 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
         {/* 2. Metrics with status and limit */}
         <div className="space-y-1.5 tabular-nums">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[#646058]">Women</span>
-            <span className="font-semibold text-[#181D24]">
+            <span className="text-[#5D6B72]">Women</span>
+            <span className="font-semibold text-[#1F3038]">
               {formatCount(parentRow.enrolled.value)}
             </span>
           </div>
 
           <div className="flex items-center justify-between gap-2">
             <div>
-              <span className="text-[#646058]">Completion</span>
-              <span className="ml-1.5 text-[10px] text-[#646058]">≥ 85%</span>
+              <span className="text-[#5D6B72]">Completion</span>
+              <span className="ml-1.5 text-xs text-[#5D6B72]">≥ 85%</span>
             </div>
             <span className={getStatusBadgeClass(parentRow.completionStatus.tone)}>
               {parentRow.completionStatus.symbol && (
@@ -134,8 +134,8 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
 
           <div className="flex items-center justify-between gap-2">
             <div>
-              <span className="text-[#646058]">Follow-up</span>
-              <span className="ml-1.5 text-[10px] text-[#646058]">≥ 80%</span>
+              <span className="text-[#5D6B72]">Follow-up</span>
+              <span className="ml-1.5 text-xs text-[#5D6B72]">≥ 80%</span>
             </div>
             <span className={getStatusBadgeClass(parentRow.coverageStatus.tone)}>
               {parentRow.coverageStatus.symbol && (
@@ -151,11 +151,11 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
           {showMicroCol && (
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <span className="text-[#646058]">
+                <span className="text-[#5D6B72]">
                   {showLitCol ? 'Success · Micro' : 'Success'}
                 </span>
                 {parentRow.successMsStatus.baselineValue !== null && (
-                  <span className="ml-1.5 text-[10px] text-[#646058]">
+                  <span className="ml-1.5 text-xs text-[#5D6B72]">
                     Avg {formatPct(parentRow.successMsStatus.baselineValue)}
                   </span>
                 )}
@@ -174,11 +174,11 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
           {showLitCol && (
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <span className="text-[#646058]">
+                <span className="text-[#5D6B72]">
                   {showMicroCol ? 'Success · Literacy' : 'Success'}
                 </span>
                 {parentRow.successLitStatus.baselineValue !== null && (
-                  <span className="ml-1.5 text-[10px] text-[#646058]">
+                  <span className="ml-1.5 text-xs text-[#5D6B72]">
                     Avg {formatPct(parentRow.successLitStatus.baselineValue)}
                   </span>
                 )}
@@ -200,19 +200,19 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
           resolvedPlace.level === 'centre' ||
           resolvedPlace.level === 'batch' ? (
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[#646058]">Cost per success</span>
-              <span className="text-[#646058]">{STATE_LABELS.notTracked}</span>
+              <span className="text-[#5D6B72]">Cost per success</span>
+              <span className="text-[#5D6B72]">{STATE_LABELS.notTracked}</span>
             </div>
           ) : (
             <>
               {showMicroCol && (
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <span className="text-[#646058]">
+                    <span className="text-[#5D6B72]">
                       {showLitCol ? 'Cost · Micro' : 'Cost per success'}
                     </span>
                     {parentRow.costMsStatus.baselineValue !== null && (
-                      <span className="ml-1.5 text-[10px] text-[#646058]">
+                      <span className="ml-1.5 text-xs text-[#5D6B72]">
                         Avg {formatInrExact(parentRow.costMsStatus.baselineValue)}
                       </span>
                     )}
@@ -231,11 +231,11 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
               {showLitCol && (
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <span className="text-[#646058]">
+                    <span className="text-[#5D6B72]">
                       {showMicroCol ? 'Cost · Literacy' : 'Cost per success'}
                     </span>
                     {parentRow.costLitStatus.baselineValue !== null && (
-                      <span className="ml-1.5 text-[10px] text-[#646058]">
+                      <span className="ml-1.5 text-xs text-[#5D6B72]">
                         Avg {formatInrExact(parentRow.costLitStatus.baselineValue)}
                       </span>
                     )}
@@ -255,10 +255,10 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
         </div>
 
         {/* 3. Needs attention */}
-        <div className="pt-2 border-t border-[#E5DFD3] space-y-1.5">
+        <div className="pt-2 border-t border-[#DCE3E7] space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
-              <span className="font-semibold text-[#181D24]">Needs attention</span>
+              <span className="font-semibold text-[#1F3038]">Needs attention</span>
               <span className={getFlagBadgeClass(displayRow.flagsRollup.status)}>
                 <span aria-hidden="true">{displayRow.flagsRollup.symbol}</span>
                 <span>
@@ -268,7 +268,7 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
                 </span>
               </span>
             </div>
-            <span className="text-[11px] text-[#646058] tabular-nums">{heldText}</span>
+            <span className="text-xs text-[#5D6B72] tabular-nums">{heldText}</span>
           </div>
 
           {topFlags.length > 0 && (
@@ -276,10 +276,10 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
               {topFlags.map((flag) => (
                 <div
                   key={flag.id}
-                  className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg border border-[#E5DFD3] bg-[#F7F4ED]/70 text-[11px]"
+                  className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg border border-[#DCE3E7] bg-[#F7F9FA]/70 text-xs"
                 >
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1 font-medium text-[#181D24] truncate">
+                    <div className="flex items-center gap-1 font-medium text-[#1F3038] truncate">
                       <span
                         className={
                           flag.severity === 'red'
@@ -292,11 +292,11 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
                       </span>
                       <span className="truncate">{flag.rule}</span>
                     </div>
-                    <div className="text-[10px] text-[#646058] truncate">{flag.where}</div>
+                    <div className="text-xs text-[#5D6B72] truncate">{flag.where}</div>
                   </div>
                   <div className="text-right tabular-nums flex-shrink-0">
-                    <div className="font-semibold text-[#181D24]">{flag.valueLabel}</div>
-                    <div className="text-[10px] text-[#646058]">
+                    <div className="font-semibold text-[#1F3038]">{flag.valueLabel}</div>
+                    <div className="text-xs text-[#5D6B72]">
                       {flag.heldInr > 0 ? formatInrShort(flag.heldInr) : '—'}
                     </div>
                   </div>
@@ -308,7 +308,7 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
                   type="button"
                   data-testid="card-more-flags"
                   onClick={onOpenAttention}
-                  className="text-[11px] font-medium text-[#0B4A7D] hover:underline cursor-pointer"
+                  className="text-xs font-medium text-[#0B4A7D] hover:underline cursor-pointer"
                 >
                   {moreFlagsCount} more
                 </button>
@@ -318,17 +318,17 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
         </div>
 
         {/* 4. Inside children (up to 8) OR Centre batches action */}
-        <div className="pt-2.5 border-t border-[#E5DFD3] space-y-2">
+        <div className="pt-2.5 border-t border-[#DCE3E7] space-y-2">
           {isCentreCard ? (
             <div className="flex items-center justify-between gap-2">
-              <div className="text-[11px] text-[#48443D] tabular-nums">
+              <div className="text-xs text-[#3A4A52] tabular-nums">
                 {formatCount(mapSingleCentre.childBatchCount ?? 0)} batches
               </div>
               <button
                 type="button"
                 data-testid="card-open-table"
                 onClick={onOpenTable}
-                className="px-2.5 py-1 rounded-md bg-[#0B4A7D] text-white text-[11px] font-medium hover:bg-[#083A63] inline-flex items-center gap-1.5 cursor-pointer"
+                className="px-2.5 py-1 rounded-md bg-[#0B4A7D] text-white text-xs font-medium hover:bg-[#083B64] inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Table2 size={12} aria-hidden="true" />
                 <span>Open table</span>
@@ -337,7 +337,7 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
           ) : (
             <>
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-[#181D24]">
+                <span className="font-semibold text-[#1F3038]">
                   Inside ({children.length})
                 </span>
                 {hasMoreChildren && (
@@ -345,7 +345,7 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
                     type="button"
                     data-testid="card-all-in-table"
                     onClick={onOpenTable}
-                    className="text-[11px] font-medium text-[#0B4A7D] hover:underline cursor-pointer"
+                    className="text-xs font-medium text-[#0B4A7D] hover:underline cursor-pointer"
                   >
                     All in table
                   </button>
@@ -376,20 +376,20 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
                       onMouseEnter={() => onHoverArea(child.id)}
                       onMouseLeave={() => onHoverArea(null)}
                       data-testid={`card-child-${child.id}`}
-                      className={`w-full text-left px-2 py-1.5 rounded-lg border transition-colors flex items-center justify-between gap-2 text-[11px] ${
+                      className={`w-full text-left px-2 py-1.5 rounded-lg border transition-colors flex items-center justify-between gap-2 text-xs ${
                         child.drillPlace ? 'cursor-pointer' : 'cursor-default'
                       } ${
                         isHovered
                           ? 'bg-[#E7F0F7] border-[#0B4A7D]/40'
-                          : 'bg-[#FCFBF8] border-[#E5DFD3] hover:bg-[#F7F4ED]'
+                          : 'bg-[#FFFFFF] border-[#DCE3E7] hover:bg-[#F7F9FA]'
                       }`}
                     >
                       <div className="min-w-0 flex items-center gap-1.5">
-                        <span className="font-medium text-[#181D24] truncate">
+                        <span className="font-medium text-[#1F3038] truncate">
                           {child.label}
                         </span>
                         {child.isUnreached && (
-                          <span className="px-1 py-0.2 rounded bg-[#EFECE4] border border-[#D5CEC0] text-[9px] text-[#48443D] flex-shrink-0">
+                          <span className="px-1 py-0.2 rounded bg-[#ECF0F2] border border-[#C3CDD2] text-xs text-[#3A4A52] flex-shrink-0">
                             Estimate
                           </span>
                         )}
@@ -421,7 +421,7 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
                           </span>
                         )}
                         {child.drillPlace && (
-                          <ChevronRight size={12} className="text-[#646058]" aria-hidden="true" />
+                          <ChevronRight size={12} className="text-[#5D6B72]" aria-hidden="true" />
                         )}
                       </div>
                     </RowTag>
@@ -432,7 +432,7 @@ export const PulseMapCard: React.FC<PulseMapCardProps> = ({
                         aria-label={`Open table for ${child.label}`}
                         title="Open table"
                         onClick={() => onOpenCentreTable(centreTable)}
-                        className="flex-shrink-0 rounded-lg border border-[#E5DFD3] px-1.5 text-[#0B4A7D] hover:border-[#0B4A7D] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
+                        className="flex-shrink-0 rounded-lg border border-[#DCE3E7] px-1.5 text-[#0B4A7D] hover:border-[#0B4A7D] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
                       >
                         <Table2 size={12} aria-hidden="true" />
                       </button>

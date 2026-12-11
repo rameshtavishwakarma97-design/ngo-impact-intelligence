@@ -24,10 +24,12 @@ import {
   formatValue,
 } from '../components/programmes/values';
 import { formatCount } from './pulse/format';
+import { figuresFor } from '../data/verticals';
+import { UPI_ACTIVE_MIN } from '../data/comparison';
 
 const MICRO_ROWS: { key: IndicatorKey; label: string }[] = [
   { key: 'hasBankAccount', label: 'Bank account' },
-  { key: 'usesUpi', label: 'Uses UPI' },
+  { key: 'usesUpi', label: 'Reported UPI use' },
   { key: 'hasFormalCredit', label: 'Formal credit' },
 ];
 
@@ -44,7 +46,7 @@ const Digital: React.FC<{ data: ProgrammeData }> = ({ data }) => {
   }));
   const coverage = getFollowUpCoverage(data.scoped);
   const upiKey: IndicatorKey = data.isMicro ? 'usesUpi' : 'upiUnaided';
-  const gapTitle = data.isMicro ? 'Not using UPI at 6 months' : 'No unaided UPI payment at 6 months';
+  const gapTitle = data.isMicro ? 'No reported UPI use at 6 months' : 'No unaided UPI payment at 6 months';
   const without = getCountsByDistrict(data.scoped, (w) => !w.m6![upiKey]);
   const withoutTotal = without.reduce((sum, d) => sum + d.count, 0);
   const followedUp = getFollowedUp(data.scoped).length;
@@ -63,6 +65,18 @@ const Digital: React.FC<{ data: ProgrammeData }> = ({ data }) => {
         ]}
       />
 
+      {data.isMicro && (() => {
+        const t = figuresFor(data.scoped, 'micro-skilling').paths.upiActive;
+        const active = { ...t, change: t.m0.value === null || t.m6.value === null ? null : t.m6.value - t.m0.value };
+        return <Panel title="Active UPI use" note={`${comparedWomen(active)} women with activity data`} info={[
+          `At least ${UPI_ACTIVE_MIN} payment transactions in the last 30 days, using mock SMS-derived counts.`,
+          'Only women with activity data at intake and six months are compared. Missing activity data is excluded, not counted as no use.',
+          'Reported UPI use above is a separate survey measure and has a different denominator.',
+        ]}>
+          <div className="mb-2 text-sm tabular-nums">{formatValue(t.m0, 'pct')} → {formatValue(t.m6, 'pct')} · {formatChange(active.change, 'pct')}</div>
+          <Dumbbell before={t.m0} after={t.m6} max={1} />
+        </Panel>;
+      })()}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <Panel
           className="lg:col-span-7"
@@ -70,15 +84,15 @@ const Digital: React.FC<{ data: ProgrammeData }> = ({ data }) => {
           note={`${comparedWomen(rows[0].value)} women`}
           info={[DEFINITIONS.compared]}
         >
-          <ul data-testid="access-ladder" className="divide-y divide-[#E5DFD3]">
+          <ul data-testid="access-ladder" className="divide-y divide-[#DCE3E7]">
             {rows.map((row) => (
               <li key={row.key} className="py-3 space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-semibold">{row.label}</span>
                   <span className="tabular-nums">
-                    <span className="text-[#646058]">{formatValue(row.value.m0, 'pct')} → </span>
+                    <span className="text-[#5D6B72]">{formatValue(row.value.m0, 'pct')} → </span>
                     <span className="font-semibold">{formatValue(row.value.m6, 'pct')}</span>
-                    <span className="ml-1.5 text-[11px] text-[#646058]">
+                    <span className="ml-1.5 text-xs text-[#5D6B72]">
                       {formatChange(row.value.change, 'pct')}
                     </span>
                   </span>
@@ -87,7 +101,7 @@ const Digital: React.FC<{ data: ProgrammeData }> = ({ data }) => {
               </li>
             ))}
           </ul>
-          <div className="text-[11px] text-[#646058]">Hollow: intake · Solid: 6 months</div>
+          <div className="text-xs text-[#5D6B72]">Hollow: intake · Solid: 6 months</div>
         </Panel>
 
         <Panel
@@ -96,7 +110,7 @@ const Digital: React.FC<{ data: ProgrammeData }> = ({ data }) => {
           note={followedUp > 0 ? `${formatCount(withoutTotal)} of ${formatCount(followedUp)}` : undefined}
         >
           {followedUp === 0 ? (
-            <div className="py-6 text-center text-xs text-[#646058]">{formatValue(rows[0].value.m6, 'pct')}</div>
+            <div className="py-6 text-center text-xs text-[#5D6B72]">{formatValue(rows[0].value.m6, 'pct')}</div>
           ) : (
             <MetricTable
               caption={`${gapTitle}, by district`}

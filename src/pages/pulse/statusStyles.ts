@@ -5,12 +5,12 @@ export const STATUS_COLORS = {
   redTint: '#FCECEB',
   amberInk: '#92540B',
   amberTint: '#FDF4E3',
-  neutralFill: '#EDE9DF',
-  neutralStroke: '#78716C',
-  mutedFill: '#F5F2EB',
-  mutedStroke: '#9A9387',
-  inkPrimary: '#181D24',
-  inkMuted: '#646058',
+  neutralFill: '#F1F4F5',
+  neutralStroke: '#5D6B72',
+  mutedFill: '#F1F4F5',
+  mutedStroke: '#5D6B72',
+  inkPrimary: '#1F3038',
+  inkMuted: '#5D6B72',
 } as const;
 
 export function getStatusBadgeClass(tone: CellStatusResult['tone']): string {
@@ -20,9 +20,9 @@ export function getStatusBadgeClass(tone: CellStatusResult['tone']): string {
     case 'amber':
       return 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[var(--caution-ochre-tint)] text-[var(--caution-ochre)] font-semibold';
     case 'muted':
-      return 'text-[#646058]';
+      return 'text-[#5D6B72]';
     default:
-      return 'text-[#181D24]';
+      return 'text-[#1F3038]';
   }
 }
 
@@ -33,6 +33,6 @@ export function getFlagBadgeClass(status: FlagRollupResult['status']): string {
     case 'amber':
       return 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[var(--caution-ochre-tint)] text-[var(--caution-ochre)] font-semibold whitespace-nowrap';
     default:
-      return 'inline-flex items-center gap-1 text-[#646058] whitespace-nowrap';
+      return 'inline-flex items-center gap-1 text-[#5D6B72] whitespace-nowrap';
   }
 }

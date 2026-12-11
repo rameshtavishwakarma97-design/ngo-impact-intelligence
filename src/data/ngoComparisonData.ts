@@ -13,6 +13,7 @@ import {
   getCommittedMoney,
   getCostPerSuccessfulWoman,
   getFlags,
+  getIncomeBeforeAfter,
   getFollowUpCoverage,
   getFollowedUp,
   getReleasedMoney,
@@ -31,7 +32,7 @@ import {
 import { type Figures, figuresFor } from './verticals';
 
 export type Programme = 'micro-skilling' | 'literacy';
-export type Wave = 'all' | 'c1' | 'c2';
+export type Wave = 'all' | 'c1' | 'c2' | 'c3' | 'custom';
 
 /** The shared rows and money records the figures are worked out from. */
 export interface Source {
@@ -44,6 +45,8 @@ export interface Source {
 export interface Filters {
   /** Chosen NGOs, or null for all of them. */
   ngos: string[] | null;
+  /** Shared place and demographic filters, including centre/batch scope. */
+  scope?: PulseFilters;
   /** 'all', 'area:Hard Rural', 'state:Maharashtra' or 'district:Thane'. */
   area: string;
   wave: Wave;
@@ -98,7 +101,7 @@ export const VERTICALS: Record<Programme, Vertical[]> = {
   'micro-skilling': [
     { title: 'Earnings & Income', measure: 'Median monthly earnings', format: 'inr', accent: '#0B4A7D', path: 'income' },
     { title: 'Enterprise & Survival', measure: 'Women running a business', format: 'pct', accent: '#2E6B4E', path: 'businessActive' },
-    { title: 'Financial & Digital', measure: 'Women actively using UPI', format: 'pct', accent: '#B5532A', path: 'upiActive' },
+    { title: 'Financial & Digital', measure: 'Active UPI use (≥4 transactions in 30 days; activity data available)', format: 'pct', accent: '#B5532A', path: 'upiActive' },
   ],
   literacy: [
     { title: 'Reading & Math', measure: 'Passes the reading and numbers test', format: 'pct', accent: '#0B4A7D', path: 'passesReadingNumbers' },
@@ -140,6 +143,12 @@ export interface Unit {
   color: string;
   dash?: string;
   onHold: boolean;
+  scope: PulseFilters;
+  sampleSizes: (number | null)[];
+  followedUp: number | null;
+  due: number | null;
+  successes: number | null;
+  successEligible: number | null;
 }
 
 const round = (v: number) => Math.round(v * 10) / 10;
@@ -153,9 +162,10 @@ const asNumber = (result: { status: string; value: number | null } | undefined, 
 /** Cohort, income band and trade, in the shared filter's terms. */
 function slice(filters: Filters): PulseFilters {
   return {
-    cohorts: filters.wave === 'c1' ? [1] : filters.wave === 'c2' ? [2] : [],
-    incomeBand: filters.band === 'all' ? null : BAND_IDS[filters.band],
-    trade: filters.trade === 'all' ? null : (filters.trade as Trade),
+    ...filters.scope,
+    cohorts: filters.wave === 'c1' ? [1] : filters.wave === 'c2' ? [2] : filters.wave === 'c3' ? [3] : filters.scope?.cohorts ?? [],
+    incomeBand: filters.band === 'all' ? filters.scope?.incomeBand ?? null : BAND_IDS[filters.band],
+    trade: filters.trade === 'all' ? filters.scope?.trade ?? null : (filters.trade as Trade),
   };
 }
 
@@ -230,12 +240,22 @@ interface Scope {
   district?: string;
 }
 
+export function comparisonScope(programme: Programme, filters: Filters): PulseFilters {
+  const [kind, value] = filters.area.split(':');
+  return {
+    ...slice(filters),
+    programme,
+    partnerIds: (filters.ngos ?? []) as PartnerId[],
+    ...(kind === 'state' ? { state: value } : {}),
+    ...(kind === 'district' ? { district: value } : {}),
+  };
+}
+
 function figuresOf(source: Source, programme: Programme, scope: Scope, filters: Filters) {
   const where: PulseFilters = {
-    programme,
-    partnerIds: scope.partnerId ? [scope.partnerId] : [],
-    district: scope.district ?? null,
-    ...slice(filters),
+    ...comparisonScope(programme, filters),
+    partnerIds: scope.partnerId ? [scope.partnerId] : (filters.ngos ?? []) as PartnerId[],
+    ...(scope.district ? { district: scope.district } : {}),
   };
   const rows = filterWomen(source.women, where);
   const figures = figuresFor(rows, programme);
@@ -285,8 +305,14 @@ function toUnit(source: Source, programme: Programme, filters: Filters, partnerI
     control,
     subs: subMetrics(figures, programme),
     classes: programme === 'micro-skilling' && completed !== null && open !== null ? { completed, open } : undefined,
-    color: getNgoColor(partnerId, partnerId === 'magic-bus' ? (isThane ? 'thane' : 'pune') : undefined),
+    color: getNgoColor(partnerId, partnerId === 'magic-bus' ? (isThane ? 'thane' : 'pune') : undefined).replace('#0D7480', '#0B4A7D'),
     dash: partnerId === 'room-to-read' || (partnerId === 'smile' && district === 'Pune') ? '7 4' : undefined,
+    scope: where,
+    sampleSizes: VERTICALS[programme].map((v) => figures.paths[v.path]?.m6.denominator ?? null),
+    followedUp: getFollowUpCoverage(rows).numerator,
+    due: getFollowUpCoverage(rows).denominator,
+    successes: getSuccess(rows, programme).numerator,
+    successEligible: getSuccess(rows, programme).denominator,
     onHold: source.tranches.some(
       (t) => t.status === 'held' && t.partnerId === partnerId && (!districtId || t.districtId === districtId)
     ),
@@ -318,6 +344,8 @@ export interface Comparison {
   control: Series[];
   /** All women of the NGOs shown, taken together. */
   portfolio: Series[];
+  portfolioSubs: SubMetric[][];
+  earningsScaleMax: number;
   totals: Totals;
   /** Cost per successful woman across every NGO, the yardstick for a high cost. */
   averageCost: number | null;
@@ -329,6 +357,26 @@ export interface Totals {
   women: number;
   followUp: number | null;
   costPerSuccess: number | null;
+}
+
+const earningsScales = new WeakMap<Woman[], number>();
+function earningsScale(source: Source): number {
+  const cached = earningsScales.get(source.women);
+  if (cached) return cached;
+  const groups = new Map<string, Woman[]>();
+  for (const w of source.women) {
+    if (w.programme !== 'micro-skilling') continue;
+    const key = `${w.centreId}:${w.trade ?? ''}`;
+    const rows = groups.get(key) ?? [];
+    rows.push(w); groups.set(key, rows);
+  }
+  const medians = [...groups.values()].flatMap((rows) => {
+    const income = getIncomeBeforeAfter(rows);
+    return [income.m0.value ?? 0, income.m3.value ?? 0, income.m6.value ?? 0];
+  });
+  const maximum = Math.ceil(Math.max(7500, ...medians) * 1.1 / 500) * 500;
+  earningsScales.set(source.women, maximum);
+  return maximum;
 }
 
 const partnersOf = (source: Source, programme: Programme) =>
@@ -343,6 +391,9 @@ export function getComparison(source: Source, programme: Programme, filters: Fil
   for (const partnerId of partnersOf(source, programme)) {
     if (filters.ngos && !filters.ngos.includes(partnerId)) continue;
     if (kind === 'area' && AREA_OF[partnerId] !== value) continue;
+    const geographicScope = comparisonScope(programme, filters);
+    if ((geographicScope.block || geographicScope.centreId || geographicScope.batchId) &&
+      !filterWomen(source.women, { ...geographicScope, partnerIds: [partnerId], cohorts: [], incomeBand: null, trade: null, ageBand: null, hasSmartphone: null }).length) continue;
     const grants = source.grants.filter((g) => g.programme === programme && g.partnerId === partnerId);
     const own = grants.length > 1 ? grants.map((g) => toUnit(source, programme, filters, partnerId, g.districtId)) : [];
     if (kind === 'state' || kind === 'district') {
@@ -360,46 +411,34 @@ export function getComparison(source: Source, programme: Programme, filters: Fil
   }
 
   const shown = new Set(orgs.map((u) => u.ngoId));
-  const everyone = figuresOf(source, programme, {}, filters);
   const ids = [...shown];
-  const together: PulseFilters = { programme, partnerIds: ids, ...slice(filters) };
+  const together: PulseFilters = { ...comparisonScope(programme, filters), partnerIds: ids };
   const rows = ids.length ? filterWomen(source.women, together) : [];
-  const portfolio = seriesFor(rows, figuresFor(rows, programme), programme);
+  const allPartnerIds = partnersOf(source, programme).filter((id) => kind !== 'area' || AREA_OF[id] === value);
+  const portfolioRows = filterWomen(source.women, { ...together, partnerIds: allPartnerIds });
+  const portfolio = seriesFor(portfolioRows, figuresFor(portfolioRows, programme), programme);
 
   // Money and follow-up for exactly what is shown, from the same records as Pulse
   const sum = (pick: (u: Unit) => number | null) =>
     orgs.length && orgs.every((u) => pick(u) !== null) ? orgs.reduce((total, u) => total + pick(u)!, 0) : null;
   const women = orgs.reduce((total, u) => total + u.women, 0);
-  const costNow = sum((u) => (u.costPerSuccess === null ? null : u.costPerSuccess * u.women));
-  const coverage = orgs.length === shown.size ? getFollowUpCoverage(rows) : null;
-  const followUp =
-    coverage !== null
-      ? coverage.status === 'ok'
-        ? round(coverage.value! * 100)
-        : null
-      : sum((u) => (u.followUp === null ? null : u.followUp * u.women));
-  const overall = getCostPerSuccessfulWoman(source.women, source.grants, { programme, ...slice(filters) }, programme);
-  const chosenCost =
-    orgs.length === shown.size ? getCostPerSuccessfulWoman(source.women, source.grants, together, programme) : null;
+  const coverage = getFollowUpCoverage(rows);
+  const overall = getCostPerSuccessfulWoman(source.women, source.grants, { programme, ...slice({ ...filters, scope: undefined }) }, programme);
+  const chosenCost = getCostPerSuccessfulWoman(source.women, source.grants, together, programme);
 
   return {
     orgs,
     branches,
-    control: everyone.control,
+    control: figuresOf(source, programme, {}, { ...filters, ngos: ids }).control,
     portfolio,
+    earningsScaleMax: earningsScale(source),
+    portfolioSubs: subMetrics(figuresFor(portfolioRows, programme), programme),
     totals: {
       grant: sum((u) => u.grant),
       released: sum((u) => u.released),
       women,
-      followUp: coverage !== null ? followUp : followUp === null || !women ? null : round(followUp / women),
-      costPerSuccess:
-        chosenCost !== null
-          ? chosenCost.status === 'ok'
-            ? chosenCost.value
-            : null
-          : costNow === null || !women
-            ? null
-            : costNow / women,
+      followUp: coverage.status === 'ok' ? round(coverage.value! * 100) : null,
+      costPerSuccess: ids.length && chosenCost.status === 'ok' ? chosenCost.value : null,
     },
     averageCost: overall.status === 'ok' ? overall.value : null,
   };
@@ -442,15 +481,40 @@ export interface CentreRow {
   followUpPct: number | null;
 }
 
+export function reviewUnit(data: Comparison, id: string): Unit | undefined {
+  const units = data.orgs.flatMap((org) => [org, ...data.branches.filter((b) => b.ngoId === org.ngoId)]);
+  return units.find((u) => u.id === id) ?? units[0];
+}
+
+/** Export the same units, matched controls and denominators shown in the view. */
+export function comparisonCsv(programme: Programme, data: Comparison, units?: Unit[], context: { mode?: string; reference?: string; scope?: string } = {}): string {
+  const chosen = units ?? data.orgs.flatMap((org) => [org, ...data.branches.filter((b) => b.ngoId === org.ngoId)]);
+  const isPortfolio = context.reference === 'portfolio';
+  return toCsv([
+    ['Simulated data', programme], ['View', context.mode ?? 'across'],
+    ['Scope', context.scope ?? 'Current selection'],
+    ['Reference', isPortfolio ? 'All NGOs in the same geographic and demographic scope' : 'Matched non-programme comparison group for each row'],
+    ['Partner', 'Area', 'Women enrolled', ...VERTICALS[programme].flatMap((v) => [
+      'Measure', 'M0', 'M3', 'M6', 'Gross gain', 'Reference M0', 'Reference M3', 'Reference M6', 'Net gain vs reference', 'Women compared at M6',
+    ].map((h) => `${v.title}: ${h}`)), 'Success % of eligible women due', 'Cost per successful woman (Cohort 1 released money / successes)', 'Follow-up % of women due', 'Followed up', 'Women due', 'Successful women', 'Eligible for success'],
+    ...chosen.map((u) => [u.name, u.area, u.women,
+      ...u.series.flatMap((s, i) => {
+        const control = isPortfolio ? data.portfolio[i] : u.control[i];
+        return [VERTICALS[programme][i].measure, s.m0, s.m3, s.m6, gain(s), control.m0, control.m3, control.m6, netLift(s, control), u.sampleSizes[i]];
+      }), u.success, u.costPerSuccess === null ? null : Math.round(u.costPerSuccess), u.followUp, u.followedUp, u.due, u.successes, u.successEligible]),
+  ]);
+}
+
 export function centresFor(source: Source, programme: Programme, unit: Unit): CentreRow[] {
   const districts = new Set(unit.places.map((p) => p[1]));
+  const eligibleCentres = new Set(filterWomen(source.women, unit.scope).map((w) => w.centreId));
   const flags = getFlags(source.women, CENTRES, source.grants, source.issues, source.tranches, {
-    programme,
+    ...unit.scope, programme,
     partnerIds: [unit.ngoId],
   });
-  return CENTRES.filter((c) => c.programme === programme && c.partnerId === unit.ngoId && districts.has(c.districtName)).map(
+  return CENTRES.filter((c) => c.programme === programme && c.partnerId === unit.ngoId && districts.has(c.districtName) && eligibleCentres.has(c.id)).map(
     (centre) => {
-      const rows = filterWomen(source.women, { programme, centreId: centre.id });
+      const rows = filterWomen(source.women, { ...unit.scope, programme, partnerIds: [unit.ngoId], centreId: centre.id });
       const series = seriesFor(rows, figuresFor(rows, programme), programme);
       const officers = FIELD_OFFICERS.filter((o) => o.centreId === centre.id).map((o) => o.name);
       const share = (result: { status: string; value: number | null }) =>

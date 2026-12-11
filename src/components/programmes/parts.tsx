@@ -64,7 +64,7 @@ export const InfoButton: React.FC<{ label: string; lines: readonly string[] }> =
         aria-label={`${label}: definition`}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="relative before:absolute before:-inset-1 pointer-coarse:before:-inset-3.5 w-4 h-4 rounded-full border border-[#D5CEC0] text-[#646058] hover:text-[#0B4A7D] hover:border-[#0B4A7D] flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
+        className="relative before:absolute before:-inset-1 pointer-coarse:before:-inset-3.5 w-4 h-4 rounded-full border border-[#C3CDD2] text-[#5D6B72] hover:text-[#0B4A7D] hover:border-[#0B4A7D] flex items-center justify-center cursor-pointer focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
       >
         <Info size={10} aria-hidden="true" />
       </button>
@@ -72,7 +72,7 @@ export const InfoButton: React.FC<{ label: string; lines: readonly string[] }> =
         <span
           role="dialog"
           aria-label={label}
-          className="absolute right-0 top-full mt-1 w-64 rounded-xl bg-[#FCFBF8] border border-[#D5CEC0] shadow-lg p-3 z-40 text-[11px] normal-case tracking-normal font-normal text-left text-[#48443D] space-y-1.5"
+          className="absolute right-0 top-full mt-1 w-64 rounded-xl bg-[#FFFFFF] border border-[#C3CDD2] shadow-lg p-3 z-40 text-xs normal-case tracking-normal font-normal text-left text-[#3A4A52] space-y-1.5"
         >
           {lines.map((line) => (
             <span key={line} className="block">
@@ -96,22 +96,22 @@ export const FigureRow: React.FC<{ figures: Figure[] }> = ({ figures }) => (
   <section
     aria-label="Figures"
     data-testid="figure-row"
-    className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-none lg:grid-flow-col lg:auto-cols-fr border-y border-[#E5DFD3]"
+    className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-none lg:grid-flow-col lg:auto-cols-fr border-y border-[#DCE3E7]"
   >
     {figures.map((figure) => (
       <div
         key={figure.label}
         data-figure={figure.label}
-        className="min-w-0 px-3 py-3 lg:border-l lg:border-[#E5DFD3] lg:first:border-l-0 lg:first:pl-0 space-y-1"
+        className="min-w-0 px-3 py-3 lg:border-l lg:border-[#DCE3E7] lg:first:border-l-0 lg:first:pl-0 space-y-1"
       >
         <div className="flex items-start justify-between gap-1">
-          <span className="text-[11px] font-medium text-[#646058]">{figure.label}</span>
+          <span className="text-xs font-medium text-[#5D6B72]">{figure.label}</span>
           {figure.info && <InfoButton label={figure.label} lines={figure.info} />}
         </div>
-        <div className="text-lg font-semibold tabular-nums text-[#181D24] leading-tight">
+        <div className="text-lg font-semibold tabular-nums text-[#1F3038] leading-tight">
           {figure.value}
         </div>
-        {figure.note && <div className="text-[11px] tabular-nums text-[#646058]">{figure.note}</div>}
+        {figure.note && <div className="text-xs tabular-nums text-[#5D6B72]">{figure.note}</div>}
       </div>
     ))}
   </section>
@@ -130,7 +130,7 @@ export function beforeAfterFigure(
     value: ok ? (
       formatValue(value.m6, kind)
     ) : (
-      <span className="text-sm text-[#646058]">{formatValue(value.m6, kind)}</span>
+      <span className="text-sm text-[#5D6B72]">{formatValue(value.m6, kind)}</span>
     ),
     note: ok
       ? `Intake ${formatValue(value.m0, kind)} · ${formatChange(value.change, kind)}`
@@ -146,10 +146,10 @@ export const Panel: React.FC<{
   className?: string;
   children: React.ReactNode;
 }> = ({ title, note, info, className = '', children }) => (
-  <div className={`rounded-2xl bg-[#FCFBF8] border border-[#E5DFD3] p-4 sm:p-5 space-y-3 shadow-2xs min-w-0 ${className}`}>
-    <div className="flex items-baseline justify-between gap-2 border-b border-[#E5DFD3] pb-2">
-      <h2 className="font-narrative text-lg font-normal text-[#1C1917]">{title}</h2>
-      <span className="flex flex-shrink-0 items-center gap-2 whitespace-nowrap text-[11px] text-[#646058] tabular-nums">
+  <div className={`rounded-2xl bg-[#FFFFFF] border border-[#DCE3E7] p-4 sm:p-5 space-y-3 shadow-2xs min-w-0 ${className}`}>
+    <div className="flex items-baseline justify-between gap-2 border-b border-[#DCE3E7] pb-2">
+      <h2 className="font-narrative text-lg font-normal text-[#1F3038]">{title}</h2>
+      <span className="flex flex-shrink-0 items-center gap-2 whitespace-nowrap text-xs text-[#5D6B72] tabular-nums">
         {note}
         {info && <InfoButton label={title} lines={info} />}
       </span>
@@ -167,9 +167,9 @@ export const OutcomeScreen: React.FC<{
   if (data.isLoading) {
     return (
       <div aria-busy="true" aria-label="Loading" className="space-y-3">
-        <div className="h-7 w-48 rounded bg-[#EFECE3] animate-pulse" />
-        <div className="h-20 rounded bg-[#EFECE3] animate-pulse" />
-        <div className="h-64 rounded-2xl bg-[#EFECE3] animate-pulse" />
+        <div className="h-7 w-48 rounded bg-[#ECF0F2] animate-pulse" />
+        <div className="h-20 rounded bg-[#ECF0F2] animate-pulse" />
+        <div className="h-64 rounded-2xl bg-[#ECF0F2] animate-pulse" />
       </div>
     );
   }
@@ -177,20 +177,20 @@ export const OutcomeScreen: React.FC<{
   const programmeLabel = data.isMicro ? 'Micro-skilling' : 'Literacy';
 
   return (
-    <div className="space-y-5 pb-12 text-[#1C1917]">
+    <div className="space-y-5 pb-12 text-[#1F3038]">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="font-narrative text-2xl font-normal tracking-tight">{title}</h1>
-        <span className="text-xs text-[#646058] tabular-nums" data-testid="programme-scope">
+        <span className="text-xs text-[#5D6B72] tabular-nums" data-testid="programme-scope">
           {programmeLabel} · {formatCount(data.scoped.length)} women
         </span>
       </div>
       {data.scoped.length === 0 ? (
-        <div className="border border-[#E5DFD3] rounded-xl bg-[#FCFBF8] py-12 px-6 text-center space-y-3">
+        <div className="border border-[#DCE3E7] rounded-xl bg-[#FFFFFF] py-12 px-6 text-center space-y-3">
           <div className="text-base font-medium">{STATE_LABELS.noWomenMatch}</div>
           <button
             type="button"
             onClick={data.resetFilters}
-            className="px-4 py-1.5 rounded-lg bg-[#0B4A7D] text-white text-xs font-semibold hover:bg-[#083A63] cursor-pointer"
+            className="px-4 py-1.5 rounded-lg bg-[#0B4A7D] text-white text-xs font-semibold hover:bg-[#083B64] cursor-pointer"
           >
             Reset
           </button>
@@ -209,14 +209,14 @@ export interface TrendSeries {
 
 const SERIES_STYLE = [
   { stroke: '#0B4A7D', dash: undefined },
-  { stroke: '#78716C', dash: '5 4' },
+  { stroke: '#5D6B72', dash: '5 4' },
 ];
 
 /** Intake, 3 months and 6 months for the same women. At most two series. */
 export const TrendChart: React.FC<{ series: TrendSeries[]; kind: ValueKind }> = ({ series, kind }) => {
   const reportable = series.some((s) => ROUNDS.some((r) => s.value[r.key].status === 'ok'));
   if (!reportable) {
-    return <div className="py-10 text-center text-xs text-[#646058]">{formatValue(series[0].value.m6, kind)}</div>;
+    return <div className="py-10 text-center text-xs text-[#5D6B72]">{formatValue(series[0].value.m6, kind)}</div>;
   }
   const rows = ROUNDS.map(({ key, label }) => ({
     label,
@@ -229,19 +229,19 @@ export const TrendChart: React.FC<{ series: TrendSeries[]; kind: ValueKind }> = 
       <div className="h-60 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={rows} margin={{ top: 22, right: 28, left: 12, bottom: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#E5DFD3" vertical={false} />
-            <XAxis dataKey="label" padding={{ left: 36, right: 24 }} tick={{ fontSize: 11, fill: '#646058' }} axisLine={{ stroke: '#E5DFD3' }} tickLine={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#DCE3E7" vertical={false} />
+            <XAxis dataKey="label" padding={{ left: 36, right: 24 }} tick={{ fontSize: 13, fill: '#5D6B72' }} axisLine={{ stroke: '#DCE3E7' }} tickLine={false} />
             <YAxis
               domain={kind === 'pct' ? [0, 1] : [0, 'auto']}
-              tick={{ fontSize: 11, fill: '#646058' }}
-              axisLine={{ stroke: '#E5DFD3' }}
+              tick={{ fontSize: 13, fill: '#5D6B72' }}
+              axisLine={{ stroke: '#DCE3E7' }}
               tickLine={false}
               tickFormatter={tick}
               width={56}
             />
             <Tooltip
               formatter={(v) => (typeof v === 'number' ? (kind === 'pct' ? formatPct(v) : formatInrExact(v)) : '—')}
-              contentStyle={{ background: '#FCFBF8', border: '1px solid #D5CEC0', borderRadius: 10, fontSize: 12 }}
+              contentStyle={{ background: '#FFFFFF', border: '1px solid #C3CDD2', borderRadius: 10, fontSize: 13 }}
             />
             {series.map((s, i) => (
               <Line
@@ -252,13 +252,13 @@ export const TrendChart: React.FC<{ series: TrendSeries[]; kind: ValueKind }> = 
                 strokeDasharray={SERIES_STYLE[i].dash}
                 strokeWidth={2}
                 isAnimationActive={false}
-                dot={{ r: 4, fill: SERIES_STYLE[i].stroke, stroke: '#FCFBF8', strokeWidth: 2, strokeDasharray: '0' }}
+                dot={{ r: 4, fill: SERIES_STYLE[i].stroke, stroke: '#FFFFFF', strokeWidth: 2, strokeDasharray: '0' }}
                 label={
                   series.length === 1
                     ? {
                         position: 'top',
-                        fontSize: 11,
-                        fill: '#181D24',
+                        fontSize: 13,
+                        fill: '#1F3038',
                         formatter: (v: unknown) => (typeof v === 'number' ? (kind === 'pct' ? formatPct(v) : formatInrExact(v)) : ''),
                       }
                     : false
@@ -269,7 +269,7 @@ export const TrendChart: React.FC<{ series: TrendSeries[]; kind: ValueKind }> = 
         </ResponsiveContainer>
       </div>
       {series.length > 1 && (
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#48443D]">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#3A4A52]">
           {series.map((s, i) => (
             <span key={s.name} className="inline-flex items-center gap-1.5">
               <span
@@ -298,17 +298,17 @@ export const Dumbbell: React.FC<{ before: MetricResult; after: MetricResult; max
   const to = at(after.value);
   return (
     <div aria-hidden="true" className="relative h-4 w-full min-w-[80px]">
-      <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 bg-[#E5DFD3]" />
+      <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 bg-[#DCE3E7]" />
       <span
         className="absolute top-1/2 h-[3px] -translate-y-1/2 bg-[#0B4A7D]/45"
         style={{ left: `${Math.min(from, to)}%`, width: `${Math.abs(to - from)}%` }}
       />
       <span
-        className="absolute top-1/2 w-2.5 h-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#78716C] bg-[#FCFBF8]"
+        className="absolute top-1/2 w-2.5 h-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#5D6B72] bg-[#FFFFFF]"
         style={{ left: `${from}%` }}
       />
       <span
-        className="absolute top-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#FCFBF8] bg-[#0B4A7D]"
+        className="absolute top-1/2 w-3 h-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#FFFFFF] bg-[#0B4A7D]"
         style={{ left: `${to}%` }}
       />
     </div>
@@ -327,10 +327,10 @@ export const ShareBars: React.FC<{
           <span className="font-medium">{item.label}</span>
           <span className="tabular-nums">
             <span className="font-semibold">{item.share === null ? '—' : formatPct(item.share)}</span>
-            <span className="ml-1.5 text-[11px] text-[#646058]">{formatCount(item.count)} women</span>
+            <span className="ml-1.5 text-xs text-[#5D6B72]">{formatCount(item.count)} women</span>
           </span>
         </div>
-        <div className="h-2 w-full rounded-full bg-[#EFECE3] overflow-hidden">
+        <div className="h-2 w-full rounded-full bg-[#ECF0F2] overflow-hidden">
           <div className="h-full rounded-full bg-[#0B4A7D]" style={{ width: `${(item.share ?? 0) * 100}%` }} />
         </div>
       </li>

@@ -55,7 +55,7 @@ function scoreRows(data: ProgrammeData): ScoreRow[] {
         after: getBusinessSurvival(data.scoped),
         change: null,
       },
-      indicator('Uses UPI', 'usesUpi'),
+      indicator('Reported UPI use', 'usesUpi'),
       indicator('Bank account', 'hasBankAccount'),
       indicator('Formal credit', 'hasFormalCredit'),
     ];

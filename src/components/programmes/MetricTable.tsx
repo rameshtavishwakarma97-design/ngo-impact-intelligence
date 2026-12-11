@@ -25,7 +25,7 @@ export function MetricTable<Row>({ caption, columns, rows, rowKey, testId }: Met
   }
 
   if (rows.length === 0) {
-    return <div className="py-3 text-xs text-[#646058]">None</div>;
+    return <div className="py-3 text-xs text-[#5D6B72]">None</div>;
   }
 
   return (
@@ -34,12 +34,12 @@ export function MetricTable<Row>({ caption, columns, rows, rowKey, testId }: Met
         <table className="w-full text-left border-collapse text-xs">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="h-[34px] border-b border-[#E5DFD3] bg-[#F7F4ED]">
+            <tr className="h-[34px] border-b border-[#DCE3E7] bg-[#F7F9FA]">
               {columns.map((col) => (
                 <th
                   key={col.label}
                   scope="col"
-                  className={`px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#646058] ${
+                  className={`px-2.5 py-1.5 text-xs font-semibold   text-[#5D6B72] ${
                     col.align === 'right' ? 'text-right' : ''
                   }`}
                 >
@@ -50,11 +50,11 @@ export function MetricTable<Row>({ caption, columns, rows, rowKey, testId }: Met
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={rowKey(row)} className="h-11 border-b border-[#E5DFD3] last:border-b-0">
+              <tr key={rowKey(row)} className="h-11 border-b border-[#DCE3E7] last:border-b-0">
                 {columns.map((col) => (
                   <td
                     key={col.label}
-                    className={`px-2.5 py-1 tabular-nums text-[#181D24] ${
+                    className={`px-2.5 py-1 tabular-nums text-[#1F3038] ${
                       col.align === 'right' ? 'text-right' : ''
                     }`}
                   >
@@ -69,13 +69,13 @@ export function MetricTable<Row>({ caption, columns, rows, rowKey, testId }: Met
 
       <div className="lg:hidden space-y-2">
         {rows.map((row) => (
-          <div key={rowKey(row)} className="rounded-xl border border-[#E5DFD3] p-3 text-xs space-y-1.5">
-            <div className="font-semibold text-[#181D24]">{columns[0].render(row)}</div>
+          <div key={rowKey(row)} className="rounded-xl border border-[#DCE3E7] p-3 text-xs space-y-1.5">
+            <div className="font-semibold text-[#1F3038]">{columns[0].render(row)}</div>
             <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
               {columns.slice(1).map((col) => (
                 <React.Fragment key={col.label}>
-                  <span className="text-[#646058]">{col.label}</span>
-                  <span className="min-w-0 text-right tabular-nums text-[#181D24]">
+                  <span className="text-[#5D6B72]">{col.label}</span>
+                  <span className="min-w-0 text-right tabular-nums text-[#1F3038]">
                     {col.render(row)}
                   </span>
                 </React.Fragment>

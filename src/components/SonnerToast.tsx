@@ -26,7 +26,7 @@ export const SonnerToast: React.FC<ToastProps> = ({ toasts, onDismiss }) => {
             exit={{ opacity: 0, y: 12, scale: 0.96, transition: { duration: 0.16 } }}
             transition={{ ease: [0.32, 0.72, 0, 1], duration: 0.22 }}
             onClick={() => onDismiss?.(toast.id)}
-            className="pointer-events-auto flex items-start gap-3 bg-[#FCFBF8] border border-[#E5DFD3] p-4 rounded-2xl shadow-xl backdrop-blur-md cursor-pointer select-none"
+            className="pointer-events-auto flex items-start gap-3 bg-[#FFFFFF] border border-[#DCE3E7] p-4 rounded-2xl shadow-xl backdrop-blur-md cursor-pointer select-none"
           >
             {/* 180ms SVG Animated Checkmark or Alert (Botanical Moss) */}
             <div className="mt-0.5 w-5 h-5 rounded-full bg-[#E8F3EC] text-[#2E6B4E] flex items-center justify-center flex-shrink-0">
@@ -50,9 +50,9 @@ export const SonnerToast: React.FC<ToastProps> = ({ toasts, onDismiss }) => {
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-[#1C1917] tracking-tight">{toast.title}</p>
+              <p className="text-xs font-semibold text-[#1F3038] tracking-tight">{toast.title}</p>
               {toast.desc && (
-                <p className="text-[11px] text-[#6B655C] leading-relaxed mt-0.5">{toast.desc}</p>
+                <p className="text-xs text-[#5D6B72] leading-relaxed mt-0.5">{toast.desc}</p>
               )}
             </div>
           </motion.div>

@@ -6,10 +6,10 @@ import { ChevronDown, Search } from 'lucide-react';
 import { CARD, PRESS } from './ngoStyles';
 
 export const FIELD =
-  'min-h-9 pointer-coarse:min-h-11 max-w-full rounded-lg border border-[#E3DDD0] bg-[#FCFBF8] px-2 text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]';
-export const BUTTON = `${PRESS} inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg border border-[#E3DDD0] bg-[#FCFBF8] px-3 text-xs font-semibold`;
+  'min-h-9 pointer-coarse:min-h-11 max-w-full rounded-lg border border-[#DCE3E7] bg-[#FFFFFF] px-2 text-xs font-medium  focus-visible:ring-2 focus-visible:ring-[#0B4A7D]';
+export const BUTTON = `${PRESS} inline-flex min-h-9 pointer-coarse:min-h-11 items-center gap-1.5 rounded-lg border border-[#C3CDD2] bg-transparent px-3 text-xs font-semibold`;
 const LINK =
-  'min-h-7 cursor-pointer rounded text-xs font-semibold text-[#0B4A7D] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]';
+  'min-h-7 cursor-pointer rounded text-xs font-semibold text-[#0B4A7D] hover:underline  focus-visible:ring-2 focus-visible:ring-[#0B4A7D]';
 
 /** A button that opens a panel; Escape or a click outside closes it. */
 export const Popover: React.FC<{
@@ -23,6 +23,7 @@ export const Popover: React.FC<{
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const close = () => {
     setOpen(false);
     button.current?.focus();
@@ -30,6 +31,9 @@ export const Popover: React.FC<{
 
   useEffect(() => {
     if (!open) return;
+    const first = panel.current?.querySelector<HTMLElement>('input[type="search"]')
+      ?? panel.current?.querySelector<HTMLElement>('input, select, button');
+    first?.focus();
     const away = (e: MouseEvent) => {
       if (!box.current?.contains(e.target as Node)) setOpen(false);
     };
@@ -38,9 +42,14 @@ export const Popover: React.FC<{
       setOpen(false);
       button.current?.focus();
     };
+    const focusAway = (e: FocusEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('focusin', focusAway);
     document.addEventListener('mousedown', away);
     document.addEventListener('keydown', escape);
     return () => {
+      document.removeEventListener('focusin', focusAway);
       document.removeEventListener('mousedown', away);
       document.removeEventListener('keydown', escape);
     };
@@ -54,6 +63,7 @@ export const Popover: React.FC<{
       </button>
       {open && (
         <div
+          ref={panel}
           id={id}
           role="group"
           aria-label={name}
@@ -78,12 +88,12 @@ export interface NgoOption {
 }
 
 const ROW =
-  'flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 rounded-md px-1 text-xs hover:bg-[#F6F3EC] focus-visible:ring-2 focus-visible:ring-[#0B4A7D] focus:outline-none';
+  'flex min-h-9 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 rounded-md px-1 text-xs hover:bg-[#F7F9FA] focus-visible:ring-2 focus-visible:ring-[#0B4A7D] ';
 
 const about = (o: NgoOption) => (
   <>
     <span className="min-w-0 flex-1 truncate font-medium">{o.name}</span>
-    <span className="shrink-0 text-[11px] text-[#5C574E]">
+    <span className="shrink-0 text-xs text-[#46565E]">
       {o.flagged && (
         <span className="mr-1 text-[#B42318]">
           <span aria-hidden="true">▲ </span>Flagged
@@ -109,7 +119,7 @@ const List: React.FC<{
   return (
     <>
       <div className="relative">
-        <Search size={14} aria-hidden="true" className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[#5C574E]" />
+        <Search size={14} aria-hidden="true" className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[#46565E]" />
         <input
           ref={input}
           type="search"
@@ -132,19 +142,19 @@ const List: React.FC<{
                 type="button"
                 aria-current={selected.includes(o.id) ? 'true' : undefined}
                 onClick={() => onPick(o.id)}
-                className={`${ROW} w-full text-left ${o.indent ? 'pl-5' : ''} ${selected.includes(o.id) ? 'bg-[#F6F3EC]' : ''}`}
+                className={`${ROW} w-full text-left ${o.indent ? 'pl-5' : ''} ${selected.includes(o.id) ? 'bg-[#F7F9FA]' : ''}`}
               >
                 {about(o)}
               </button>
             ) : (
               <label className={ROW}>
-                <input type="checkbox" checked={selected.includes(o.id)} onChange={() => onPick(o.id)} className="h-4 w-4 accent-[#181D24]" />
+                <input type="checkbox" checked={selected.includes(o.id)} onChange={() => onPick(o.id)} className="h-4 w-4 accent-[#1F3038]" />
                 {about(o)}
               </label>
             )}
           </li>
         ))}
-        {found.length === 0 && <li className="py-3 text-center text-xs text-[#5C574E]">No NGO matches.</li>}
+        {found.length === 0 && <li className="py-3 text-center text-xs text-[#46565E]">No NGO matches.</li>}
       </ul>
     </>
   );

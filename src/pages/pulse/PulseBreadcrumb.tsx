@@ -12,12 +12,12 @@ export const PulseBreadcrumb: React.FC = () => {
         return (
           <React.Fragment key={crumb.place ?? 'india'}>
             {idx > 0 && (
-              <ChevronRight size={13} aria-hidden="true" className="text-[#8C8479] flex-shrink-0" />
+              <ChevronRight size={13} aria-hidden="true" className="text-[#5D6B72] flex-shrink-0" />
             )}
             {isLast ? (
               <span
                 aria-current="location"
-                className="font-semibold text-[#181D24] px-1.5 py-0.5"
+                className="font-semibold text-[#1F3038] px-1.5 py-0.5"
               >
                 {crumb.label}
               </span>
@@ -25,7 +25,7 @@ export const PulseBreadcrumb: React.FC = () => {
               <button
                 type="button"
                 onClick={() => drillToPlace(crumb.place)}
-                className="text-[#0B4A7D] hover:underline font-medium px-1.5 py-0.5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D] cursor-pointer"
+                className="text-[#0B4A7D] hover:underline font-medium px-1.5 py-0.5 rounded focus-visible:ring-2 focus-visible:ring-[#0B4A7D] cursor-pointer"
               >
                 {crumb.label}
               </button>

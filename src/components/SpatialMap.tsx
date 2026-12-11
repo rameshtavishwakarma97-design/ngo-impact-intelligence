@@ -202,13 +202,13 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
                     ['linear'],
                     ['coalesce', ['get', 'render_height'], 10],
                     0,
-                    '#DCE4EC',
+                    '#DCE3E7',
                     15,
-                    '#9EC5EA',
+                    '#8FC3C8',
                     35,
                     '#4A90D9',
                     70,
-                    '#0B4A7D',
+                    '#0D7480',
                   ],
                   'fill-extrusion-height': [
                     'interpolate',
@@ -258,7 +258,7 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
                 type: 'line',
                 source: 'states-data',
                 paint: {
-                  'line-color': '#9E9689',
+                  'line-color': '#5D6B72',
                   'line-width': 1.2,
                   'line-dasharray': [3, 2],
                   'line-opacity': [
@@ -292,7 +292,7 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
                     'match',
                     ['get', 'id'],
                     'pune',
-                    '#0B4A7D',
+                    '#0D7480',
                     'thane',
                     '#B42318',
                     'nashik',
@@ -300,10 +300,10 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
                     'chhindwara',
                     '#2E6B4E',
                     'jabalpur',
-                    '#0B4A7D',
+                    '#0D7480',
                     'coimbatore',
                     '#B5532A',
-                    '#0B4A7D',
+                    '#0D7480',
                   ],
                   'fill-opacity': [
                     'interpolate',
@@ -338,7 +338,7 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
                 type: 'line',
                 source: 'districts-data',
                 paint: {
-                  'line-color': '#1C1917',
+                  'line-color': '#1F3038',
                   'line-width': 1.6,
                   'line-opacity': [
                     'interpolate',
@@ -371,7 +371,7 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
                     'case',
                     ['==', ['get', 'id'], 'thane'],
                     '#B42318',
-                    '#0B4A7D',
+                    '#0D7480',
                   ],
                   'line-width': 8,
                   'line-opacity': 0.25,
@@ -395,7 +395,7 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
                     'case',
                     ['==', ['get', 'id'], 'thane'],
                     '#B42318',
-                    '#0B4A7D',
+                    '#0D7480',
                   ],
                   'line-width': 3,
                   'line-opacity': 0.95,
@@ -457,7 +457,7 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
           'match',
           ['get', 'id'],
           'pune',
-          '#0B4A7D',
+          '#0D7480',
           'thane',
           '#B42318',
           'nashik',
@@ -465,10 +465,10 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
           'chhindwara',
           '#2E6B4E',
           'jabalpur',
-          '#0B4A7D',
+          '#0D7480',
           'coimbatore',
           '#B5532A',
-          '#0B4A7D',
+          '#0D7480',
         ]);
       } else if (activeLayer === 'cost_efficiency') {
         map.setPaintProperty('districts-fill', 'fill-color', [
@@ -485,7 +485,7 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
           'jabalpur',
           '#2E6B4E',
           'coimbatore',
-          '#0B4A7D',
+          '#0D7480',
           '#2E6B4E',
         ]);
       } else if (activeLayer === 'service_gaps') {
@@ -495,16 +495,16 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
           'pune',
           '#FAEDE6',
           'thane',
-          '#EAE6DD',
+          '#ECF0F2',
           'nashik',
-          '#EAE6DD',
+          '#ECF0F2',
           'chhindwara',
           '#FAEDE6',
           'jabalpur',
-          '#EAE6DD',
+          '#ECF0F2',
           'coimbatore',
           '#FAEDE6',
-          '#EAE6DD',
+          '#ECF0F2',
         ]);
       }
     } catch {
@@ -724,25 +724,25 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
           ? '#B5532A'
           : props.id === 'nashik' || props.id === 'chhindwara'
           ? '#2E6B4E'
-          : '#0B4A7D';
+          : '#0D7480';
 
         el.innerHTML = `
           <!-- Desktop/Tablet Pill (>= 640px) -->
-          <div class="hidden sm:flex px-2.5 py-1 rounded-xl border shadow-xs text-[11px] font-bold items-center gap-1.5 backdrop-blur-md ${
+          <div class="hidden sm:flex px-2.5 py-1 rounded-xl border shadow-xs text-xs font-bold items-center gap-1.5 backdrop-blur-md ${
             isFlagged
               ? 'bg-[#FCECEB]/95 text-[#B42318] border-[#B42318]/40 ring-2 ring-[#B42318]/20'
-              : 'bg-[#FCFBF8]/95 text-[#1C1917] border-[#E5DFD3] hover:border-[#0B4A7D] ring-2 ring-[#0B4A7D]/10'
+              : 'bg-[#FFFFFF]/95 text-[#1F3038] border-[#DCE3E7] hover:border-[#0D7480] ring-2 ring-[#0D7480]/10'
           }">
             <span class="w-2 h-2 rounded-full" style="background-color: ${badgeColor};"></span>
             <span>${props.name}</span>
-            <span class="${isFlagged ? 'text-[#B42318]' : 'text-[#0B4A7D]'} font-mono">${Math.round(props.impactIndex)}</span>
+            <span class="${isFlagged ? 'text-[#B42318]' : 'text-[#0D7480]'} font-mono">${Math.round(props.impactIndex)}</span>
           </div>
 
           <!-- Mobile Compact Circular Score Badge (< 640px) -->
-          <div class="sm:hidden w-7 h-7 rounded-full flex items-center justify-center font-bold text-[10px] shadow-sm border-2 backdrop-blur-md ${
+          <div class="sm:hidden w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shadow-sm border-2 backdrop-blur-md ${
             isFlagged
               ? 'bg-[#FCECEB]/95 text-[#B42318] border-[#B42318]'
-              : 'bg-[#FCFBF8]/95 text-[#1C1917]'
+              : 'bg-[#FFFFFF]/95 text-[#1F3038]'
           }" style="${isFlagged ? '' : `border-color: ${badgeColor};`}">
             ${Math.round(props.impactIndex)}
           </div>
@@ -790,16 +790,16 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
         el.innerHTML = `
           <div class="relative flex items-center justify-center">
             <!-- Pulsing Concentric Outer Ring -->
-            <span class="absolute w-8 h-8 rounded-full ${isFlagged ? 'bg-[#B42318]/30 animate-ping' : isSelected ? 'ring-2 ring-[#0B4A7D]' : 'animate-pulse'}" style="background-color: ${ngoColor}26"></span>
+            <span class="absolute w-8 h-8 rounded-full ${isFlagged ? 'bg-[#B42318]/30 animate-ping' : isSelected ? 'ring-2 ring-[#0D7480]' : 'animate-pulse'}" style="background-color: ${ngoColor}26"></span>
             
             <!-- Crisp Concentric Target Crosshair -->
-            <div class="relative w-6 h-6 rounded-full border-2 border-white shadow-md flex items-center justify-center transition-transform duration-150 group-hover:scale-125 ${isSelected ? 'scale-125 ring-2 ring-[#0B4A7D]' : ''}" style="background-color: ${ngoColor}">
+            <div class="relative w-6 h-6 rounded-full border-2 border-white shadow-md flex items-center justify-center transition-transform duration-150 group-hover:scale-125 ${isSelected ? 'scale-125 ring-2 ring-[#0D7480]' : ''}" style="background-color: ${ngoColor}">
               <div class="w-2 h-2 rounded-full bg-white"></div>
             </div>
           </div>
           
           <!-- Compact Centered Target Name Pill -->
-          <div class="pointer-events-none mt-1 px-1.5 py-0.2 rounded-md bg-[#FCFBF8]/95 backdrop-blur-md border ${isSelected ? 'border-[#0B4A7D] text-[#0B4A7D] font-bold' : 'border-[#E5DFD3] text-[#1C1917]'} text-[9px] font-semibold shadow-2xs whitespace-nowrap transition-opacity duration-150 ${labelVisibility}">
+          <div class="pointer-events-none mt-1 px-1.5 py-0.2 rounded-md bg-[#FFFFFF]/95 backdrop-blur-md border ${isSelected ? 'border-[#0D7480] text-[#0D7480] font-bold' : 'border-[#DCE3E7] text-[#1F3038]'} text-xs font-semibold shadow-2xs whitespace-nowrap transition-opacity duration-150 ${labelVisibility}">
             ${centre.name.replace(/ Centre| Hub| Belt/g, '')} ${isSpotlight ? `· ${centre.outcomeLift}` : ''}
           </div>
         `;
@@ -811,19 +811,19 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
           closeOnClick: false,
           className: 'spatial-target-hover-popup',
         }).setHTML(`
-          <div class="p-2 text-xs font-sans space-y-1 bg-[#FCFBF8] rounded-xl shadow-lg border border-[#E3DDD0] max-w-[200px]">
+          <div class="p-2 text-xs font-sans space-y-1 bg-[#FFFFFF] rounded-xl shadow-lg border border-[#DCE3E7] max-w-[200px]">
             <div class="flex items-center justify-between gap-1.5">
-              <span class="font-bold text-xs text-[#1C1917] truncate">${centre.name}</span>
-              <span class="px-1 py-0.2 rounded text-[8px] font-bold ${
+              <span class="font-bold text-xs text-[#1F3038] truncate">${centre.name}</span>
+              <span class="px-1 py-0.2 rounded text-xs font-bold ${
                 isFlagged ? 'bg-[#FCECEB] text-[#B42318]' : 'bg-[#E8F3EC] text-[#2E6B4E]'
               }">
                 ${isFlagged ? 'Audit Hold' : 'Verified'}
               </span>
             </div>
-            <div class="text-[10px] text-[#6B655C]">
+            <div class="text-xs text-[#5D6B72]">
               ${centre.beneficiaries.toLocaleString('en-IN')} women · ${centre.completionPct}% completion
             </div>
-            <div class="text-[10px] text-[#2E6B4E] font-semibold">
+            <div class="text-xs text-[#2E6B4E] font-semibold">
               Lift: ${centre.outcomeLift}
             </div>
           </div>
@@ -863,7 +863,7 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
       anomalyEl.innerHTML = `
         <div class="relative flex items-center justify-center">
           <span class="absolute w-12 h-12 rounded-full bg-[#B42318]/30 animate-ping"></span>
-          <span class="relative px-2 py-0.5 rounded-full bg-[#B42318] text-white text-[10px] font-bold shadow-lg border border-white flex items-center gap-1">
+          <span class="relative px-2 py-0.5 rounded-full bg-[#B42318] text-white text-xs font-bold shadow-lg border border-white flex items-center gap-1">
             <span>⚠️ 142 GPS Flags</span>
           </span>
         </div>
@@ -894,10 +894,10 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
         `;
 
         const gapPopup = new Popup({ offset: 10, closeButton: false }).setHTML(`
-          <div class="p-2 text-xs font-sans space-y-0.5 bg-[#FCFBF8] rounded-lg">
+          <div class="p-2 text-xs font-sans space-y-0.5 bg-[#FFFFFF] rounded-lg">
             <span class="font-bold text-[#B5532A] block">${gap.name}</span>
-            <span class="text-[10px] text-[#6B655C] block">${gap.unservedWomen} unserved women</span>
-            <span class="text-[10px] font-semibold text-[#1C1917] block">₹${gap.recommendedAllocationCr} Cr gap</span>
+            <span class="text-xs text-[#5D6B72] block">${gap.unservedWomen} unserved women</span>
+            <span class="text-xs font-semibold text-[#1F3038] block">₹${gap.recommendedAllocationCr} Cr gap</span>
           </div>
         `);
 
@@ -943,32 +943,32 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
   // True WebGL Fallback SVG Map
   if (useSvgFallback) {
     return (
-      <div className={`relative w-full h-full min-h-[340px] bg-[#F3EFE6] rounded-2xl border border-[#E5DFD3] overflow-hidden flex flex-col justify-between p-4 ${className}`}>
-        <div className="flex items-center justify-between text-xs border-b border-[#E5DFD3] pb-2">
-          <span className="font-bold text-[#1C1917]">Interactive Spatial Map (Vector SVG Mode)</span>
-          <span className="text-[10px] text-[#8C8479]">3 States · 6 Districts</span>
+      <div className={`relative w-full h-full min-h-[340px] bg-[#F1F4F5] rounded-2xl border border-[#DCE3E7] overflow-hidden flex flex-col justify-between p-4 ${className}`}>
+        <div className="flex items-center justify-between text-xs border-b border-[#DCE3E7] pb-2">
+          <span className="font-bold text-[#1F3038]">Interactive Spatial Map (Vector SVG Mode)</span>
+          <span className="text-xs text-[#5D6B72]">3 States · 6 Districts</span>
         </div>
 
         <div className="relative flex-1 flex items-center justify-center p-2">
           <svg viewBox="0 0 460 360" className="w-full h-full max-h-[460px]">
             <path
               d="M 60,110 L 120,105 L 180,115 L 210,140 L 190,190 L 130,200 L 70,170 Z"
-              fill="#EFECE4"
-              stroke="#D8D0C0"
+              fill="#ECF0F2"
+              stroke="#C3CDD2"
               strokeWidth="1.5"
               strokeDasharray="4,3"
             />
             <path
               d="M 120,30 L 220,20 L 290,50 L 310,100 L 250,115 L 140,95 Z"
-              fill="#EFECE4"
-              stroke="#D8D0C0"
+              fill="#ECF0F2"
+              stroke="#C3CDD2"
               strokeWidth="1.5"
               strokeDasharray="4,3"
             />
             <path
               d="M 170,240 L 240,245 L 250,320 L 190,340 L 160,290 Z"
-              fill="#EFECE4"
-              stroke="#D8D0C0"
+              fill="#ECF0F2"
+              stroke="#C3CDD2"
               strokeWidth="1.5"
               strokeDasharray="4,3"
             />
@@ -983,12 +983,12 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
             >
               <polygon
                 points="100,145 130,135 145,160 120,180 95,165"
-                fill="#0B4A7D"
+                fill="#0D7480"
                 fillOpacity={selectedDistrictId === 'pune' ? 0.75 : 0.38}
-                stroke="#0B4A7D"
+                stroke="#0D7480"
                 strokeWidth={selectedDistrictId === 'pune' ? 3 : 1.5}
               />
-              <text x="120" y="160" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#1C1917">
+              <text x="120" y="160" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#1F3038">
                 Pune
               </text>
             </g>
@@ -1008,7 +1008,7 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
                 stroke="#B42318"
                 strokeWidth={selectedDistrictId === 'thane' ? 3 : 1.5}
               />
-              <text x="86" y="140" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#1C1917">
+              <text x="86" y="140" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#1F3038">
                 Thane
               </text>
             </g>
@@ -1028,7 +1028,7 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
                 stroke="#2E6B4E"
                 strokeWidth={selectedDistrictId === 'nashik' ? 3 : 1.5}
               />
-              <text x="110" y="125" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#1C1917">
+              <text x="110" y="125" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#1F3038">
                 Nashik
               </text>
             </g>
@@ -1048,7 +1048,7 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
                 stroke="#2E6B4E"
                 strokeWidth={selectedDistrictId === 'chhindwara' ? 3 : 1.5}
               />
-              <text x="200" y="90" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#1C1917">
+              <text x="200" y="90" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#1F3038">
                 Chhindwara
               </text>
             </g>
@@ -1063,12 +1063,12 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
             >
               <polygon
                 points="230,45 265,35 275,65 240,75"
-                fill="#0B4A7D"
+                fill="#0D7480"
                 fillOpacity={selectedDistrictId === 'jabalpur' ? 0.75 : 0.38}
-                stroke="#0B4A7D"
+                stroke="#0D7480"
                 strokeWidth={selectedDistrictId === 'jabalpur' ? 3 : 1.5}
               />
-              <text x="250" y="62" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#1C1917">
+              <text x="250" y="62" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#1F3038">
                 Jabalpur
               </text>
             </g>
@@ -1088,23 +1088,23 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
                 stroke="#B5532A"
                 strokeWidth={selectedDistrictId === 'coimbatore' ? 3 : 1.5}
               />
-              <text x="198" y="280" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#1C1917">
+              <text x="198" y="280" textAnchor="middle" fontSize="9" fontWeight="bold" fill="#1F3038">
                 Coimbatore
               </text>
             </g>
           </svg>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-[#6B655C] border-t border-[#E5DFD3] pt-2">
+        <div className="flex items-center justify-between text-xs text-[#5D6B72] border-t border-[#DCE3E7] pt-2">
           <span>Click any district polygon to inspect localized indicators.</span>
-          <span className="font-semibold text-[#0B4A7D]">Instant Vector Mode</span>
+          <span className="font-semibold text-[#0D7480]">Instant Vector Mode</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={`relative w-full h-full min-h-[340px] overflow-hidden bg-[#F3EFE6] select-none ${className}`}>
+    <div className={`relative w-full h-full min-h-[340px] overflow-hidden bg-[#F1F4F5] select-none ${className}`}>
       {/* ── MAPLIBRE CANVAS CONTAINER ── */}
       <div
         ref={mapContainerRef}
@@ -1120,8 +1120,8 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
             onClick={toggle3D}
             className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs ${
               is3D
-                ? 'bg-[#0B4A7D] text-white border-[#0B4A7D] ring-2 ring-[#0B4A7D]/25'
-                : 'bg-[#FCFBF8] text-[#1C1917] border-[#E5DFD3] hover:border-[#0B4A7D]'
+                ? 'bg-[#0D7480] text-white border-[#0D7480] ring-2 ring-[#0D7480]/25'
+                : 'bg-[#FFFFFF] text-[#1F3038] border-[#DCE3E7] hover:border-[#0D7480]'
             }`}
             title="Toggle 2D Map vs 3D Architectural Buildings"
           >
@@ -1136,7 +1136,7 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
               onSelectState(null);
               onSelectNgo(null);
             }}
-            className="p-1.5 rounded-xl bg-[#FCFBF8] border border-[#E5DFD3] text-[#6B655C] hover:text-[#1C1917] hover:border-[#0B4A7D] transition-all cursor-pointer shadow-2xs"
+            className="p-1.5 rounded-xl bg-[#FFFFFF] border border-[#DCE3E7] text-[#5D6B72] hover:text-[#1F3038] hover:border-[#0D7480] transition-all cursor-pointer shadow-2xs"
             title="Reset to All India View"
           >
             <Compass size={14} />
@@ -1146,26 +1146,26 @@ export const SpatialMap: React.FC<SpatialMapProps> = ({
 
       {/* ── DESKTOP HOVER TOOLTIP (TOP-LEFT) ── */}
       {hoveredDistrict && (
-        <div className="absolute top-16 left-4 z-20 pointer-events-none hidden sm:block p-3 rounded-xl bg-[#FCFBF8]/95 backdrop-blur-md border border-[#E5DFD3] text-xs shadow-lg max-w-xs space-y-1">
-          <div className="flex items-center justify-between gap-2 border-b border-[#E5DFD3] pb-1">
-            <span className="font-bold text-[#1C1917]">{hoveredDistrict.name} District</span>
-            <span className="text-[10px] text-[#8C8479]">{hoveredDistrict.state}</span>
+        <div className="absolute top-16 left-4 z-20 pointer-events-none hidden sm:block p-3 rounded-xl bg-[#FFFFFF]/95 backdrop-blur-md border border-[#DCE3E7] text-xs shadow-lg max-w-xs space-y-1">
+          <div className="flex items-center justify-between gap-2 border-b border-[#DCE3E7] pb-1">
+            <span className="font-bold text-[#1F3038]">{hoveredDistrict.name} District</span>
+            <span className="text-xs text-[#5D6B72]">{hoveredDistrict.state}</span>
           </div>
-          <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
+          <div className="grid grid-cols-2 gap-2 text-xs pt-1">
             <div>
-              <span className="text-[10px] text-[#8C8479] block">BENEFICIARIES</span>
-              <span className="font-bold text-[#1C1917]">{hoveredDistrict.women.toLocaleString('en-IN')}</span>
+              <span className="text-xs text-[#5D6B72] block">BENEFICIARIES</span>
+              <span className="font-bold text-[#1F3038]">{hoveredDistrict.women.toLocaleString('en-IN')}</span>
             </div>
             <div>
-              <span className="text-[10px] text-[#8C8479] block">IMPACT INDEX</span>
-              <span className="font-bold text-[#0B4A7D]">{Math.round(hoveredDistrict.impactIndex)}/100</span>
+              <span className="text-xs text-[#5D6B72] block">IMPACT INDEX</span>
+              <span className="font-bold text-[#0D7480]">{Math.round(hoveredDistrict.impactIndex)}/100</span>
             </div>
             <div>
-              <span className="text-[10px] text-[#8C8479] block">SROI MULTIPLIER</span>
+              <span className="text-xs text-[#5D6B72] block">SROI MULTIPLIER</span>
               <span className="font-semibold text-[#2E6B4E]">₹{hoveredDistrict.sroiMultiplier}</span>
             </div>
             <div>
-              <span className="text-[10px] text-[#8C8479] block">AUDIT INTEGRITY</span>
+              <span className="text-xs text-[#5D6B72] block">AUDIT INTEGRITY</span>
               <span className={`font-semibold ${hoveredDistrict.auditStatus === 'flagged' ? 'text-[#B42318]' : 'text-[#2E6B4E]'}`}>
                 {hoveredDistrict.auditScore}/100
               </span>

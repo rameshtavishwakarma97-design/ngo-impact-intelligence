@@ -21,11 +21,11 @@ import { PRESS } from './ngoStyles';
 
 export type Lens = 'range' | 'net' | 'checkpoints';
 
-const STONE = '#9A948A';
+const STONE = '#5D6B72';
 const BEATS = '#0B4A7D';
 const LOW = '#A86414';
 const TRAILS = '#B42318';
-const MUTE = 'text-[#5C574E]';
+const MUTE = 'text-[#46565E]';
 
 const lowFollowUp = (unit: Unit) => unit.followUp !== null && unit.followUp < 80;
 
@@ -61,13 +61,13 @@ const Track: React.FC<{
     left: at(Math.min(from, to)),
     width: `calc(${at(Math.max(from, to))} - ${at(Math.min(from, to))})`,
   });
-  const rail = <span className="absolute inset-x-0 top-1/2 h-px bg-[#E3DDD0]" />;
+  const rail = <span className="absolute inset-x-0 top-1/2 h-px bg-[#DCE3E7]" />;
 
   if (lens === 'net') {
     return (
       <span aria-hidden="true" className="relative mx-1.5 block h-3">
         {rail}
-        <span className="absolute -inset-y-0.5 w-px bg-[#181D24]" style={{ left: at(0) }} />
+        <span className="absolute -inset-y-0.5 w-px bg-[#1F3038]" style={{ left: at(0) }} />
         {net !== null && <span className={BAR} style={{ ...bar(0, net), background: tone }} />}
       </span>
     );
@@ -89,8 +89,8 @@ const Track: React.FC<{
           <span className="absolute inset-y-0 w-0.5 -translate-x-1/2" style={{ left: at(midway), background: tone }} />
         </>
       )}
-      {hair !== null && <span className="absolute -inset-y-1 border-l border-dashed border-[#181D24]/70" style={{ left: at(hair) }} />}
-      {series.m0 !== null && <span className={`${DOT} border-2 bg-[#FCFBF8]`} style={{ left: at(series.m0), borderColor: STONE }} />}
+      {hair !== null && <span className="absolute -inset-y-1 border-l border-dashed border-[#1F3038]/70" style={{ left: at(hair) }} />}
+      {series.m0 !== null && <span className={`${DOT} border-2 bg-[#FFFFFF]`} style={{ left: at(series.m0), borderColor: STONE }} />}
       {end !== null && <span className={DOT} style={{ left: at(end), background: tone }} />}
     </span>
   );
@@ -120,7 +120,7 @@ const Cell: React.FC<{
   const faded = legs !== null && legs.total > 0 && legs.second < 0.3 * legs.total;
 
   return (
-    <span tabIndex={0} aria-describedby={tip} className="group relative block rounded tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]">
+    <span tabIndex={0} aria-describedby={tip} className="group relative block rounded tabular-nums focus-visible:ring-2 focus-visible:ring-[#0B4A7D]">
       <span className="mb-1 flex items-baseline justify-between gap-1.5">
         {lens === 'net' ? (
           <>
@@ -129,7 +129,7 @@ const Cell: React.FC<{
               {delta(net)}
               <span className="sr-only"> net of control</span>
             </span>
-            <span className={`text-[11px] ${MUTE}`}>gross {delta(gain(series))}</span>
+            <span className={`text-xs ${MUTE}`}>gross {delta(gain(series))}</span>
           </>
         ) : lens === 'checkpoints' ? (
           <>
@@ -147,7 +147,7 @@ const Cell: React.FC<{
           <>
             <span className="font-semibold">
               {value(series[at])}
-              {at === 'm3' && series[at] !== null && <span className={`ml-1 text-[11px] font-normal ${MUTE}`}>at M3</span>}
+              {at === 'm3' && series[at] !== null && <span className={`ml-1 text-xs font-normal ${MUTE}`}>at M3</span>}
             </span>
             <span className="font-bold" style={{ color: tone }}>
               {trails && <span aria-hidden="true">▼ </span>}
@@ -160,14 +160,15 @@ const Cell: React.FC<{
       <span
         id={tip}
         role="tooltip"
-        className="pointer-events-none invisible absolute inset-x-0 bottom-full z-20 mb-1 rounded-lg border border-[#E3DDD0] bg-[#FCFBF8] p-2 text-xs shadow-lg group-hover:visible group-focus-visible:visible"
+        className="pointer-events-none invisible absolute inset-x-0 bottom-full z-20 mb-1 rounded-lg border border-[#DCE3E7] bg-[#FFFFFF] p-2 text-xs shadow-lg group-hover:visible group-focus-visible:visible"
       >
         {(
           [
             ['M0 Start', series.m0],
             ['M3 Midline', series.m3],
             ['M6 Endline', series.m6],
-            ['Control M6', unit.control[index].m6],
+            ['Matched control M0', control.m0],
+            [`Matched control ${at.toUpperCase()}`, control[at]],
           ] as const
         ).map(([label, v]) => (
           <span key={label} className="flex justify-between gap-3">
@@ -205,7 +206,8 @@ export const Matrix: React.FC<{
       const high = Math.max(1, ...nets) * 1.05;
       return { low: Math.min(-high * 0.25, ...nets), high };
     }
-    return vertical.format === 'inr' ? { low: 3000, high: 7500 } : { low: 0, high: 100 };
+    const values = everyone.flatMap((u) => [...Object.values(u.series[i]), ...Object.values(u.control[i])]).filter((v): v is number => v !== null);
+    return vertical.format === 'inr' ? { low: 0, high: Math.max(data.earningsScaleMax, Math.ceil(Math.max(0, ...values) / 500) * 500) } : { low: 0, high: 100 };
   });
 
   const sortValue = (unit: Unit, key: SortKey): number | string => {
@@ -260,8 +262,8 @@ export const Matrix: React.FC<{
         )}
         <span className="min-w-0">
           <span className="block font-semibold">{isBranch ? unit.place : unit.name}</span>
-          <span className={`flex flex-wrap items-center gap-x-1.5 text-[11px] ${MUTE}`}>
-            <span className="rounded-full border border-[#E3DDD0] px-1.5">{unit.area}</span>
+          <span className={`flex flex-wrap items-center gap-x-1.5 text-xs ${MUTE}`}>
+            <span className="rounded-full border border-[#DCE3E7] px-1.5">{unit.area}</span>
             {unit.onHold && <span className="rounded-full bg-[#FDF4E3] px-1.5 font-semibold text-[#92540B]">Audit hold</span>}
             {unit.women.toLocaleString('en-IN')} women
           </span>
@@ -313,15 +315,17 @@ export const Matrix: React.FC<{
   );
 
   const cell = (unit: Unit, i: number) => (
-    <Cell lens={lens} unit={unit} index={i} vertical={verticals[i]} control={data.control[i]} scale={scales[i]} />
+    <Cell lens={lens} unit={unit} index={i} vertical={verticals[i]} control={unit.control[i]} scale={scales[i]} />
   );
 
   return (
     <div data-testid="matrix">
+      <p className="mb-2 text-xs text-[#46565E]">Control = matched women outside the programme. Net gain subtracts their change over the same months; mock comparisons do not establish causation.</p>
+      <p className="mb-2 text-xs tabular-nums text-[#46565E] lg:hidden">{verticals.map((v, i) => `${v.title}: ${formatValue(scales[i].low, v.format)}–${formatValue(scales[i].high, v.format)}`).join(' · ')}</p>
       <table className="hidden w-full table-fixed text-[13px] lg:table">
         <caption className="sr-only">Cross-NGO comparison across three verticals</caption>
         <thead>
-          <tr className="border-b border-[#E3DDD0]">
+          <tr className="border-b border-[#DCE3E7]">
             {heads.map((h, i) => (
               <th
                 key={h.key}
@@ -335,10 +339,11 @@ export const Matrix: React.FC<{
                   {sort?.key === h.key && (sort.down ? <ArrowDown size={12} aria-hidden="true" /> : <ArrowUp size={12} aria-hidden="true" />)}
                 </button>
                 {i >= 1 && i <= 3 && (
-                  <span className={`block text-[11px] font-normal ${MUTE}`}>
+                  <span className={`block text-xs font-normal ${MUTE}`}>
                     {lens === 'net'
                       ? 'gain less control’s gain'
-                      : `control ${formatValue(data.control[i - 1][latestOf(data.control[i - 1])], verticals[i - 1].format)}`}
+                      : 'matched control per row'}
+                    <span className="block tabular-nums">{formatValue(scales[i - 1].low, verticals[i - 1].format)}–{formatValue(scales[i - 1].high, verticals[i - 1].format)}</span>
                   </span>
                 )}
               </th>
@@ -350,7 +355,7 @@ export const Matrix: React.FC<{
         </thead>
         <tbody>
           {rows.map(({ unit, children, isBranch }) => (
-            <tr key={unit.id} data-unit={unit.id} className={`border-b border-[#E3DDD0] last:border-b-0 ${isBranch ? 'bg-[#F6F3EC]' : ''}`}>
+            <tr key={unit.id} data-unit={unit.id} className={`border-b border-[#DCE3E7] last:border-b-0 ${isBranch ? 'bg-[#F7F9FA]' : ''}`}>
               <th scope="row" className="px-2.5 py-2 text-left align-top font-normal">
                 {name(unit, children, isBranch)}
               </th>
@@ -369,17 +374,17 @@ export const Matrix: React.FC<{
 
       <ul className="space-y-2 lg:hidden">
         {rows.map(({ unit, children, isBranch }) => (
-          <li key={unit.id} className={`space-y-2 rounded-xl border border-[#E3DDD0] p-3 text-[13px] ${isBranch ? 'bg-[#F6F3EC]' : ''}`}>
+          <li key={unit.id} className={`space-y-2 rounded-xl border border-[#DCE3E7] p-3 text-[13px] ${isBranch ? 'bg-[#F7F9FA]' : ''}`}>
             {name(unit, children, isBranch)}
             {verticals.map((v, i) => (
               <div key={v.title}>
-                <div className={`mb-0.5 text-[11px] ${MUTE}`}>{v.title}</div>
+                <div className={`mb-0.5 text-xs ${MUTE}`}>{v.title}</div>
                 {cell(unit, i)}
               </div>
             ))}
-            <div className="flex items-center justify-between border-t border-[#E3DDD0] pt-2 tabular-nums">
+            <div className="flex items-center justify-between border-t border-[#DCE3E7] pt-2 tabular-nums">
               <span>
-                <span className={`mr-1 text-[11px] ${MUTE}`}>Cost / success</span>
+                <span className={`mr-1 text-xs ${MUTE}`}>Cost / success</span>
                 {cost(unit)}
               </span>
               {follow(unit)}
@@ -401,11 +406,11 @@ export const MatrixLegend: React.FC<{ lens: Lens }> = ({ lens }) => {
   );
   const dot = (color: string) => <span className="block h-[9px] w-[9px] rounded-full" style={{ background: color }} />;
   return (
-    <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] ${MUTE}`}>
+    <div className={`flex flex-wrap items-center gap-x-4 gap-y-1 text-xs ${MUTE}`}>
       {lens !== 'net' && item(<span className="block h-[9px] w-[9px] rounded-full border-2" style={{ borderColor: STONE }} />, 'M0 start')}
       {item(dot(BEATS), 'Beats control')}
       {item(dot(LOW), 'Trails, <80% follow-up or audit hold')}
-      {lens !== 'net' && item(<span className="block h-3 border-l border-dashed border-[#181D24]" />, 'Control')}
+      {lens !== 'net' && item(<span className="block h-3 border-l border-dashed border-[#1F3038]" />, 'Control')}
       {lens === 'checkpoints' && <span>Light = M0→M3 · Bold = M3→M6</span>}
     </div>
   );
@@ -428,19 +433,19 @@ export const CostScatter: React.FC<{
       <div className="h-72">
         <ResponsiveContainer width="100%" height="100%">
           <ScatterChart margin={{ top: 16, right: 24, bottom: 18, left: 0 }}>
-            <CartesianGrid stroke="#E3DDD0" strokeDasharray="3 3" />
+            <CartesianGrid stroke="#DCE3E7" strokeDasharray="3 3" />
             <XAxis
               type="number"
               dataKey="x"
               domain={domain}
               tickFormatter={(v: number) => formatValue(v, 'inr')}
-              tick={{ fontSize: 11, fill: '#5C574E' }}
-              label={{ value: 'Cost per success', position: 'insideBottom', offset: -10, fontSize: 11, fill: '#5C574E' }}
+              tick={{ fontSize: 13, fill: '#46565E' }}
+              label={{ value: 'Cost per success', position: 'insideBottom', offset: -10, fontSize: 13, fill: '#46565E' }}
             />
-            <YAxis type="number" dataKey="y" domain={[0, 100]} tickFormatter={(v: number) => `${v}%`} tick={{ fontSize: 11, fill: '#5C574E' }} width={44} />
+            <YAxis type="number" dataKey="y" domain={[0, 100]} tickFormatter={(v: number) => `${v}%`} tick={{ fontSize: 13, fill: '#46565E' }} width={44} />
             <Tooltip
               cursor={false}
-              contentStyle={{ background: '#FCFBF8', border: '1px solid #E3DDD0', borderRadius: 10, fontSize: 12 }}
+              contentStyle={{ background: '#FFFFFF', border: '1px solid #DCE3E7', borderRadius: 10, fontSize: 13 }}
               formatter={(value, key) => [key === 'x' ? formatValue(Number(value), 'inr') : `${value}%`, key === 'x' ? 'Cost per success' : 'Success']}
             />
             <Scatter
@@ -454,7 +459,7 @@ export const CostScatter: React.FC<{
                     role="button"
                     tabIndex={0}
                     aria-label={`Review ${unit.name}: cost per success ${formatValue(x, 'inr')}, success ${y}%`}
-                    className="cursor-pointer focus:outline-none [&:focus-visible>circle]:stroke-[#181D24]"
+                    className="cursor-pointer [&:focus-visible>circle]:stroke-[#1F3038]"
                     onClick={() => onReview(unit.id)}
                     onKeyDown={(e) => {
                       if (e.key !== 'Enter' && e.key !== ' ') return;
@@ -462,7 +467,7 @@ export const CostScatter: React.FC<{
                       onReview(unit.id);
                     }}
                   >
-                    <circle cx={cx} cy={cy} r={9} fill={unit.color} stroke="#FCFBF8" strokeWidth={2} />
+                    <circle cx={cx} cy={cy} r={9} fill={unit.color} stroke="#FFFFFF" strokeWidth={2} />
                     {/* Pratham and Goonj sit close: one goes left and below, the other right and above */}
                     <text
                       {...(unit.ngoId === 'pratham'
@@ -483,7 +488,7 @@ export const CostScatter: React.FC<{
           </ScatterChart>
         </ResponsiveContainer>
       </div>
-      <p className={`text-[11px] ${MUTE}`}>
+      <p className={`text-xs ${MUTE}`}>
         Success:{' '}
         {programme === 'micro-skilling'
           ? 'running a business at 6 months with income at least 10% up after price rises'

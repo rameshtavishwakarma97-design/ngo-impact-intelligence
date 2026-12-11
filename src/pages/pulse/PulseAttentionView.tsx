@@ -29,7 +29,7 @@ export const PulseAttentionView: React.FC<PulseAttentionViewProps> = ({
     return (
       <div
         data-testid="pulse-attention-empty"
-        className="border border-[#E5DFD3] rounded-xl bg-[#FCFBF8] py-10 px-6 text-center text-sm text-[#646058]"
+        className="border border-[#DCE3E7] rounded-xl bg-[#FFFFFF] py-10 px-6 text-center text-sm text-[#5D6B72]"
       >
         ✓ None
       </div>
@@ -39,17 +39,17 @@ export const PulseAttentionView: React.FC<PulseAttentionViewProps> = ({
   return (
     <div id="pulse-attention-view" data-testid="pulse-attention-view" className="space-y-2.5">
       {hasPersonalFilters && (
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#E5DFD3] bg-[#F7F4ED] text-[11px] font-medium text-[#48443D]">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#DCE3E7] bg-[#F7F9FA] text-xs font-medium text-[#3A4A52]">
           <span>Scope:</span>
-          <span className="font-semibold text-[#181D24]">All women</span>
+          <span className="font-semibold text-[#1F3038]">All women</span>
         </div>
       )}
 
       {/* Desktop Table */}
-      <div className="hidden lg:block w-full overflow-x-hidden border border-[#E5DFD3] rounded-xl bg-[#FCFBF8]">
+      <div className="hidden lg:block w-full overflow-x-hidden border border-[#DCE3E7] rounded-xl bg-[#FFFFFF]">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="h-[38px] border-b border-[#E5DFD3] bg-[#F7F4ED] text-[11px] font-semibold uppercase tracking-wider text-[#646058]">
+            <tr className="h-[38px] border-b border-[#DCE3E7] bg-[#F7F9FA] text-xs font-semibold text-[#5D6B72]">
               <th scope="col" className="px-3 py-2">
                 Rule
               </th>
@@ -82,7 +82,7 @@ export const PulseAttentionView: React.FC<PulseAttentionViewProps> = ({
                   key={flag.id}
                   data-testid={`attention-row-${flag.id}`}
                   onClick={() => onSelectFlagPlace(target)}
-                  className="h-11 border-b border-[#E5DFD3] last:border-b-0 hover:bg-[#F7F4ED] cursor-pointer transition-colors"
+                  className="h-11 border-b border-[#DCE3E7] last:border-b-0 hover:bg-[#F7F9FA] cursor-pointer transition-colors"
                 >
                   <td className="px-3 whitespace-nowrap">
                     <span
@@ -94,7 +94,7 @@ export const PulseAttentionView: React.FC<PulseAttentionViewProps> = ({
                       <span>{flag.rule}</span>
                     </span>
                   </td>
-                  <td className="px-3 text-[#181D24] font-medium">
+                  <td className="px-3 text-[#1F3038] font-medium">
                     <button
                       type="button"
                       onClick={(e) => {
@@ -106,16 +106,16 @@ export const PulseAttentionView: React.FC<PulseAttentionViewProps> = ({
                       {flag.where}
                     </button>
                   </td>
-                  <td className="px-3 text-right tabular-nums font-semibold text-[#181D24]">
+                  <td className="px-3 text-right tabular-nums font-semibold text-[#1F3038]">
                     {flag.valueLabel}
                   </td>
-                  <td className="px-3 text-right tabular-nums text-[#646058]">
+                  <td className="px-3 text-right tabular-nums text-[#5D6B72]">
                     {flag.limitLabel}
                   </td>
-                  <td className="px-3 text-right tabular-nums font-medium text-[#181D24]">
+                  <td className="px-3 text-right tabular-nums font-medium text-[#1F3038]">
                     {flag.heldInr > 0 ? formatInrShort(flag.heldInr) : '—'}
                   </td>
-                  <td className="px-3 text-right tabular-nums text-[#48443D]">
+                  <td className="px-3 text-right tabular-nums text-[#3A4A52]">
                     {flag.daysOpen}
                     {flag.daysOpenIsMinimum ? '+' : ''}
                   </td>
@@ -140,7 +140,7 @@ export const PulseAttentionView: React.FC<PulseAttentionViewProps> = ({
               type="button"
               data-testid={`mobile-attention-card-${flag.id}`}
               onClick={() => onSelectFlagPlace(target)}
-              className="w-full text-left rounded-xl border border-[#E5DFD3] bg-[#FCFBF8] p-3 text-xs space-y-2 cursor-pointer"
+              className="w-full text-left rounded-xl border border-[#DCE3E7] bg-[#FFFFFF] p-3 text-xs space-y-2 cursor-pointer"
             >
               <div className="flex items-center justify-between gap-2">
                 <span
@@ -149,21 +149,21 @@ export const PulseAttentionView: React.FC<PulseAttentionViewProps> = ({
                   <span aria-hidden="true">{flag.severity === 'red' ? '▲' : '●'}</span>
                   <span>{flag.rule}</span>
                 </span>
-                <span className="tabular-nums text-[11px] text-[#48443D]">
+                <span className="tabular-nums text-xs text-[#3A4A52]">
                   {flag.daysOpen}
                   {flag.daysOpenIsMinimum ? '+' : ''}d open
                 </span>
               </div>
               <div className="font-medium text-[#0B4A7D]">{flag.where}</div>
-              <div className="grid grid-cols-2 gap-1.5 tabular-nums text-[11px]">
-                <span className="text-[#646058]">Value</span>
-                <span className="text-right font-semibold text-[#181D24]">
+              <div className="grid grid-cols-2 gap-1.5 tabular-nums text-xs">
+                <span className="text-[#5D6B72]">Value</span>
+                <span className="text-right font-semibold text-[#1F3038]">
                   {flag.valueLabel}
                 </span>
-                <span className="text-[#646058]">Limit</span>
-                <span className="text-right text-[#646058]">{flag.limitLabel}</span>
-                <span className="text-[#646058]">Held</span>
-                <span className="text-right font-medium text-[#181D24]">
+                <span className="text-[#5D6B72]">Limit</span>
+                <span className="text-right text-[#5D6B72]">{flag.limitLabel}</span>
+                <span className="text-[#5D6B72]">Held</span>
+                <span className="text-right font-medium text-[#1F3038]">
                   {flag.heldInr > 0 ? formatInrShort(flag.heldInr) : '—'}
                 </span>
               </div>

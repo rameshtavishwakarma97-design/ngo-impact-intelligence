@@ -16,14 +16,15 @@ export const SharedFilters: React.FC<{ programme?: ProgrammeId }> = ({ programme
     <div className="space-y-2.5">
       <PulseFilterBar shownProgramme={programme} />
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative">
+        <div className="relative flex items-center gap-1.5">
+          <label htmlFor="state-select" className="text-xs font-medium text-[#5D6B72]">State</label>
           <select
-            aria-label="State"
+            id="state-select"
             value={resolvedPlace.stateId ?? ''}
             onChange={(e) => drillToPlace(e.target.value || null)}
-            className="appearance-none min-h-[32px] pl-2.5 pr-7 py-1 rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] text-xs font-medium text-[#1C1917] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
+            className="appearance-none min-h-[32px] pl-2.5 pr-7 py-1 rounded-lg border border-[#DCE3E7] bg-[#FFFFFF] text-xs font-medium text-[#1F3038] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
           >
-            <option value="">State: All</option>
+            <option value="">All</option>
             {STATES.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -33,7 +34,7 @@ export const SharedFilters: React.FC<{ programme?: ProgrammeId }> = ({ programme
           <ChevronDown
             size={13}
             aria-hidden="true"
-            className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#646058]"
+            className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5D6B72]"
           />
         </div>
         {isDeeperThanState && <PulseBreadcrumb />}

@@ -1,6 +1,7 @@
 // Audit & Payments: the flags, the money behind them, and the actions on that money.
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useRef } from 'react';
+import { useFocusScope } from '../components/useFocusScope';
 import { AS_OF, PARTNERS, diffDaysUtc } from '../data/config';
 import {
   type MetricResult,
@@ -41,13 +42,13 @@ import { getStatusBadgeClass } from './pulse/statusStyles';
 
 const moneyValue = (result: MetricResult) => {
   const text = formatMetricResult(result, formatInrShort, STATE_LABELS.noWomenMatch);
-  return result.status === 'ok' ? text : <span className="text-sm text-[#646058]">{text}</span>;
+  return result.status === 'ok' ? text : <span className="text-sm text-[#5D6B72]">{text}</span>;
 };
 
 const districtName = (id: string) => DISTRICTS.find((d) => d.id === id)?.name ?? id;
 
 const button =
-  'rounded-md border border-[#E5DFD3] px-2.5 py-1 text-[11px] font-semibold text-[#0B4A7D] hover:border-[#0B4A7D] cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]';
+  'rounded-md border border-[#DCE3E7] px-2.5 py-1 text-xs font-semibold text-[#0B4A7D] hover:border-[#0B4A7D] cursor-pointer whitespace-nowrap  focus-visible:ring-2 focus-visible:ring-[#0B4A7D]';
 
 const STATUS_LABEL: Record<TrancheRecord['status'], string> = {
   held: 'Held',
@@ -58,7 +59,7 @@ const STATUS_LABEL: Record<TrancheRecord['status'], string> = {
 const PartnerCell: React.FC<{ name: string; district: string }> = ({ name, district }) => (
   <span>
     <span className="font-medium">{name}</span>
-    <span className="block text-[11px] text-[#646058]">{district}</span>
+    <span className="block text-xs text-[#5D6B72]">{district}</span>
   </span>
 );
 
@@ -75,7 +76,10 @@ export const OperationsAudits: React.FC = () => {
   const { women, filters, pulseFilters, resolvedPlace, setScreen, drillToPlace } = useFilters();
   const ledger = useLedger();
   const [view, setView] = useState<'open' | 'released'>('open');
-  const [confirming, setConfirming] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<{ id: string; action: TrancheAction } | null>(null);
+  const [feedback, setFeedback] = useState('');
+  const confirmRef = useRef<HTMLDivElement>(null);
+  useFocusScope(confirmRef, confirming !== null, () => setConfirming(null));
 
   // The same flag rules and roll-up as Pulse
   const flags = useMemo(() => {
@@ -99,7 +103,7 @@ export const OperationsAudits: React.FC = () => {
   const scoped = useMemo(() => (women ? filterWomen(women, pulseFilters) : []), [women, pulseFilters]);
 
   if (!women) {
-    return <div aria-busy="true" aria-label="Loading" className="h-64 rounded-2xl bg-[#EFECE3] animate-pulse" />;
+    return <div aria-busy="true" aria-label="Loading" className="h-64 rounded-2xl bg-[#ECF0F2] animate-pulse" />;
   }
 
   const untracked = hasUntrackedMoneyFilter(pulseFilters);
@@ -119,7 +123,9 @@ export const OperationsAudits: React.FC = () => {
 
   const act = (id: string, action: TrancheAction) => {
     setConfirming(null);
+    const tranche = ledger.tranches.find((t) => t.id === id);
     actOnTranche(id, action);
+    if (tranche) setFeedback(`${PARTNERS[tranche.partnerId].displayName} · ${districtName(tranche.districtId)} · Cohort ${tranche.cohort}: ${formatInrShort(tranche.amountInr)} ${action === 'release' ? 'marked released' : action === 'hold' ? 'placed on hold' : 'hold lifted'} in this demo session.`);
   };
 
   const openFlag = (placeId: string) => {
@@ -128,43 +134,44 @@ export const OperationsAudits: React.FC = () => {
   };
 
   const trancheActions = (t: TrancheRecord) => {
-    if (t.status === 'released') return <span className="text-[#646058]">—</span>;
+    if (t.status === 'released') return <span className="text-[#5D6B72]">—</span>;
     if (t.status === 'held') {
       return (
-        <button type="button" data-testid={`lift-${t.id}`} className={button} onClick={() => act(t.id, 'lift')}>
+        <button type="button" data-testid={`lift-${t.id}`} className={button} onClick={() => setConfirming({ id: t.id, action: 'lift' })}>
           Lift hold
         </button>
       );
     }
     return (
       <span className="inline-flex flex-wrap justify-end gap-1.5">
-        <button type="button" data-testid={`hold-${t.id}`} className={button} onClick={() => act(t.id, 'hold')}>
+        <button type="button" data-testid={`hold-${t.id}`} className={button} onClick={() => setConfirming({ id: t.id, action: 'hold' })}>
           Place hold
         </button>
         <button
           type="button"
           data-testid={`release-${t.id}`}
           className={button}
-          onClick={() => (confirming === t.id ? act(t.id, 'release') : setConfirming(t.id))}
+          onClick={() => setConfirming({ id: t.id, action: 'release' })}
         >
-          {confirming === t.id ? 'Confirm release' : 'Release'}
+          Review release
         </button>
       </span>
     );
   };
 
-  const notTracked = <div className="py-4 text-xs text-[#646058]">{STATE_LABELS.notTracked}</div>;
+  const notTracked = <div className="py-4 text-xs text-[#5D6B72]">{STATE_LABELS.notTracked}</div>;
 
   return (
-    <div className="space-y-5 pb-12 text-[#1C1917]">
-      <section aria-label="Audit filters" className="bg-[#FCFBF8] border border-[#E5DFD3] rounded-2xl px-4 py-3 shadow-2xs">
+    <div className="space-y-5 pb-12 text-[#1F3038]">
+      <div inert={confirming !== null} className="space-y-5">
+      <section aria-label="Audit filters" className="bg-[#FFFFFF] border border-[#DCE3E7] rounded-2xl px-4 py-3 shadow-2xs">
         <SharedFilters />
       </section>
 
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="font-narrative text-2xl font-normal">Flags and payments</h1>
         {ledger.version > 0 && (
-          <button type="button" className={button} onClick={resetLedger}>
+          <button type="button" className={button} onClick={() => { resetLedger(); setFeedback('All changes in this demo session have been reset.'); }}>
             Undo all changes
           </button>
         )}
@@ -187,6 +194,8 @@ export const OperationsAudits: React.FC = () => {
         <PulseAttentionView flags={flags} filters={filters} onSelectFlagPlace={openFlag} />
       </section>
 
+      <p className="rounded-lg border border-[#DCE3E7] bg-[#F7F9FA] px-3 py-2 text-sm">Demo actions only. No money moves; changes reset when the page reloads.</p>
+      <p role="status" aria-live="polite" className="text-sm font-medium">{feedback}</p>
       <Panel title="Tranches">
         {untracked ? (
           notTracked
@@ -205,7 +214,7 @@ export const OperationsAudits: React.FC = () => {
                   aria-pressed={view === id}
                   onClick={() => setView(id)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-medium cursor-pointer ${
-                    view === id ? 'bg-[#0B4A7D] text-white' : 'border border-[#E5DFD3] text-[#48443D]'
+                    view === id ? 'bg-[#0B4A7D] text-white' : 'border border-[#DCE3E7] text-[#3A4A52]'
                   }`}
                 >
                   {label}
@@ -264,7 +273,7 @@ export const OperationsAudits: React.FC = () => {
                 align: 'right',
                 render: (g) => (
                   <Marked tone={flags.some((f) => f.id === `flag-spend-${g.id}`) ? 'red' : null}>
-                    {formatPct(g.utilisedInr / g.committedInr, 0)}
+                    {sumOf(g, 'committedInr') > 0 ? formatPct(sumOf(g, 'utilisedInr') / sumOf(g, 'committedInr'), 0) : '—'}
                   </Marked>
                 ),
               },
@@ -306,7 +315,7 @@ export const OperationsAudits: React.FC = () => {
               label: 'Action',
               align: 'right',
               render: (i) => (
-                <button type="button" data-testid={`resolve-${i.id}`} className={button} onClick={() => resolveIssue(i.id)}>
+                <button type="button" data-testid={`resolve-${i.id}`} className={button} onClick={() => { resolveIssue(i.id); setFeedback(`${PARTNERS[i.partnerId].displayName} · ${districtName(i.districtId)}: ${i.category} marked resolved in this demo session.`); }}>
                   Mark resolved
                 </button>
               ),
@@ -314,6 +323,28 @@ export const OperationsAudits: React.FC = () => {
           ]}
         />
       </Panel>
+      </div>
+      {confirming && (() => {
+        const t = ledger.tranches.find((item) => item.id === confirming.id);
+        if (!t) return null;
+        const action = confirming.action === 'release' ? 'Mark released' : confirming.action === 'hold' ? 'Place hold' : 'Lift hold';
+        return <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setConfirming(null)}>
+          <div ref={confirmRef} role="dialog" aria-modal="true" aria-labelledby="money-review-title" tabIndex={-1} className="w-full max-w-md space-y-4 rounded-xl border border-[#DCE3E7] bg-white p-5 text-[#1F3038] shadow-lg" onClick={(e) => e.stopPropagation()}>
+            <h2 id="money-review-title" className="text-xl">{action} · demo</h2>
+            <dl className="space-y-2 text-sm">
+              {[
+                ['Partner', PARTNERS[t.partnerId].displayName], ['District', districtName(t.districtId)],
+                ['Cohort', t.cohort], ['Amount', formatInrShort(t.amountInr)], ['Current status', STATUS_LABEL[t.status]],
+              ].map(([label, value]) => <div key={label} className="flex justify-between gap-4"><dt>{label}</dt><dd className="font-semibold tabular-nums">{value}</dd></div>)}
+            </dl>
+            <p className="text-sm">This updates the current demo session. No payment is sent.</p>
+            <div className="flex justify-end gap-3">
+              <button type="button" className={button} onClick={() => setConfirming(null)}>Cancel</button>
+              <button type="button" className={button} onClick={() => act(t.id, confirming.action)}>{action}</button>
+            </div>
+          </div>
+        </div>;
+      })()}
     </div>
   );
 };

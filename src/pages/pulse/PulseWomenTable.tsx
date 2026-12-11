@@ -54,7 +54,7 @@ const LITERACY_COLUMNS: { label: string; field: IndicatorKey }[] = [
 ];
 
 const dash = (title?: string) => (
-  <span className="text-[#646058]" title={title}>
+  <span className="text-[#5D6B72]" title={title}>
     —
   </span>
 );
@@ -72,7 +72,7 @@ function followUpCell(woman: Woman): React.ReactNode {
       </span>
     );
   }
-  return <span className="text-[#646058]">{state === 'due' ? 'Due' : 'Not due'}</span>;
+  return <span className="text-[#5D6B72]">{state === 'due' ? 'Due' : 'Not due'}</span>;
 }
 
 function sequenceTotal(results: MetricResult[]): React.ReactNode {
@@ -107,13 +107,13 @@ export const PulseWomenTable: React.FC<PulseWomenTableProps> = ({ women, batchId
     return (
       <div
         data-testid="pulse-empty-state"
-        className="border border-[#E5DFD3] rounded-xl bg-[#FCFBF8] py-12 px-6 text-center space-y-3"
+        className="border border-[#DCE3E7] rounded-xl bg-[#FFFFFF] py-12 px-6 text-center space-y-3"
       >
-        <div className="text-base font-medium text-[#181D24]">{STATE_LABELS.noWomenMatch}</div>
+        <div className="text-base font-medium text-[#1F3038]">{STATE_LABELS.noWomenMatch}</div>
         <button
           type="button"
           onClick={resetFilters}
-          className="px-4 py-1.5 rounded-lg bg-[#0B4A7D] text-white text-xs font-semibold hover:bg-[#083A63] cursor-pointer"
+          className="px-4 py-1.5 rounded-lg bg-[#0B4A7D] text-white text-xs font-semibold hover:bg-[#083B64] cursor-pointer"
         >
           Reset
         </button>
@@ -140,7 +140,7 @@ export const PulseWomenTable: React.FC<PulseWomenTableProps> = ({ women, batchId
           e.stopPropagation();
           setOpenState({ key: scopeKey, id: w.id });
         }}
-        className="font-medium text-[#0B4A7D] hover:underline tabular-nums whitespace-nowrap rounded cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
+        className="font-medium text-[#0B4A7D] hover:underline tabular-nums whitespace-nowrap rounded cursor-pointer focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
       >
         {w.id}
       </button>
@@ -162,7 +162,7 @@ export const PulseWomenTable: React.FC<PulseWomenTableProps> = ({ women, batchId
     cell: followUpCell,
     total:
       totals.coverage.status === 'not_due' ? (
-        <span className="text-[#646058]">Not due</span>
+        <span className="text-[#5D6B72]">Not due</span>
       ) : (
         <span className={getStatusBadgeClass(coverageStatus.tone)}>
           {coverageStatus.symbol && <span aria-hidden="true">{coverageStatus.symbol}</span>}
@@ -201,7 +201,7 @@ export const PulseWomenTable: React.FC<PulseWomenTableProps> = ({ women, batchId
         return (
           <span className="whitespace-nowrap">
             {round.businessActive ? 'Active' : 'Not active'}
-            <span className="text-[#646058]"> · {ROUND_LABELS[key]}</span>
+            <span className="text-[#5D6B72]"> · {ROUND_LABELS[key]}</span>
           </span>
         );
       },
@@ -219,7 +219,7 @@ export const PulseWomenTable: React.FC<PulseWomenTableProps> = ({ women, batchId
         return (
           <span>
             {held.length > 0 ? held.join(', ') : 'None'}
-            <span className="text-[#646058]"> · {ROUND_LABELS[key]}</span>
+            <span className="text-[#5D6B72]"> · {ROUND_LABELS[key]}</span>
           </span>
         );
       },
@@ -270,10 +270,10 @@ export const PulseWomenTable: React.FC<PulseWomenTableProps> = ({ women, batchId
     <div id="pulse-area-table" className="space-y-2 w-full print:hidden">
       <div
         data-testid="women-batch-summary"
-        className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#646058]"
+        className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-[#5D6B72]"
       >
         <span>
-          Field officer <span className="font-semibold text-[#181D24]">{officer}</span>
+          Field officer <span className="font-semibold text-[#1F3038]">{officer}</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
           Completion
@@ -288,13 +288,13 @@ export const PulseWomenTable: React.FC<PulseWomenTableProps> = ({ women, batchId
             </span>
           </span>
         </span>
-        {!isMicro && <span className="ml-auto text-[11px]">M0 → M3 → M6</span>}
+        {!isMicro && <span className="ml-auto text-xs">M0 → M3 → M6</span>}
       </div>
 
-      <div className="hidden lg:block w-full max-h-[calc(100vh-320px)] overflow-y-auto overflow-x-hidden border border-[#E5DFD3] rounded-xl bg-[#FCFBF8]">
+      <div className="hidden lg:block w-full max-h-[calc(100vh-320px)] overflow-y-auto overflow-x-hidden border border-[#DCE3E7] rounded-xl bg-[#FFFFFF]">
         <table data-testid="women-table" className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="h-[38px] border-b border-[#E5DFD3]">
+            <tr className="h-[38px] border-b border-[#DCE3E7]">
               {columns.map((col) => (
                 <th
                   key={col.label}
@@ -306,7 +306,7 @@ export const PulseWomenTable: React.FC<PulseWomenTableProps> = ({ women, batchId
                         : 'descending'
                       : undefined
                   }
-                  className={`sticky top-0 z-20 bg-[#F7F4ED] px-2.5 py-2 text-[11px] font-semibold uppercase tracking-wider text-[#646058] ${
+                  className={`sticky top-0 z-20 bg-[#F7F9FA] px-2.5 py-2 text-xs font-semibold   text-[#5D6B72] ${
                     col.align === 'right' ? 'text-right' : ''
                   }`}
                 >
@@ -314,7 +314,7 @@ export const PulseWomenTable: React.FC<PulseWomenTableProps> = ({ women, batchId
                     <button
                       type="button"
                       onClick={() => toggleSort(col.sortKey!)}
-                      className={`inline-flex items-center gap-1 uppercase tracking-wider font-semibold rounded cursor-pointer hover:text-[#0B4A7D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D] ${
+                      className={`inline-flex items-center gap-1   font-semibold rounded cursor-pointer hover:text-[#0B4A7D]  focus-visible:ring-2 focus-visible:ring-[#0B4A7D] ${
                         sort.key === col.sortKey ? 'text-[#0B4A7D]' : ''
                       }`}
                     >
@@ -335,11 +335,11 @@ export const PulseWomenTable: React.FC<PulseWomenTableProps> = ({ women, batchId
             </tr>
           </thead>
           <tbody>
-            <tr data-testid="pinned-parent-row" className="h-11 font-semibold text-[#181D24]">
+            <tr data-testid="pinned-parent-row" className="h-11 font-semibold text-[#1F3038]">
               {columns.map((col) => (
                 <td
                   key={col.label}
-                  className={`sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-2.5 tabular-nums ${
+                  className={`sticky top-[38px] z-10 bg-[#ECF0F2] border-b-2 border-[#C3CDD2] px-2.5 tabular-nums ${
                     col.align === 'right' ? 'text-right' : ''
                   }`}
                 >
@@ -352,7 +352,7 @@ export const PulseWomenTable: React.FC<PulseWomenTableProps> = ({ women, batchId
                 key={w.id}
                 data-testid={`woman-row-${w.id}`}
                 onClick={() => setOpenState({ key: scopeKey, id: w.id })}
-                className="h-11 border-b border-[#E5DFD3] last:border-b-0 hover:bg-[#F7F4ED] cursor-pointer"
+                className="h-11 border-b border-[#DCE3E7] last:border-b-0 hover:bg-[#F7F9FA] cursor-pointer"
               >
                 {columns.map((col) => (
                   <td
@@ -376,14 +376,14 @@ export const PulseWomenTable: React.FC<PulseWomenTableProps> = ({ women, batchId
             type="button"
             data-testid={`woman-card-${w.id}`}
             onClick={() => setOpenState({ key: scopeKey, id: w.id })}
-            className="w-full text-left rounded-xl border border-[#E5DFD3] bg-[#FCFBF8] p-3 text-xs space-y-2 cursor-pointer"
+            className="w-full text-left rounded-xl border border-[#DCE3E7] bg-[#FFFFFF] p-3 text-xs space-y-2 cursor-pointer"
           >
             <div className="font-semibold text-[#0B4A7D] tabular-nums">{w.id}</div>
-            <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[11px]">
+            <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
               {columns.slice(1).map((col) => (
                 <React.Fragment key={col.label}>
-                  <span className="text-[#646058]">{col.label}</span>
-                  <span className="text-right tabular-nums text-[#181D24] min-w-0">
+                  <span className="text-[#5D6B72]">{col.label}</span>
+                  <span className="text-right tabular-nums text-[#1F3038] min-w-0">
                     {col.cell(w)}
                   </span>
                 </React.Fragment>
@@ -393,7 +393,7 @@ export const PulseWomenTable: React.FC<PulseWomenTableProps> = ({ women, batchId
         ))}
       </div>
 
-      <div data-testid="women-not-listed" className="px-1 text-xs text-[#646058] tabular-nums">
+      <div data-testid="women-not-listed" className="px-1 text-xs text-[#5D6B72] tabular-nums">
         {notListed}
       </div>
 

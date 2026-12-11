@@ -594,16 +594,16 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
     return (
       <div className="flex-1 overflow-y-auto p-3.5 space-y-3.5 select-none">
         {/* Section Header */}
-        <div className="flex items-center justify-between pb-1 border-b border-[#E3DDD0]">
+        <div className="flex items-center justify-between pb-1 border-b border-[#DCE3E7]">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0B4A7D] block">
+            <span className="text-xs font-bold text-[#0D7480] block">
               Executive Queue
             </span>
-            <h3 className="font-serif text-sm font-bold text-[#181D24]">
+            <h3 className="font-serif text-sm font-bold text-[#1F3038]">
               Pending CSR Decisions ({pendingDecisionsCount})
             </h3>
           </div>
-          <span className="px-2 py-0.5 rounded-full bg-[#FDF4E3] border border-[#A86414]/30 text-[#A86414] text-[10px] font-bold">
+          <span className="px-2 py-0.5 rounded-full bg-[#FDF4E3] border border-[#A86414]/30 text-[#A86414] text-xs font-bold">
             Action Required
           </span>
         </div>
@@ -614,28 +614,28 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
             setSelectedDistrictId('pune');
             setSelectedState('Maharashtra');
           }}
-          className="p-3 rounded-xl bg-[#FCFBF8] border border-[#E3DDD0] hover:border-[#0B4A7D] transition-all duration-150 space-y-2 shadow-2xs group"
+          className="p-3 rounded-xl bg-[#FFFFFF] border border-[#DCE3E7] hover:border-[#0D7480] transition-all duration-150 space-y-2 shadow-2xs group"
         >
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#0B4A7D]" />
-                <span className="text-xs font-bold text-[#181D24]">Pratham Foundation</span>
-                <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#E8F3EC] text-[#2E6B4E] font-bold">
+                <span className="w-2 h-2 rounded-full bg-[#0D7480]" />
+                <span className="text-xs font-bold text-[#1F3038]">Pratham Foundation</span>
+                <span className="text-xs px-1.5 py-0.2 rounded bg-[#E8F3EC] text-[#2E6B4E] font-bold">
                   Pune
                 </span>
               </div>
-              <p className="text-[11px] text-[#646058] mt-1 leading-relaxed">
+              <p className="text-xs text-[#5D6B72] mt-1 leading-relaxed">
                 96/100 audit score · 99.4% GPS match; +₹1,600/mo verified income lift.
               </p>
             </div>
-            <span className="text-xs font-bold text-[#0B4A7D] font-mono whitespace-nowrap">
+            <span className="text-xs font-bold text-[#0D7480] font-mono whitespace-nowrap">
               ₹40 L Tranche 2
             </span>
           </div>
 
-          <div className="flex items-center justify-between pt-1 border-t border-[#E3DDD0]/50 text-xs">
-            <span className="text-[10px] text-[#8C8479]">Milestone M6 Cleared</span>
+          <div className="flex items-center justify-between pt-1 border-t border-[#DCE3E7]/50 text-xs">
+            <span className="text-xs text-[#5D6B72]">Milestone M6 Cleared</span>
             {prathamApproved ? (
               <span className="px-2 py-0.5 rounded-lg bg-[#E8F3EC] text-[#2E6B4E] font-bold text-xs flex items-center gap-1">
                 <Check size={13} strokeWidth={2.5} /> Approved
@@ -657,7 +657,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                     setTimeout(() => setReserveToast(null), 3500);
                   }, 350);
                 }}
-                className="px-2.5 py-1 rounded-lg bg-[#0B4A7D] text-white font-semibold text-xs hover:bg-[#083A63] transition-all cursor-pointer shadow-2xs active:scale-[0.98]"
+                className="px-2.5 py-1 rounded-lg bg-[#0D7480] text-white font-semibold text-xs hover:bg-[#0A5E68] transition-all cursor-pointer shadow-2xs active:scale-[0.98]"
               >
                 {approvingPratham ? 'Releasing...' : 'Release ₹40 L'}
               </button>
@@ -671,18 +671,18 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
             setSelectedDistrictId('thane');
             setSelectedState('Maharashtra');
           }}
-          className="p-3 rounded-xl bg-[#FCFBF8] border border-[#B42318]/30 hover:border-[#B42318] transition-all duration-150 space-y-2 shadow-2xs cursor-pointer group"
+          className="p-3 rounded-xl bg-[#FFFFFF] border border-[#B42318]/30 hover:border-[#B42318] transition-all duration-150 space-y-2 shadow-2xs cursor-pointer group"
         >
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-[#B42318]" />
-                <span className="text-xs font-bold text-[#181D24]">Magic Bus (Thane)</span>
-                <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#FCECEB] text-[#B42318] font-bold">
+                <span className="text-xs font-bold text-[#1F3038]">Magic Bus (Thane)</span>
+                <span className="text-xs px-1.5 py-0.2 rounded bg-[#FCECEB] text-[#B42318] font-bold">
                   Audit Hold
                 </span>
               </div>
-              <p className="text-[11px] text-[#646058] mt-1 leading-relaxed">
+              <p className="text-xs text-[#5D6B72] mt-1 leading-relaxed">
                 Audit flagged 74/100 · 142 GPS coordinate anomalies in Kalwa.
               </p>
             </div>
@@ -691,8 +691,8 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
             </span>
           </div>
 
-          <div className="flex items-center justify-between pt-1 border-t border-[#E3DDD0]/50 text-xs">
-            <span className="text-[10px] text-[#B42318]">Click to inspect Thane flags</span>
+          <div className="flex items-center justify-between pt-1 border-t border-[#DCE3E7]/50 text-xs">
+            <span className="text-xs text-[#B42318]">Click to inspect Thane flags</span>
             {magicBusHeld ? (
               <span className="px-2 py-0.5 rounded-lg bg-[#FCECEB] text-[#B42318] font-bold text-xs flex items-center gap-1">
                 <Check size={13} strokeWidth={2.5} /> On Hold ✓
@@ -724,18 +724,18 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
           onClick={() => {
             handleLayerChange('service_gaps');
           }}
-          className="p-3 rounded-xl bg-[#FCFBF8] border border-[#E3DDD0] hover:border-[#A86414] transition-all duration-150 space-y-2 shadow-2xs cursor-pointer group"
+          className="p-3 rounded-xl bg-[#FFFFFF] border border-[#DCE3E7] hover:border-[#A86414] transition-all duration-150 space-y-2 shadow-2xs cursor-pointer group"
         >
           <div className="flex items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-[#A86414]" />
-                <span className="text-xs font-bold text-[#181D24]">FY25 Statutory Reserve</span>
-                <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#FDF4E3] text-[#A86414] font-bold">
+                <span className="text-xs font-bold text-[#1F3038]">FY25 Statutory Reserve</span>
+                <span className="text-xs px-1.5 py-0.2 rounded bg-[#FDF4E3] text-[#A86414] font-bold">
                   128 Days Left
                 </span>
               </div>
-              <p className="text-[11px] text-[#646058] mt-1 leading-relaxed">
+              <p className="text-xs text-[#5D6B72] mt-1 leading-relaxed">
                 ₹3.6 Cr unallocated. 3 high-need rural blocks in Chhindwara, Pune Rural &amp; Coimbatore ready for deployment.
               </p>
             </div>
@@ -744,41 +744,41 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
             </span>
           </div>
 
-          <div className="flex items-center justify-between pt-1 border-t border-[#E3DDD0]/50 text-xs">
-            <span className="text-[10px] text-[#646058]">Statutory March 31 Deadline</span>
-            <span className="text-xs font-semibold text-[#0B4A7D] group-hover:underline flex items-center gap-0.5">
+          <div className="flex items-center justify-between pt-1 border-t border-[#DCE3E7]/50 text-xs">
+            <span className="text-xs text-[#5D6B72]">Statutory March 31 Deadline</span>
+            <span className="text-xs font-semibold text-[#0D7480] group-hover:underline flex items-center gap-0.5">
               View Service Gaps →
             </span>
           </div>
         </div>
 
         {/* Live Field Activity Stream */}
-        <div className="p-3 rounded-xl bg-[#F6F3EC] border border-[#E3DDD0] space-y-2">
+        <div className="p-3 rounded-xl bg-[#F7F9FA] border border-[#DCE3E7] space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-[#2E6B4E] animate-pulse" />
-              <span className="text-xs font-bold text-[#181D24]">Live Field Activity</span>
+              <span className="text-xs font-bold text-[#1F3038]">Live Field Activity</span>
             </div>
-            <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-[#E8F3EC] text-[#2E6B4E]">
+            <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-[#E8F3EC] text-[#2E6B4E]">
               Pratham Pune Node Live
             </span>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 pt-1 border-t border-[#E3DDD0] text-center">
-            <div className="p-1.5 rounded-lg bg-[#FCFBF8] border border-[#E3DDD0]/60">
-              <span className="text-[8px] text-[#8C8479] uppercase font-bold block">SYNCED M6</span>
+          <div className="grid grid-cols-3 gap-2 pt-1 border-t border-[#DCE3E7] text-center">
+            <div className="p-1.5 rounded-lg bg-[#FFFFFF] border border-[#DCE3E7]/60">
+              <span className="text-xs text-[#5D6B72] font-bold block">SYNCED M6</span>
               <span className="text-xs font-bold text-[#2E6B4E] tabular-nums font-mono">
                 {fieldErpPulse.syncedSurveysCount}
               </span>
             </div>
-            <div className="p-1.5 rounded-lg bg-[#FCFBF8] border border-[#E3DDD0]/60">
-              <span className="text-[8px] text-[#8C8479] uppercase font-bold block">ATTENDANCE</span>
-              <span className="text-xs font-bold text-[#181D24] tabular-nums">
+            <div className="p-1.5 rounded-lg bg-[#FFFFFF] border border-[#DCE3E7]/60">
+              <span className="text-xs text-[#5D6B72] font-bold block">ATTENDANCE</span>
+              <span className="text-xs font-bold text-[#1F3038] tabular-nums">
                 {fieldErpPulse.weeklyAttendancePct}%
               </span>
             </div>
-            <div className="p-1.5 rounded-lg bg-[#FCFBF8] border border-[#E3DDD0]/60">
-              <span className="text-[8px] text-[#8C8479] uppercase font-bold block">PENDING QA</span>
+            <div className="p-1.5 rounded-lg bg-[#FFFFFF] border border-[#DCE3E7]/60">
+              <span className="text-xs text-[#5D6B72] font-bold block">PENDING QA</span>
               <span className="text-xs font-bold text-[#A86414] tabular-nums font-mono">
                 {fieldErpPulse.pendingQACount}
               </span>
@@ -790,7 +790,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
   };
 
   return (
-    <div className="relative w-full min-h-[calc(100dvh-56px)] lg:h-[calc(100dvh-56px)] flex flex-col bg-[#F3EFE6] select-none">
+    <div className="relative w-full min-h-[calc(100dvh-56px)] lg:h-[calc(100dvh-56px)] flex flex-col bg-[#F1F4F5] select-none">
       {/* ── TOAST NOTIFICATION ── */}
       <AnimatePresence>
         {reserveToast && (
@@ -803,7 +803,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
             <CheckCircle2 size={18} className="flex-shrink-0 text-[#B4E3C6]" />
             <div className="space-y-0.5">
               <span className="font-bold block">{reserveToast.title}</span>
-              <p className="text-white/90 text-[11px]">{reserveToast.message}</p>
+              <p className="text-white/90 text-xs">{reserveToast.message}</p>
             </div>
             <button
               type="button"
@@ -817,7 +817,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
       </AnimatePresence>
 
       {/* ── DESKTOP 56px SLIM EXECUTIVE STRIP (Desktop lg:) ── */}
-      <div className="hidden lg:flex h-14 bg-[#FCFBF8] border-b border-[#E3DDD0] px-5 items-center justify-between z-20 relative flex-shrink-0 select-none">
+      <div className="hidden lg:flex h-14 bg-[#FFFFFF] border-b border-[#DCE3E7] px-5 items-center justify-between z-20 relative flex-shrink-0 select-none">
         {/* Stat 1: Disbursement & Sparkline */}
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-[#E8F3EC] flex items-center justify-center text-[#2E6B4E] font-bold text-xs flex-shrink-0">
@@ -825,11 +825,11 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
           </div>
           <div className="flex items-center gap-2">
             <div>
-              <div className="text-xs font-bold text-[#181D24] flex items-center gap-1.5">
+              <div className="text-xs font-bold text-[#1F3038] flex items-center gap-1.5">
                 <span>₹{portfolio.disbursedCr.toFixed(1)} of ₹42.0 Cr used</span>
-                <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#E8F3EC] text-[#2E6B4E]">{portfolio.disbursedPct.toFixed(1)}%</span>
+                <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-[#E8F3EC] text-[#2E6B4E]">{portfolio.disbursedPct.toFixed(1)}%</span>
               </div>
-              <span className="text-[10px] text-[#646058] block">Disbursed on milestone delivery</span>
+              <span className="text-xs text-[#5D6B72] block">Disbursed on milestone delivery</span>
             </div>
             {/* Inline Tufte SVG Sparkline */}
             <svg width="44" height="18" viewBox="0 0 44 18" className="stroke-[#2E6B4E] fill-none stroke-[1.8] flex-shrink-0">
@@ -839,20 +839,20 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
           </div>
         </div>
 
-        <div className="h-6 w-px bg-[#E3DDD0]" />
+        <div className="h-6 w-px bg-[#DCE3E7]" />
 
         {/* Stat 2: Total Reach */}
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#0B4A7D]/10 flex items-center justify-center text-[#0B4A7D] font-bold text-xs flex-shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-[#0D7480]/10 flex items-center justify-center text-[#0D7480] font-bold text-xs flex-shrink-0">
             👥
           </div>
           <div>
-            <div className="text-xs font-bold text-[#181D24]">42,850 women reached</div>
-            <span className="text-[10px] text-[#646058] block">28.4k Business · 14.4k Reading</span>
+            <div className="text-xs font-bold text-[#1F3038]">42,850 women reached</div>
+            <span className="text-xs text-[#5D6B72] block">28.4k Business · 14.4k Reading</span>
           </div>
         </div>
 
-        <div className="h-6 w-px bg-[#E3DDD0]" />
+        <div className="h-6 w-px bg-[#DCE3E7]" />
 
         {/* Stat 3: Partner Health */}
         <div
@@ -864,15 +864,15 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
             ⚠️
           </div>
           <div>
-            <div className="text-xs font-bold text-[#181D24] flex items-center gap-1">
+            <div className="text-xs font-bold text-[#1F3038] flex items-center gap-1">
               <span>1 Flagged · {openIssuesCount} Need Help</span>
-              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#FCECEB] text-[#B42318]">1 Hold</span>
+              <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-[#FCECEB] text-[#B42318]">1 Hold</span>
             </div>
-            <span className="text-[10px] text-[#B42318] block hover:underline">Magic Bus Thane on audit hold →</span>
+            <span className="text-xs text-[#B42318] block hover:underline">Magic Bus Thane on audit hold →</span>
           </div>
         </div>
 
-        <div className="h-6 w-px bg-[#E3DDD0]" />
+        <div className="h-6 w-px bg-[#DCE3E7]" />
 
         {/* Stat 4: Unplaced Corpus Urgency */}
         <div
@@ -887,34 +887,34 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
             ⏳
           </div>
           <div>
-            <div className="text-xs font-bold text-[#181D24] flex items-center gap-1">
+            <div className="text-xs font-bold text-[#1F3038] flex items-center gap-1">
               <span>₹3.6 Cr unplaced</span>
-              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-[#FDF4E3] text-[#A86414]">128 days left</span>
+              <span className="text-xs font-bold px-1.5 py-0.2 rounded bg-[#FDF4E3] text-[#A86414]">128 days left</span>
             </div>
-            <span className="text-[10px] text-[#646058] block hover:underline">Unserved rural blocks ready →</span>
+            <span className="text-xs text-[#5D6B72] block hover:underline">Unserved rural blocks ready →</span>
           </div>
         </div>
       </div>
 
       {/* ── MOBILE 2×2 COMPACT KPI STRIP (< lg) ── */}
-      <div className="lg:hidden grid grid-cols-2 gap-2 p-2.5 bg-[#FCFBF8] border-b border-[#E3DDD0]">
-        <div className="p-2 rounded-xl bg-[#EFECE4]/60 border border-[#E3DDD0]">
-          <span className="text-[9px] uppercase font-bold text-[#8C8479] tracking-wider block">DISBURSEMENT</span>
-          <div className="text-xs font-bold text-[#181D24]">₹{portfolio.disbursedCr.toFixed(1)} / 42.0 Cr ({portfolio.disbursedPct.toFixed(1)}%)</div>
-          <span className="text-[9px] text-[#2E6B4E]">On track Q4</span>
+      <div className="lg:hidden grid grid-cols-2 gap-2 p-2.5 bg-[#FFFFFF] border-b border-[#DCE3E7]">
+        <div className="p-2 rounded-xl bg-[#ECF0F2]/60 border border-[#DCE3E7]">
+          <span className="text-xs font-bold text-[#5D6B72] block">DISBURSEMENT</span>
+          <div className="text-xs font-bold text-[#1F3038]">₹{portfolio.disbursedCr.toFixed(1)} / 42.0 Cr ({portfolio.disbursedPct.toFixed(1)}%)</div>
+          <span className="text-xs text-[#2E6B4E]">On track Q4</span>
         </div>
-        <div className="p-2 rounded-xl bg-[#EFECE4]/60 border border-[#E3DDD0]">
-          <span className="text-[9px] uppercase font-bold text-[#8C8479] tracking-wider block">TOTAL REACH</span>
-          <div className="text-xs font-bold text-[#181D24]">42,850 women</div>
-          <span className="text-[9px] text-[#646058]">28.4k Biz · 14.4k Lit</span>
+        <div className="p-2 rounded-xl bg-[#ECF0F2]/60 border border-[#DCE3E7]">
+          <span className="text-xs font-bold text-[#5D6B72] block">TOTAL REACH</span>
+          <div className="text-xs font-bold text-[#1F3038]">42,850 women</div>
+          <span className="text-xs text-[#5D6B72]">28.4k Biz · 14.4k Lit</span>
         </div>
         <div
           onClick={() => onNavigate?.('operations')}
           className="p-2 rounded-xl bg-[#FCECEB]/80 border border-[#B42318]/30 cursor-pointer"
         >
-          <span className="text-[9px] uppercase font-bold text-[#B42318] tracking-wider block">HEALTH</span>
-          <div className="text-xs font-bold text-[#181D24]">1 Flagged · {openIssuesCount} Need Help</div>
-          <span className="text-[9px] text-[#B42318] font-bold">1 Audit Hold (Thane)</span>
+          <span className="text-xs font-bold text-[#B42318] block">HEALTH</span>
+          <div className="text-xs font-bold text-[#1F3038]">1 Flagged · {openIssuesCount} Need Help</div>
+          <span className="text-xs text-[#B42318] font-bold">1 Audit Hold (Thane)</span>
         </div>
         <div
           onClick={() => {
@@ -924,21 +924,21 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
           }}
           className="p-2 rounded-xl bg-[#FDF4E3]/80 border border-[#A86414]/30 cursor-pointer"
         >
-          <span className="text-[9px] uppercase font-bold text-[#A86414] tracking-wider block">UNPLACED CORPUS</span>
-          <div className="text-xs font-bold text-[#181D24]">₹3.6 Cr unplaced</div>
-          <span className="text-[9px] text-[#A86414] font-bold">128 days remaining</span>
+          <span className="text-xs font-bold text-[#A86414] block">UNPLACED CORPUS</span>
+          <div className="text-xs font-bold text-[#1F3038]">₹3.6 Cr unplaced</div>
+          <span className="text-xs text-[#A86414] font-bold">128 days remaining</span>
         </div>
       </div>
 
       {/* ── MOBILE SINGLE SEGMENTED TOGGLE (< lg) ── */}
-      <div className="lg:hidden px-3 py-2 bg-[#FCFBF8] border-b border-[#E3DDD0] flex items-center">
-        <div className="w-full bg-[#EFECE4] p-0.5 rounded-xl flex items-center text-xs font-semibold">
+      <div className="lg:hidden px-3 py-2 bg-[#FFFFFF] border-b border-[#DCE3E7] flex items-center">
+        <div className="w-full bg-[#ECF0F2] p-0.5 rounded-xl flex items-center text-xs font-semibold">
           <button
             type="button"
             onClick={() => setMobileTab('today')}
             className={`flex-1 py-1.5 rounded-lg text-center transition-all cursor-pointer ${mobileTab === 'today'
-              ? 'bg-[#0B4A7D] text-white shadow-2xs'
-              : 'text-[#646058] hover:text-[#181D24]'
+              ? 'bg-[#0D7480] text-white shadow-2xs'
+              : 'text-[#5D6B72] hover:text-[#1F3038]'
               }`}
           >
             Today ({pendingDecisionsCount})
@@ -950,8 +950,8 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
               setInspectorMode('explore');
             }}
             className={`flex-1 py-1.5 rounded-lg text-center transition-all cursor-pointer ${mobileTab === 'map'
-              ? 'bg-[#0B4A7D] text-white shadow-2xs'
-              : 'text-[#646058] hover:text-[#181D24]'
+              ? 'bg-[#0D7480] text-white shadow-2xs'
+              : 'text-[#5D6B72] hover:text-[#1F3038]'
               }`}
           >
             Spatial Map
@@ -971,14 +971,14 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
 
         {/* ── TABLE VIEW (Full Overlay Matrix) ── */}
         {viewMode === 'table' && (
-          <div className="absolute inset-0 z-40 bg-[#F6F3EC] overflow-y-auto p-4 sm:p-6 md:p-8">
+          <div className="absolute inset-0 z-40 bg-[#F7F9FA] overflow-y-auto p-4 sm:p-6 md:p-8">
             <div className="max-w-7xl mx-auto space-y-4">
-              <div className="flex items-center justify-between border-b border-[#E3DDD0] pb-3">
+              <div className="flex items-center justify-between border-b border-[#DCE3E7] pb-3">
                 <div>
-                  <h1 className="font-narrative text-xl font-bold text-[#181D24]">
+                  <h1 className="font-narrative text-xl font-bold text-[#1F3038]">
                     District Comparative Summary Matrix
                   </h1>
-                  <p className="text-xs text-[#646058] mt-0.5">
+                  <p className="text-xs text-[#5D6B72] mt-0.5">
                     6 Canonical Operating Districts across Maharashtra, MP, and Tamil Nadu
                   </p>
                 </div>
@@ -986,17 +986,17 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                 <button
                   type="button"
                   onClick={() => setViewMode('map')}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#0B4A7D] text-white text-xs font-semibold hover:bg-[#083A63] transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                  className="px-3.5 py-1.5 rounded-xl bg-[#0D7480] text-white text-xs font-semibold hover:bg-[#0A5E68] transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
                 >
                   <MapIcon size={13} />
                   <span>← Back to Spatial Map</span>
                 </button>
               </div>
 
-              <div className="rounded-2xl bg-[#FCFBF8] border border-[#E3DDD0] shadow-xs overflow-hidden">
+              <div className="rounded-2xl bg-[#FFFFFF] border border-[#DCE3E7] shadow-xs overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#EFECE4] border-b border-[#E3DDD0] text-[#646058] text-[10px] uppercase font-bold tracking-wider">
+                    <thead className="bg-[#ECF0F2] border-b border-[#DCE3E7] text-[#5D6B72] text-xs font-bold ">
                       <tr>
                         <th className="py-3 px-4">District &amp; State</th>
                         <th className="py-3 px-3">Operating Partners</th>
@@ -1009,47 +1009,47 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                         <th className="py-3 px-4 text-center">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E3DDD0]/70">
+                    <tbody className="divide-y divide-[#DCE3E7]/70">
                       {canonicalGroupedDistricts.map((dist) => (
-                        <tr key={dist.id} className="hover:bg-[#EFECE4]/50 transition-colors">
+                        <tr key={dist.id} className="hover:bg-[#ECF0F2]/50 transition-colors">
                           <td className="py-3 px-4">
-                            <div className="font-bold text-[#181D24] flex items-center gap-1.5">
+                            <div className="font-bold text-[#1F3038] flex items-center gap-1.5">
                               <span>{dist.name}</span>
-                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#EEEAE0] text-[#646058] font-normal">
+                              <span className="text-xs px-1.5 py-0.2 rounded bg-[#ECF0F2] text-[#5D6B72] font-normal">
                                 {dist.tier}
                               </span>
                             </div>
-                            <span className="text-[10px] text-[#646058]">{dist.state}</span>
+                            <span className="text-xs text-[#5D6B72]">{dist.state}</span>
                           </td>
 
                           <td className="py-3 px-3">
-                            <span className="font-semibold text-[#181D24] block">{dist.leadNgo}</span>
-                            <span className="text-[10px] text-[#646058]">{dist.ngosCount} Active NGO{dist.ngosCount > 1 ? 's' : ''}</span>
+                            <span className="font-semibold text-[#1F3038] block">{dist.leadNgo}</span>
+                            <span className="text-xs text-[#5D6B72]">{dist.ngosCount} Active NGO{dist.ngosCount > 1 ? 's' : ''}</span>
                           </td>
 
-                          <td className="py-3 px-3 text-[#646058]">
+                          <td className="py-3 px-3 text-[#5D6B72]">
                             {dist.programFocus}
                           </td>
 
-                          <td className="py-3 px-3 text-right font-medium text-[#181D24] tabular-nums">
+                          <td className="py-3 px-3 text-right font-medium text-[#1F3038] tabular-nums">
                             {dist.totalWomen.toLocaleString('en-IN')}
                           </td>
 
-                          <td className="py-3 px-3 text-right font-medium text-[#181D24] tabular-nums">
+                          <td className="py-3 px-3 text-right font-medium text-[#1F3038] tabular-nums">
                             ₹{dist.totalDisbursedCr.toFixed(1)} Cr
                           </td>
 
-                          <td className="py-3 px-3 text-right font-medium text-[#181D24] tabular-nums">
+                          <td className="py-3 px-3 text-right font-medium text-[#1F3038] tabular-nums">
                             ₹{dist.costPerOutcome.toLocaleString('en-IN')}
                           </td>
 
-                          <td className="py-3 px-3 text-right font-bold text-[#0B4A7D] tabular-nums">
+                          <td className="py-3 px-3 text-right font-bold text-[#0D7480] tabular-nums">
                             ₹{dist.sroiMultiplier} : ₹1
                           </td>
 
                           <td className="py-3 px-3 text-center">
                             <span
-                              className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${dist.auditStatus === 'flagged' ? 'bg-[#FCECEB] text-[#B42318]' : 'bg-[#E8F3EC] text-[#2E6B4E]'
+                              className={`inline-block px-2 py-0.5 rounded text-xs font-bold ${dist.auditStatus === 'flagged' ? 'bg-[#FCECEB] text-[#B42318]' : 'bg-[#E8F3EC] text-[#2E6B4E]'
                                 }`}
                             >
                               {dist.auditStatus === 'flagged' ? '142 Flags' : `${dist.auditScore}/100`}
@@ -1064,7 +1064,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                                 setSelectedState(dist.state);
                                 setViewMode('map');
                               }}
-                              className="px-2.5 py-1 rounded-lg border border-[#E3DDD0] text-[#0B4A7D] hover:bg-[#0B4A7D] hover:text-white transition-all text-xs font-semibold cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg border border-[#DCE3E7] text-[#0D7480] hover:bg-[#0D7480] hover:text-white transition-all text-xs font-semibold cursor-pointer"
                             >
                               Explore Spatial →
                             </button>
@@ -1082,13 +1082,13 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
         {/* ── TOP NAVIGATION (Normal Flow on Mobile < lg, Floating Pill on Desktop lg:) ── */}
         <nav
           aria-label="Spatial Breadcrumb Navigation"
-          className="relative w-full z-20 flex items-center justify-between gap-2 bg-[#FCFBF8] border-b border-[#E3DDD0] px-3 py-2 text-xs text-[#181D24] overflow-x-auto no-scrollbar lg:absolute lg:top-4 lg:left-4 lg:z-30 lg:w-auto lg:rounded-2xl lg:shadow-md lg:border lg:py-1.5 lg:bg-[#FCFBF8]/95 lg:backdrop-blur-md"
+          className="relative w-full z-20 flex items-center justify-between gap-2 bg-[#FFFFFF] border-b border-[#DCE3E7] px-3 py-2 text-xs text-[#1F3038] overflow-x-auto no-scrollbar lg:absolute lg:top-4 lg:left-4 lg:z-30 lg:w-auto lg:rounded-2xl lg:shadow-md lg:border lg:py-1.5 lg:bg-[#FFFFFF]/95 lg:backdrop-blur-md"
         >
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
               type="button"
               onClick={handleResetCamera}
-              className={`hover:text-[#0B4A7D] cursor-pointer whitespace-nowrap ${!selectedState && !selectedDistrictId ? 'font-bold text-[#0B4A7D]' : 'text-[#646058]'
+              className={`hover:text-[#0D7480] cursor-pointer whitespace-nowrap ${!selectedState && !selectedDistrictId ? 'font-bold text-[#0D7480]' : 'text-[#5D6B72]'
                 }`}
             >
               All India
@@ -1096,7 +1096,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
 
             {selectedState && (
               <>
-                <ChevronRight size={12} className="text-[#A8A29E] flex-shrink-0" />
+                <ChevronRight size={12} className="text-[#8A979D] flex-shrink-0" />
                 <button
                   type="button"
                   onClick={() => {
@@ -1104,7 +1104,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                     setSelectedCentre(null);
                     setSelectedBeneficiary(null);
                   }}
-                  className={`hover:text-[#0B4A7D] cursor-pointer whitespace-nowrap ${!selectedDistrictId ? 'font-bold text-[#0B4A7D]' : 'text-[#646058]'
+                  className={`hover:text-[#0D7480] cursor-pointer whitespace-nowrap ${!selectedDistrictId ? 'font-bold text-[#0D7480]' : 'text-[#5D6B72]'
                     }`}
                 >
                   {selectedState}
@@ -1114,14 +1114,14 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
 
             {selectedDistrictId && activeDistrictSummary && (
               <>
-                <ChevronRight size={12} className="text-[#A8A29E] flex-shrink-0" />
+                <ChevronRight size={12} className="text-[#8A979D] flex-shrink-0" />
                 <button
                   type="button"
                   onClick={() => {
                     setSelectedCentre(null);
                     setSelectedBeneficiary(null);
                   }}
-                  className={`hover:text-[#0B4A7D] cursor-pointer whitespace-nowrap ${!selectedCentre ? 'font-bold text-[#0B4A7D]' : 'text-[#646058]'
+                  className={`hover:text-[#0D7480] cursor-pointer whitespace-nowrap ${!selectedCentre ? 'font-bold text-[#0D7480]' : 'text-[#5D6B72]'
                     }`}
                 >
                   {activeDistrictSummary.name}
@@ -1131,11 +1131,11 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
 
             {selectedCentre && (
               <>
-                <ChevronRight size={12} className="text-[#A8A29E] flex-shrink-0" />
+                <ChevronRight size={12} className="text-[#8A979D] flex-shrink-0" />
                 <button
                   type="button"
                   onClick={() => setSelectedBeneficiary(null)}
-                  className={`hover:text-[#0B4A7D] cursor-pointer whitespace-nowrap truncate max-w-[120px] sm:max-w-[180px] ${!selectedBeneficiary ? 'font-bold text-[#0B4A7D]' : 'text-[#646058]'
+                  className={`hover:text-[#0D7480] cursor-pointer whitespace-nowrap truncate max-w-[120px] sm:max-w-[180px] ${!selectedBeneficiary ? 'font-bold text-[#0D7480]' : 'text-[#5D6B72]'
                     }`}
                 >
                   {selectedCentre.name}
@@ -1145,8 +1145,8 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
 
             {selectedBeneficiary && (
               <>
-                <ChevronRight size={12} className="text-[#A8A29E] flex-shrink-0" />
-                <span className="font-bold text-[#0B4A7D] whitespace-nowrap truncate max-w-[140px]">
+                <ChevronRight size={12} className="text-[#8A979D] flex-shrink-0" />
+                <span className="font-bold text-[#0D7480] whitespace-nowrap truncate max-w-[140px]">
                   #{selectedBeneficiary.token}
                 </span>
               </>
@@ -1154,20 +1154,20 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
           </div>
 
           <div className="flex items-center gap-1.5 flex-shrink-0">
-            <span className="w-px h-3.5 bg-[#E3DDD0] flex-shrink-0 mx-0.5" />
+            <span className="w-px h-3.5 bg-[#DCE3E7] flex-shrink-0 mx-0.5" />
 
             {/* Compact Programme Dropdown */}
             <div className="relative flex-shrink-0">
               <select
                 value={programFilter}
                 onChange={(e) => setProgramFilter(e.target.value as any)}
-                className="appearance-none bg-transparent pr-4 text-xs font-medium text-[#181D24] hover:text-[#0B4A7D] focus:outline-none cursor-pointer"
+                className="appearance-none bg-transparent pr-4 text-xs font-medium text-[#1F3038] hover:text-[#0D7480] cursor-pointer"
               >
                 <option value="all">All Programmes</option>
                 <option value="micro-skilling">Micro-Skilling</option>
                 <option value="literacy">Women's Literacy</option>
               </select>
-              <ChevronDown size={11} className="absolute right-0 top-1 text-[#A8A29E] pointer-events-none" />
+              <ChevronDown size={11} className="absolute right-0 top-1 text-[#8A979D] pointer-events-none" />
             </div>
           </div>
         </nav>
@@ -1194,7 +1194,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
 
         {/* ── LENS DOCK (Stacked Scrollable on Mobile < lg, Floating Center on Desktop lg:) ── */}
         <div
-          className={`relative w-full z-20 flex items-center justify-between sm:justify-center gap-1.5 bg-[#FCFBF8] border-y border-[#E3DDD0] px-3 py-1.5 text-xs whitespace-nowrap overflow-x-auto no-scrollbar lg:absolute lg:bottom-4 lg:z-30 lg:w-auto lg:border lg:rounded-2xl lg:shadow-lg lg:p-1.5 lg:bg-[#FCFBF8]/95 lg:backdrop-blur-md lg:transition-[left] lg:duration-300 lg:-translate-x-1/2 ${isInspectorCollapsed
+          className={`relative w-full z-20 flex items-center justify-between sm:justify-center gap-1.5 bg-[#FFFFFF] border-y border-[#DCE3E7] px-3 py-1.5 text-xs whitespace-nowrap overflow-x-auto no-scrollbar lg:absolute lg:bottom-4 lg:z-30 lg:w-auto lg:border lg:rounded-2xl lg:shadow-lg lg:p-1.5 lg:bg-[#FFFFFF]/95 lg:backdrop-blur-md lg:transition-[left] lg:duration-300 lg:-translate-x-1/2 ${isInspectorCollapsed
             ? 'lg:left-1/2'
             : 'lg:left-[calc((100%-392px)/2)]'
             }`}
@@ -1204,7 +1204,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
             <button
               type="button"
               onClick={() => handleLayerChange('outcomes')}
-              className={`relative px-2.5 py-1 rounded-xl font-medium transition-colors cursor-pointer flex items-center gap-1 ${activeLayer === 'outcomes' ? 'text-white' : 'text-[#646058] hover:text-[#181D24]'
+              className={`relative px-2.5 py-1 rounded-xl font-medium transition-colors cursor-pointer flex items-center gap-1 ${activeLayer === 'outcomes' ? 'text-white' : 'text-[#5D6B72] hover:text-[#1F3038]'
                 }`}
             >
               {activeLayer === 'outcomes' && (
@@ -1221,13 +1221,13 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
             <button
               type="button"
               onClick={() => handleLayerChange('cost_efficiency')}
-              className={`relative px-2.5 py-1 rounded-xl font-medium transition-colors cursor-pointer flex items-center gap-1 ${activeLayer === 'cost_efficiency' ? 'text-white' : 'text-[#646058] hover:text-[#181D24]'
+              className={`relative px-2.5 py-1 rounded-xl font-medium transition-colors cursor-pointer flex items-center gap-1 ${activeLayer === 'cost_efficiency' ? 'text-white' : 'text-[#5D6B72] hover:text-[#1F3038]'
                 }`}
             >
               {activeLayer === 'cost_efficiency' && (
                 <motion.div
                   layoutId="lens-dock-pill-active"
-                  className="absolute inset-0 bg-[#0B4A7D] rounded-xl shadow-2xs z-0"
+                  className="absolute inset-0 bg-[#0D7480] rounded-xl shadow-2xs z-0"
                   transition={{ type: 'spring', stiffness: 420, damping: 34 }}
                 />
               )}
@@ -1238,7 +1238,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
             <button
               type="button"
               onClick={() => handleLayerChange('service_gaps')}
-              className={`relative px-2.5 py-1 rounded-xl font-medium transition-colors cursor-pointer flex items-center gap-1 ${activeLayer === 'service_gaps' ? 'text-white' : 'text-[#646058] hover:text-[#181D24]'
+              className={`relative px-2.5 py-1 rounded-xl font-medium transition-colors cursor-pointer flex items-center gap-1 ${activeLayer === 'service_gaps' ? 'text-white' : 'text-[#5D6B72] hover:text-[#1F3038]'
                 }`}
             >
               {activeLayer === 'service_gaps' && (
@@ -1259,8 +1259,8 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
               type="button"
               onClick={() => setFormulaOpen(!formulaOpen)}
               className={`p-1.5 rounded-xl border text-xs transition-all cursor-pointer ${formulaOpen
-                ? 'bg-[#0B4A7D] text-white border-[#0B4A7D]'
-                : 'bg-[#EFECE4] text-[#646058] border-[#E3DDD0] hover:text-[#181D24]'
+                ? 'bg-[#0D7480] text-white border-[#0D7480]'
+                : 'bg-[#ECF0F2] text-[#5D6B72] border-[#DCE3E7] hover:text-[#1F3038]'
                 }`}
               title="Composite Impact Index Formula"
             >
@@ -1268,39 +1268,39 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
             </button>
 
             {formulaOpen && (
-              <div className="absolute left-1/2 -translate-x-1/2 bottom-10 z-40 w-72 p-3.5 rounded-xl bg-[#FCFBF8] border border-[#E3DDD0] shadow-2xl text-xs space-y-2">
-                <div className="flex items-center justify-between border-b border-[#E3DDD0] pb-1.5">
-                  <span className="font-bold text-[#181D24]">Composite Impact Formula</span>
+              <div className="absolute left-1/2 -translate-x-1/2 bottom-10 z-40 w-72 p-3.5 rounded-xl bg-[#FFFFFF] border border-[#DCE3E7] shadow-2xl text-xs space-y-2">
+                <div className="flex items-center justify-between border-b border-[#DCE3E7] pb-1.5">
+                  <span className="font-bold text-[#1F3038]">Composite Impact Formula</span>
                   <button
                     type="button"
                     onClick={() => setFormulaOpen(false)}
-                    className="text-[#8C8479] hover:text-[#181D24] cursor-pointer"
+                    className="text-[#5D6B72] hover:text-[#1F3038] cursor-pointer"
                   >
                     <X size={14} />
                   </button>
                 </div>
-                <div className="p-2 rounded-lg bg-[#EFECE4] font-mono text-[10px] text-[#181D24] space-y-0.5">
+                <div className="p-2 rounded-lg bg-[#ECF0F2] font-mono text-xs text-[#1F3038] space-y-0.5">
                   <div>0.40 × Completion Rate (%)</div>
                   <div>+ 0.30 × SROI Multiplier</div>
                   <div>+ 0.20 × Audit Integrity Score</div>
                   <div>+ 0.10 × GPS Verification Rate</div>
                 </div>
-                <p className="text-[10px] text-[#646058]">
-                  Pune District Mean: <strong className="text-[#181D24]">82.0</strong> · Portfolio Benchmark: <strong className="text-[#181D24]">76.8</strong>.
+                <p className="text-xs text-[#5D6B72]">
+                  Pune District Mean: <strong className="text-[#1F3038]">82.0</strong> · Portfolio Benchmark: <strong className="text-[#1F3038]">76.8</strong>.
                 </p>
               </div>
             )}
           </div>
 
-          <span className="w-px h-4 bg-[#E3DDD0]" />
+          <span className="w-px h-4 bg-[#DCE3E7]" />
 
           {/* 2D / 3D Buildings Toggle */}
           <button
             type="button"
             onClick={() => setIs3D(!is3D)}
             className={`px-2.5 py-1 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1 ${is3D
-              ? 'bg-[#0B4A7D] text-white border-[#0B4A7D] shadow-2xs'
-              : 'bg-[#EFECE4] text-[#181D24] border-[#E3DDD0] hover:border-[#0B4A7D]'
+              ? 'bg-[#0D7480] text-white border-[#0D7480] shadow-2xs'
+              : 'bg-[#ECF0F2] text-[#1F3038] border-[#DCE3E7] hover:border-[#0D7480]'
               }`}
             title="Toggle 2D Map vs 3D Architectural Buildings"
           >
@@ -1312,19 +1312,19 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
           <button
             type="button"
             onClick={handleResetCamera}
-            className="p-1.5 rounded-xl bg-[#EFECE4] border border-[#E3DDD0] text-[#646058] hover:text-[#181D24] hover:border-[#0B4A7D] transition-all cursor-pointer"
+            className="p-1.5 rounded-xl bg-[#ECF0F2] border border-[#DCE3E7] text-[#5D6B72] hover:text-[#1F3038] hover:border-[#0D7480] transition-all cursor-pointer"
             title="Reset to All India View"
           >
             <RotateCcw size={12} />
           </button>
 
-          <span className="w-px h-4 bg-[#E3DDD0]" />
+          <span className="w-px h-4 bg-[#DCE3E7]" />
 
           {/* Table View Toggle */}
           <button
             type="button"
             onClick={() => setViewMode('table')}
-            className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#EFECE4] border border-[#E3DDD0] text-[#181D24] hover:border-[#0B4A7D] transition-all cursor-pointer flex items-center gap-1"
+            className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#ECF0F2] border border-[#DCE3E7] text-[#1F3038] hover:border-[#0D7480] transition-all cursor-pointer flex items-center gap-1"
             title="Open District Comparative Table"
           >
             <TableIcon size={12} />
@@ -1337,27 +1337,27 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
           <button
             type="button"
             onClick={() => setIsInspectorCollapsed(false)}
-            className="hidden lg:flex absolute top-4 right-4 z-20 px-3 py-2 rounded-2xl bg-[#FCFBF8]/95 backdrop-blur-md border border-[#E3DDD0] text-xs font-semibold text-[#181D24] shadow-md hover:border-[#0B4A7D] items-center gap-1.5 cursor-pointer transition-all active:scale-[0.98]"
+            className="hidden lg:flex absolute top-4 right-4 z-20 px-3 py-2 rounded-2xl bg-[#FFFFFF]/95 backdrop-blur-md border border-[#DCE3E7] text-xs font-semibold text-[#1F3038] shadow-md hover:border-[#0D7480] items-center gap-1.5 cursor-pointer transition-all active:scale-[0.98]"
           >
             <span>Inspect Panel</span>
-            <ChevronLeft size={14} className="text-[#0B4A7D]" />
+            <ChevronLeft size={14} className="text-[#0D7480]" />
           </button>
         )}
 
         {/* ── ACTIVE CHAPTER INSPECTOR (Normal Flow on Mobile < lg, Floating Right on Desktop lg:) ── */}
         <aside
-          className={`relative w-full bg-[#FCFBF8] flex-1 flex flex-col border-t border-[#E3DDD0] lg:border-t-0 lg:absolute lg:top-4 lg:right-4 lg:bottom-4 lg:w-[376px] lg:z-30 lg:bg-[#FCFBF8]/95 lg:backdrop-blur-md lg:border lg:border-[#E3DDD0] lg:rounded-2xl lg:shadow-xl lg:max-h-[calc(100%-32px)] lg:overflow-hidden ${isInspectorCollapsed ? 'lg:hidden' : 'lg:flex'
+          className={`relative w-full bg-[#FFFFFF] flex-1 flex flex-col border-t border-[#DCE3E7] lg:border-t-0 lg:absolute lg:top-4 lg:right-4 lg:bottom-4 lg:w-[376px] lg:z-30 lg:bg-[#FFFFFF]/95 lg:backdrop-blur-md lg:border lg:border-[#DCE3E7] lg:rounded-2xl lg:shadow-xl lg:max-h-[calc(100%-32px)] lg:overflow-hidden ${isInspectorCollapsed ? 'lg:hidden' : 'lg:flex'
             }`}
         >
           {/* Desktop Top Inspector Mode Toggle (Hidden on mobile < lg so there is strictly ONE toggle!) */}
-          <div className="hidden lg:flex p-2.5 border-b border-[#E3DDD0] bg-[#FCFBF8] items-center justify-between flex-shrink-0">
-            <div className="bg-[#EFECE4] p-0.5 rounded-xl flex items-center text-xs font-semibold">
+          <div className="hidden lg:flex p-2.5 border-b border-[#DCE3E7] bg-[#FFFFFF] items-center justify-between flex-shrink-0">
+            <div className="bg-[#ECF0F2] p-0.5 rounded-xl flex items-center text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setInspectorMode('today')}
                 className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${inspectorMode === 'today'
-                  ? 'bg-[#0B4A7D] text-white shadow-2xs'
-                  : 'text-[#646058] hover:text-[#181D24]'
+                  ? 'bg-[#0D7480] text-white shadow-2xs'
+                  : 'text-[#5D6B72] hover:text-[#1F3038]'
                   }`}
               >
                 Today ({pendingDecisionsCount})
@@ -1366,8 +1366,8 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                 type="button"
                 onClick={() => setInspectorMode('explore')}
                 className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${inspectorMode === 'explore'
-                  ? 'bg-[#0B4A7D] text-white shadow-2xs'
-                  : 'text-[#646058] hover:text-[#181D24]'
+                  ? 'bg-[#0D7480] text-white shadow-2xs'
+                  : 'text-[#5D6B72] hover:text-[#1F3038]'
                   }`}
               >
                 Explore Map
@@ -1377,7 +1377,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
             <button
               type="button"
               onClick={() => setIsInspectorCollapsed(true)}
-              className="p-1 rounded-md text-[#8C8479] hover:text-[#181D24] hover:bg-[#EFECE4] transition-colors cursor-pointer"
+              className="p-1 rounded-md text-[#5D6B72] hover:text-[#1F3038] hover:bg-[#ECF0F2] transition-colors cursor-pointer"
               title="Hide Inspector"
             >
               <ChevronRight size={15} />
@@ -1392,19 +1392,19 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
               {activeChapter === 1 && (
                 <div className="flex-1 flex flex-col min-h-0">
                   {/* Header */}
-                  <div className="p-3.5 border-b border-[#E3DDD0] flex items-center justify-between bg-[#EFECE4]/50 flex-shrink-0">
+                  <div className="p-3.5 border-b border-[#DCE3E7] flex items-center justify-between bg-[#ECF0F2]/50 flex-shrink-0">
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-[#8C8479] tracking-wider block">
+                      <span className="text-xs font-bold text-[#5D6B72] block">
                         Territory Overview
                       </span>
-                      <h2 className="font-serif text-sm font-bold text-[#181D24]">
+                      <h2 className="font-serif text-sm font-bold text-[#1F3038]">
                         Operating Footprint ({filteredDistricts.length} Districts)
                       </h2>
                     </div>
                     <button
                       type="button"
                       onClick={() => setIsInspectorCollapsed(true)}
-                      className="hidden lg:flex px-2 py-1 rounded-lg text-xs font-medium text-[#646058] hover:text-[#181D24] hover:bg-[#EFECE4] transition-colors cursor-pointer items-center gap-0.5"
+                      className="hidden lg:flex px-2 py-1 rounded-lg text-xs font-medium text-[#5D6B72] hover:text-[#1F3038] hover:bg-[#ECF0F2] transition-colors cursor-pointer items-center gap-0.5"
                       title="Hide Inspector"
                     >
                       <span>Hide</span>
@@ -1416,7 +1416,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                   <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
                     {/* 3-State Filter Chips */}
                     <div className="space-y-1.5">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C8479] block">
+                      <span className="text-xs font-bold text-[#5D6B72] block">
                         Filter by State Territory
                       </span>
                       <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
@@ -1424,8 +1424,8 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                           type="button"
                           onClick={() => setSelectedState(selectedState === 'Maharashtra' ? null : 'Maharashtra')}
                           className={`px-2.5 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${selectedState === 'Maharashtra'
-                            ? 'bg-[#0B4A7D] text-white shadow-2xs'
-                            : 'bg-[#EFECE4] text-[#181D24] border border-[#E3DDD0] hover:border-[#0B4A7D]'
+                            ? 'bg-[#0D7480] text-white shadow-2xs'
+                            : 'bg-[#ECF0F2] text-[#1F3038] border border-[#DCE3E7] hover:border-[#0D7480]'
                             }`}
                         >
                           Maharashtra · 23.2k
@@ -1435,8 +1435,8 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                           type="button"
                           onClick={() => setSelectedState(selectedState === 'Madhya Pradesh' ? null : 'Madhya Pradesh')}
                           className={`px-2.5 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${selectedState === 'Madhya Pradesh'
-                            ? 'bg-[#2E6B4E] text-white shadow-2xs'
-                            : 'bg-[#EFECE4] text-[#181D24] border border-[#E3DDD0] hover:border-[#2E6B4E]'
+                            ? 'bg-[#0D7480] text-white shadow-2xs'
+                            : 'bg-[#ECF0F2] text-[#1F3038] border border-[#DCE3E7] hover:border-[#2E6B4E]'
                             }`}
                         >
                           MP · 12.0k
@@ -1447,7 +1447,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                           onClick={() => setSelectedState(selectedState === 'Tamil Nadu' ? null : 'Tamil Nadu')}
                           className={`px-2.5 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${selectedState === 'Tamil Nadu'
                             ? 'bg-[#B5532A] text-white shadow-2xs'
-                            : 'bg-[#EFECE4] text-[#181D24] border border-[#E3DDD0] hover:border-[#B5532A]'
+                            : 'bg-[#ECF0F2] text-[#1F3038] border border-[#DCE3E7] hover:border-[#B5532A]'
                             }`}
                         >
                           TN · 7.6k
@@ -1457,7 +1457,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
 
                     {/* 6 District Cards */}
                     <div className="space-y-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C8479] block">
+                      <span className="text-xs font-bold text-[#5D6B72] block">
                         Canonical Operating Districts
                       </span>
 
@@ -1470,35 +1470,35 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                               setSelectedDistrictId(dist.id);
                               setSelectedState(dist.state);
                             }}
-                            className="p-3 rounded-xl bg-[#EFECE4]/60 border border-[#E3DDD0] hover:border-[#0B4A7D] hover:bg-[#FCFBF8] transition-all duration-100 active:scale-[0.99] cursor-pointer flex items-center justify-between gap-3 group"
+                            className="p-3 rounded-xl bg-[#ECF0F2]/60 border border-[#DCE3E7] hover:border-[#0D7480] hover:bg-[#FFFFFF] transition-all duration-100 active:scale-[0.99] cursor-pointer flex items-center justify-between gap-3 group"
                           >
                             <div className="space-y-0.5 min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <span className="font-bold text-xs text-[#181D24] group-hover:text-[#0B4A7D] transition-colors">
+                                <span className="font-bold text-xs text-[#1F3038] group-hover:text-[#0D7480] transition-colors">
                                   {dist.name}
                                 </span>
-                                <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#E3DDD0] text-[#646058]">
+                                <span className="text-xs px-1.5 py-0.2 rounded bg-[#DCE3E7] text-[#5D6B72]">
                                   {dist.tier}
                                 </span>
                                 {dist.auditStatus === 'flagged' && (
-                                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#FCECEB] text-[#B42318] font-bold">
+                                  <span className="text-xs px-1.5 py-0.2 rounded bg-[#FCECEB] text-[#B42318] font-bold">
                                     Audit Hold
                                   </span>
                                 )}
                               </div>
-                              <span className="text-[11px] text-[#646058] truncate block">
+                              <span className="text-xs text-[#5D6B72] truncate block">
                                 {dist.leadNgo} · {dist.totalWomen.toLocaleString('en-IN')} women
                               </span>
                             </div>
 
                             <div className="text-right flex-shrink-0 flex items-center gap-2">
                               <div>
-                                <span className="text-[9px] text-[#8C8479] block font-mono">IMPACT</span>
-                                <span className="font-bold text-xs text-[#0B4A7D] tabular-nums font-mono">
+                                <span className="text-xs text-[#5D6B72] block font-mono">IMPACT</span>
+                                <span className="font-bold text-xs text-[#0D7480] tabular-nums font-mono">
                                   {dist.weightedImpact}
                                 </span>
                               </div>
-                              <ChevronRight size={14} className="text-[#8C8479] group-hover:text-[#0B4A7D] transition-transform group-hover:translate-x-0.5" />
+                              <ChevronRight size={14} className="text-[#5D6B72] group-hover:text-[#0D7480] transition-transform group-hover:translate-x-0.5" />
                             </div>
                           </div>
                         ))}
@@ -1512,18 +1512,18 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
               {activeChapter === 2 && activeDistrictSummary && (
                 <div className="flex-1 flex flex-col min-h-0">
                   {/* Header */}
-                  <div className="p-3.5 border-b border-[#E3DDD0] flex items-start justify-between bg-[#EFECE4]/50 flex-shrink-0">
+                  <div className="p-3.5 border-b border-[#DCE3E7] flex items-start justify-between bg-[#ECF0F2]/50 flex-shrink-0">
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <MapPin size={15} className="text-[#0B4A7D]" />
-                        <h2 data-testid="district-story-heading" className="font-serif text-base font-bold text-[#181D24]">
+                        <MapPin size={15} className="text-[#0D7480]" />
+                        <h2 data-testid="district-story-heading" className="font-serif text-base font-bold text-[#1F3038]">
                           {activeDistrictSummary.name} District
                         </h2>
-                        <span className="text-[9px] font-semibold text-[#646058] bg-[#E3DDD0] px-1.5 py-0.2 rounded">
+                        <span className="text-xs font-semibold text-[#5D6B72] bg-[#DCE3E7] px-1.5 py-0.2 rounded">
                           {activeDistrictSummary.tier}
                         </span>
                       </div>
-                      <p className="text-[10px] text-[#646058] mt-0.5">
+                      <p className="text-xs text-[#5D6B72] mt-0.5">
                         {activeDistrictSummary.state} · {activeDistrictSummary.leadNgo}
                       </p>
                     </div>
@@ -1535,7 +1535,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                           setSelectedDistrictId(null);
                           setSelectedCentre(null);
                         }}
-                        className="px-2 py-1 rounded-lg text-xs font-medium text-[#646058] hover:text-[#181D24] hover:bg-[#EFECE4] transition-colors cursor-pointer"
+                        className="px-2 py-1 rounded-lg text-xs font-medium text-[#5D6B72] hover:text-[#1F3038] hover:bg-[#ECF0F2] transition-colors cursor-pointer"
                         title="Return to Territory Overview"
                       >
                         ← Territory
@@ -1543,7 +1543,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                       <button
                         type="button"
                         onClick={() => setIsInspectorCollapsed(true)}
-                        className="hidden lg:flex p-1 text-[#8C8479] hover:text-[#181D24] cursor-pointer"
+                        className="hidden lg:flex p-1 text-[#5D6B72] hover:text-[#1F3038] cursor-pointer"
                         title="Hide Inspector"
                       >
                         <ChevronRight size={15} />
@@ -1552,39 +1552,39 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                   </div>
 
                   {/* 4-Metric Strip */}
-                  <div className="p-3 border-b border-[#E3DDD0] grid grid-cols-4 gap-1.5 text-center bg-[#FCFBF8] flex-shrink-0">
-                    <div className="p-1.5 rounded-lg bg-[#EFECE4]/60">
-                      <span className="text-[8px] text-[#8C8479] uppercase block font-semibold">PARTNERS</span>
-                      <span className="text-[11px] font-bold text-[#181D24]">{activeDistrictSummary.ngosCount} NGOs</span>
+                  <div className="p-3 border-b border-[#DCE3E7] grid grid-cols-4 gap-1.5 text-center bg-[#FFFFFF] flex-shrink-0">
+                    <div className="p-1.5 rounded-lg bg-[#ECF0F2]/60">
+                      <span className="text-xs text-[#5D6B72] block font-semibold">PARTNERS</span>
+                      <span className="text-xs font-bold text-[#1F3038]">{activeDistrictSummary.ngosCount} NGOs</span>
                     </div>
-                    <div className="p-1.5 rounded-lg bg-[#EFECE4]/60">
-                      <span className="text-[8px] text-[#8C8479] uppercase block font-semibold">WOMEN</span>
-                      <span className="text-[11px] font-bold text-[#181D24] tabular-nums">
+                    <div className="p-1.5 rounded-lg bg-[#ECF0F2]/60">
+                      <span className="text-xs text-[#5D6B72] block font-semibold">WOMEN</span>
+                      <span className="text-xs font-bold text-[#1F3038] tabular-nums">
                         {activeDistrictSummary.totalWomen.toLocaleString('en-IN')}
                       </span>
                     </div>
-                    <div className="p-1.5 rounded-lg bg-[#EFECE4]/60">
-                      <span className="text-[8px] text-[#8C8479] uppercase block font-semibold">DISTRICT</span>
-                      <span className="text-[11px] font-bold text-[#0B4A7D] tabular-nums">
+                    <div className="p-1.5 rounded-lg bg-[#ECF0F2]/60">
+                      <span className="text-xs text-[#5D6B72] block font-semibold">DISTRICT</span>
+                      <span className="text-xs font-bold text-[#0D7480] tabular-nums">
                         {activeDistrictSummary.weightedImpact}
                       </span>
                     </div>
-                    <div className="p-1.5 rounded-lg bg-[#EFECE4]/60">
-                      <span className="text-[8px] text-[#8C8479] uppercase block font-semibold">BENCHMARK</span>
-                      <span className="text-[11px] font-bold text-[#2E6B4E] tabular-nums">
+                    <div className="p-1.5 rounded-lg bg-[#ECF0F2]/60">
+                      <span className="text-xs text-[#5D6B72] block font-semibold">BENCHMARK</span>
+                      <span className="text-xs font-bold text-[#2E6B4E] tabular-nums">
                         {portfolioBenchmarks.portfolioWeightedMean}
                       </span>
                     </div>
                   </div>
 
                   {/* 3 Focused Sub-Tabs */}
-                  <div className="px-3 pt-2 pb-1 border-b border-[#E3DDD0] flex items-center gap-1 bg-[#FCFBF8] flex-shrink-0">
+                  <div className="px-3 pt-2 pb-1 border-b border-[#DCE3E7] flex items-center gap-1 bg-[#FFFFFF] flex-shrink-0">
                     <button
                       type="button"
                       onClick={() => setDistrictSubTab('ngos')}
                       className={`flex-1 py-1 px-2 rounded-lg text-xs font-semibold text-center transition-all cursor-pointer ${districtSubTab === 'ngos'
-                        ? 'bg-[#0B4A7D] text-white shadow-2xs'
-                        : 'text-[#646058] hover:bg-[#EFECE4]'
+                        ? 'bg-[#0D7480] text-white shadow-2xs'
+                        : 'text-[#5D6B72] hover:bg-[#ECF0F2]'
                         }`}
                     >
                       NGOs ({activeDistrictAllocations.length})
@@ -1594,8 +1594,8 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                       type="button"
                       onClick={() => setDistrictSubTab('centres')}
                       className={`flex-1 py-1 px-2 rounded-lg text-xs font-semibold text-center transition-all cursor-pointer ${districtSubTab === 'centres'
-                        ? 'bg-[#0B4A7D] text-white shadow-2xs'
-                        : 'text-[#646058] hover:bg-[#EFECE4]'
+                        ? 'bg-[#0D7480] text-white shadow-2xs'
+                        : 'text-[#5D6B72] hover:bg-[#ECF0F2]'
                         }`}
                     >
                       Centres ({activeCentres.length})
@@ -1606,7 +1606,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                       onClick={() => setDistrictSubTab('gaps')}
                       className={`flex-1 py-1 px-2 rounded-lg text-xs font-semibold text-center transition-all cursor-pointer ${districtSubTab === 'gaps'
                         ? 'bg-[#B5532A] text-white shadow-2xs'
-                        : 'text-[#646058] hover:bg-[#EFECE4]'
+                        : 'text-[#5D6B72] hover:bg-[#ECF0F2]'
                         }`}
                     >
                       Gaps ({districtServiceGaps.length})
@@ -1618,9 +1618,9 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                     {/* Sub-tab 1: NGOs Peer Benchmark Bars */}
                     {districtSubTab === 'ngos' && (
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between text-xs text-[#646058]">
-                          <span className="font-semibold text-[#181D24]">{activeDistrictSummary.name} Peer Comparison</span>
-                          <span className="text-[10px]">Benchmark: {portfolioBenchmarks.portfolioWeightedMean}</span>
+                        <div className="flex items-center justify-between text-xs text-[#5D6B72]">
+                          <span className="font-semibold text-[#1F3038]">{activeDistrictSummary.name} Peer Comparison</span>
+                          <span className="text-xs">Benchmark: {portfolioBenchmarks.portfolioWeightedMean}</span>
                         </div>
 
                         <div className="space-y-2.5">
@@ -1636,24 +1636,24 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                                   setSelectedNgoId(isSpotlighted ? null : alloc.ngoId);
                                 }}
                                 className={`p-2.5 rounded-xl transition-all cursor-pointer space-y-1.5 ${isSpotlighted
-                                  ? 'bg-[#FCFBF8] border-2 shadow-sm'
-                                  : 'bg-[#EFECE4]/50 border border-[#E3DDD0] hover:border-[#0B4A7D] hover:bg-[#FCFBF8]'
+                                  ? 'bg-[#FFFFFF] border-2 shadow-sm'
+                                  : 'bg-[#ECF0F2]/50 border border-[#DCE3E7] hover:border-[#0D7480] hover:bg-[#FFFFFF]'
                                   }`}
                                 style={{
                                   borderColor: isSpotlighted ? ngoColor : undefined,
                                 }}
                               >
                                 <div className="flex items-center justify-between text-xs">
-                                  <span className="font-bold text-[#181D24] flex items-center gap-1.5">
+                                  <span className="font-bold text-[#1F3038] flex items-center gap-1.5">
                                     <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: ngoColor }} />
                                     <span>{alloc.ngoName}</span>
                                     {isSpotlighted && (
-                                      <span className="text-[9px] px-1.5 py-0.2 rounded font-bold text-white shadow-2xs" style={{ backgroundColor: ngoColor }}>
+                                      <span className="text-xs px-1.5 py-0.2 rounded font-bold text-white shadow-2xs" style={{ backgroundColor: ngoColor }}>
                                         Spotlight Active
                                       </span>
                                     )}
                                     {isLeader && !isSpotlighted && (
-                                      <span className="text-[9px] px-1 py-0.2 rounded bg-[#E8F3EC] text-[#2E6B4E] font-semibold">
+                                      <span className="text-xs px-1 py-0.2 rounded bg-[#E8F3EC] text-[#2E6B4E] font-semibold">
                                         Leader
                                       </span>
                                     )}
@@ -1664,7 +1664,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                                 </div>
 
                                 {/* Benchmark bar */}
-                                <div className="w-full h-2 bg-[#E3DDD0] rounded-full overflow-hidden">
+                                <div className="w-full h-2 bg-[#DCE3E7] rounded-full overflow-hidden">
                                   <div
                                     className="h-full rounded-full transition-all duration-300"
                                     style={{
@@ -1674,7 +1674,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                                   />
                                 </div>
 
-                                <div className="flex items-center justify-between text-[10px] text-[#646058] pt-1 border-t border-[#E3DDD0]/50">
+                                <div className="flex items-center justify-between text-xs text-[#5D6B72] pt-1 border-t border-[#DCE3E7]/50">
                                   <span>{alloc.women.toLocaleString('en-IN')} women</span>
                                   <span>SROI: ₹{alloc.sroiMultiplier}</span>
                                   <span className={alloc.auditScore < 85 ? 'text-[#B42318] font-bold' : 'text-[#2E6B4E] font-medium'}>
@@ -1686,7 +1686,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                           })}
                         </div>
 
-                        <p className="text-[10px] text-[#646058] leading-relaxed pt-1">
+                        <p className="text-xs text-[#5D6B72] leading-relaxed pt-1">
                           {activeDistrictSummary.name === 'Pune' && (
                             <span>
                               Pratham leads Pune district (+2.2 pts above district mean, +7.4 pts above portfolio benchmark) with ₹3.42 SROI.
@@ -1704,9 +1704,9 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                     {/* Sub-tab 2: Centres List */}
                     {districtSubTab === 'centres' && (
                       <div className="space-y-2">
-                        <div className="flex items-center justify-between text-xs text-[#646058]">
-                          <span className="font-semibold text-[#181D24]">Active Operational Hubs</span>
-                          <span className="text-[10px]">Click to inspect</span>
+                        <div className="flex items-center justify-between text-xs text-[#5D6B72]">
+                          <span className="font-semibold text-[#1F3038]">Active Operational Hubs</span>
+                          <span className="text-xs">Click to inspect</span>
                         </div>
 
                         <div className="space-y-1.5">
@@ -1715,20 +1715,20 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                               key={centre.id}
                               data-testid={`centre-card-${centre.id}`}
                               onClick={() => handleSelectCentre(centre)}
-                              className="p-2.5 rounded-xl bg-[#EFECE4]/60 border border-[#E3DDD0] hover:border-[#0B4A7D] hover:bg-[#FCFBF8] transition-all cursor-pointer space-y-1 group"
+                              className="p-2.5 rounded-xl bg-[#ECF0F2]/60 border border-[#DCE3E7] hover:border-[#0D7480] hover:bg-[#FFFFFF] transition-all cursor-pointer space-y-1 group"
                             >
                               <div className="flex items-center justify-between text-xs">
-                                <span className="font-bold text-[#181D24] group-hover:text-[#0B4A7D] transition-colors truncate">
+                                <span className="font-bold text-[#1F3038] group-hover:text-[#0D7480] transition-colors truncate">
                                   {centre.name}
                                 </span>
                                 <span
-                                  className={`text-[9px] font-semibold px-1.5 py-0.2 rounded ${centre.status === 'flagged' ? 'bg-[#FCECEB] text-[#B42318]' : 'bg-[#E8F3EC] text-[#2E6B4E]'
+                                  className={`text-xs font-semibold px-1.5 py-0.2 rounded ${centre.status === 'flagged' ? 'bg-[#FCECEB] text-[#B42318]' : 'bg-[#E8F3EC] text-[#2E6B4E]'
                                     }`}
                                 >
                                   {centre.status === 'flagged' ? 'Flagged' : 'Active'}
                                 </span>
                               </div>
-                              <div className="flex items-center justify-between text-[10px] text-[#646058]">
+                              <div className="flex items-center justify-between text-xs text-[#5D6B72]">
                                 <span>{centre.beneficiaries.toLocaleString('en-IN')} women · {centre.completionPct}% completion</span>
                                 <span className="font-semibold text-[#2E6B4E]">{centre.outcomeLift}</span>
                               </div>
@@ -1742,15 +1742,15 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                     {districtSubTab === 'gaps' && (
                       <div className="space-y-2.5">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-[#181D24] flex items-center gap-1">
+                          <span className="font-semibold text-[#1F3038] flex items-center gap-1">
                             <AlertTriangle size={13} className="text-[#B5532A]" />
                             <span>Unserved Territory Gaps</span>
                           </span>
-                          <span className="text-[10px] text-[#8C8479]">Corpus Reserve: ₹{portfolio.reserveCr.toFixed(2)} Cr</span>
+                          <span className="text-xs text-[#5D6B72]">Corpus Reserve: ₹{portfolio.reserveCr.toFixed(2)} Cr</span>
                         </div>
 
                         {districtServiceGaps.length === 0 ? (
-                          <div className="p-4 rounded-xl bg-[#EFECE4]/40 text-center text-xs text-[#646058]">
+                          <div className="p-4 rounded-xl bg-[#ECF0F2]/40 text-center text-xs text-[#5D6B72]">
                             No unserved block gaps identified in {activeDistrictSummary.name}.
                           </div>
                         ) : (
@@ -1762,25 +1762,25 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                               >
                                 <div className="flex items-start justify-between">
                                   <div>
-                                    <span className="font-bold text-xs text-[#181D24] block">{block.name}</span>
-                                    <span className="text-[10px] text-[#646058]">
+                                    <span className="font-bold text-xs text-[#1F3038] block">{block.name}</span>
+                                    <span className="text-xs text-[#5D6B72]">
                                       {block.unservedWomen.toLocaleString('en-IN')} unserved women · ₹{block.recommendedAllocationCr} Cr gap
                                     </span>
                                   </div>
                                 </div>
 
                                 <div className="pt-1 flex items-center justify-between">
-                                  <span className="text-[10px] text-[#B5532A] font-medium">Recommended: ₹{block.recommendedAllocationCr} Cr</span>
+                                  <span className="text-xs text-[#B5532A] font-medium">Recommended: ₹{block.recommendedAllocationCr} Cr</span>
                                   {block.status === 'unallocated' ? (
                                     <button
                                       type="button"
                                       onClick={() => handleEarmark(block)}
-                                      className="px-2.5 py-1 rounded-lg bg-[#B5532A] text-white text-[10px] font-semibold hover:bg-[#96401E] transition-all cursor-pointer shadow-2xs active:scale-[0.98]"
+                                      className="px-2.5 py-1 rounded-lg bg-[#B5532A] text-white text-xs font-semibold hover:bg-[#96401E] transition-all cursor-pointer shadow-2xs active:scale-[0.98]"
                                     >
                                       Earmark from Reserve
                                     </button>
                                   ) : (
-                                    <span className="px-2 py-0.5 rounded bg-[#E8F3EC] text-[#2E6B4E] text-[10px] font-bold border border-[#2E6B4E]/20">
+                                    <span className="px-2 py-0.5 rounded bg-[#E8F3EC] text-[#2E6B4E] text-xs font-bold border border-[#2E6B4E]/20">
                                       ✓ Committed
                                     </span>
                                   )}
@@ -1799,20 +1799,20 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
               {activeChapter === 3 && selectedCentre && (
                 <div className="flex-1 flex flex-col min-h-0">
                   {/* Header */}
-                  <div className="p-3.5 border-b border-[#E3DDD0] flex items-start justify-between bg-[#EFECE4]/50 flex-shrink-0">
+                  <div className="p-3.5 border-b border-[#DCE3E7] flex items-start justify-between bg-[#ECF0F2]/50 flex-shrink-0">
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-1.5">
-                        <h2 data-testid="centre-story-heading" className="font-serif text-base font-bold text-[#181D24] truncate max-w-[200px]">
+                        <h2 data-testid="centre-story-heading" className="font-serif text-base font-bold text-[#1F3038] truncate max-w-[200px]">
                           {selectedCentre.name}
                         </h2>
                         <span
-                          className={`text-[9px] font-semibold px-1.5 py-0.2 rounded ${selectedCentre.status === 'flagged' ? 'bg-[#FCECEB] text-[#B42318]' : 'bg-[#E8F3EC] text-[#2E6B4E]'
+                          className={`text-xs font-semibold px-1.5 py-0.2 rounded ${selectedCentre.status === 'flagged' ? 'bg-[#FCECEB] text-[#B42318]' : 'bg-[#E8F3EC] text-[#2E6B4E]'
                             }`}
                         >
                           {selectedCentre.status === 'flagged' ? '142 Flags' : 'Verified'}
                         </span>
                       </div>
-                      <p className="text-[10px] text-[#646058]">
+                      <p className="text-xs text-[#5D6B72]">
                         {selectedCentre.district} · {selectedCentre.state}
                       </p>
                     </div>
@@ -1821,7 +1821,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                       <button
                         type="button"
                         onClick={() => setSelectedCentre(null)}
-                        className="px-2 py-1 rounded-lg text-xs font-medium text-[#646058] hover:text-[#181D24] hover:bg-[#EFECE4] transition-colors cursor-pointer"
+                        className="px-2 py-1 rounded-lg text-xs font-medium text-[#5D6B72] hover:text-[#1F3038] hover:bg-[#ECF0F2] transition-colors cursor-pointer"
                         title="Back to District View"
                       >
                         ← District
@@ -1829,7 +1829,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                       <button
                         type="button"
                         onClick={() => setIsInspectorCollapsed(true)}
-                        className="hidden lg:flex p-1 text-[#8C8479] hover:text-[#181D24] cursor-pointer"
+                        className="hidden lg:flex p-1 text-[#5D6B72] hover:text-[#1F3038] cursor-pointer"
                         title="Hide Inspector"
                       >
                         <ChevronRight size={15} />
@@ -1838,33 +1838,33 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                   </div>
 
                   {/* Field Officer & Ward Card */}
-                  <div className="p-3 bg-[#FCFBF8] border-b border-[#E3DDD0] text-xs space-y-1 flex-shrink-0">
+                  <div className="p-3 bg-[#FFFFFF] border-b border-[#DCE3E7] text-xs space-y-1 flex-shrink-0">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] text-[#8C8479] font-medium">FIELD SUPERVISOR</span>
-                      <span className="font-semibold text-[#181D24]">Meera Deshmukh (Sr. Lead)</span>
+                      <span className="text-xs text-[#5D6B72] font-medium">FIELD SUPERVISOR</span>
+                      <span className="font-semibold text-[#1F3038]">Meera Deshmukh (Sr. Lead)</span>
                     </div>
-                    <div className="flex items-center justify-between text-[10px] text-[#646058]">
+                    <div className="flex items-center justify-between text-xs text-[#5D6B72]">
                       <span>Location: Paud Road Hub</span>
                       <span className="text-[#2E6B4E] font-medium">GPS Geofence Verified ✓</span>
                     </div>
                   </div>
 
                   {/* 3 Centre Metrics */}
-                  <div className="p-3 border-b border-[#E3DDD0] grid grid-cols-3 gap-2 text-center bg-[#FCFBF8] flex-shrink-0">
-                    <div className="p-1.5 rounded-lg bg-[#EFECE4]/60">
-                      <span className="text-[8px] text-[#8C8479] uppercase block font-semibold">WOMEN</span>
-                      <span className="text-xs font-bold text-[#181D24] tabular-nums">
+                  <div className="p-3 border-b border-[#DCE3E7] grid grid-cols-3 gap-2 text-center bg-[#FFFFFF] flex-shrink-0">
+                    <div className="p-1.5 rounded-lg bg-[#ECF0F2]/60">
+                      <span className="text-xs text-[#5D6B72] block font-semibold">WOMEN</span>
+                      <span className="text-xs font-bold text-[#1F3038] tabular-nums">
                         {selectedCentre.beneficiaries.toLocaleString('en-IN')}
                       </span>
                     </div>
-                    <div className="p-1.5 rounded-lg bg-[#EFECE4]/60">
-                      <span className="text-[8px] text-[#8C8479] uppercase block font-semibold">COMPLETION</span>
-                      <span className="text-xs font-bold text-[#0B4A7D] tabular-nums">
+                    <div className="p-1.5 rounded-lg bg-[#ECF0F2]/60">
+                      <span className="text-xs text-[#5D6B72] block font-semibold">COMPLETION</span>
+                      <span className="text-xs font-bold text-[#0D7480] tabular-nums">
                         {selectedCentre.completionPct}%
                       </span>
                     </div>
-                    <div className="p-1.5 rounded-lg bg-[#EFECE4]/60">
-                      <span className="text-[8px] text-[#8C8479] uppercase block font-semibold">VERIFIED LIFT</span>
+                    <div className="p-1.5 rounded-lg bg-[#ECF0F2]/60">
+                      <span className="text-xs text-[#5D6B72] block font-semibold">VERIFIED LIFT</span>
                       <span className="text-xs font-bold text-[#2E6B4E] tabular-nums">
                         {selectedCentre.outcomeLift}
                       </span>
@@ -1873,9 +1873,9 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
 
                   {/* Sampled Beneficiary Roster (Strictly tailored to this Centre/Ward) */}
                   <div className="flex-1 overflow-y-auto p-3.5 space-y-2">
-                    <div className="flex items-center justify-between text-xs text-[#646058]">
-                      <span className="font-bold text-[#181D24]">Sampled Beneficiary Roster</span>
-                      <span className="text-[10px] text-[#0B4A7D] font-medium">DPDP Redacted</span>
+                    <div className="flex items-center justify-between text-xs text-[#5D6B72]">
+                      <span className="font-bold text-[#1F3038]">Sampled Beneficiary Roster</span>
+                      <span className="text-xs text-[#0D7480] font-medium">DPDP Redacted</span>
                     </div>
 
                     <div className="space-y-2">
@@ -1884,23 +1884,23 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                           key={ben.id}
                           data-testid={`beneficiary-card-${ben.id}`}
                           onClick={() => setSelectedBeneficiary(ben)}
-                          className="p-3 rounded-xl bg-[#EFECE4]/60 border border-[#E3DDD0] hover:border-[#0B4A7D] hover:bg-[#FCFBF8] transition-all cursor-pointer space-y-1.5 group"
+                          className="p-3 rounded-xl bg-[#ECF0F2]/60 border border-[#DCE3E7] hover:border-[#0D7480] hover:bg-[#FFFFFF] transition-all cursor-pointer space-y-1.5 group"
                         >
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-bold text-[#181D24] group-hover:text-[#0B4A7D] transition-colors">
+                            <span className="font-bold text-[#1F3038] group-hover:text-[#0D7480] transition-colors">
                               #{ben.token}
                             </span>
-                            <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#E8F3EC] text-[#2E6B4E] font-semibold">
+                            <span className="text-xs px-1.5 py-0.2 rounded bg-[#E8F3EC] text-[#2E6B4E] font-semibold">
                               KYC Verified ✓
                             </span>
                           </div>
 
-                          <p className="text-[11px] text-[#646058] line-clamp-1">
+                          <p className="text-xs text-[#5D6B72] line-clamp-1">
                             {ben.trade}
                           </p>
 
-                          <div className="flex items-center justify-between text-[10px] pt-1 border-t border-[#E3DDD0]/50">
-                            <span className="text-[#646058]">
+                          <div className="flex items-center justify-between text-xs pt-1 border-t border-[#DCE3E7]/50">
+                            <span className="text-[#5D6B72]">
                               ₹{ben.baselineIncome.toLocaleString('en-IN')} → ₹{ben.currentIncome.toLocaleString('en-IN')}/mo
                             </span>
                             <span className="font-bold text-[#2E6B4E] flex items-center gap-0.5">
@@ -1919,15 +1919,15 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
               {activeChapter === 4 && selectedBeneficiary && (
                 <div className="flex-1 flex flex-col min-h-0">
                   {/* Header */}
-                  <div className="p-3.5 border-b border-[#E3DDD0] flex items-start justify-between bg-[#EFECE4]/50 flex-shrink-0">
+                  <div className="p-3.5 border-b border-[#DCE3E7] flex items-start justify-between bg-[#ECF0F2]/50 flex-shrink-0">
                     <div className="space-y-0.5">
-                      <span className="text-[10px] uppercase font-bold text-[#0B4A7D] tracking-wider block">
+                      <span className="text-xs font-bold text-[#0D7480] block">
                         Individual Impact 360°
                       </span>
-                      <h2 data-testid="beneficiary-story-heading" className="font-serif text-base font-bold text-[#181D24]">
+                      <h2 data-testid="beneficiary-story-heading" className="font-serif text-base font-bold text-[#1F3038]">
                         Beneficiary #{selectedBeneficiary.token}
                       </h2>
-                      <p className="text-[10px] text-[#646058]">
+                      <p className="text-xs text-[#5D6B72]">
                         {selectedBeneficiary.centreName} · {selectedBeneficiary.district}
                       </p>
                     </div>
@@ -1936,7 +1936,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                       <button
                         type="button"
                         onClick={() => setSelectedBeneficiary(null)}
-                        className="px-2 py-1 rounded-lg text-xs font-medium text-[#646058] hover:text-[#181D24] hover:bg-[#EFECE4] transition-colors cursor-pointer"
+                        className="px-2 py-1 rounded-lg text-xs font-medium text-[#5D6B72] hover:text-[#1F3038] hover:bg-[#ECF0F2] transition-colors cursor-pointer"
                         title="Back to Centre View"
                       >
                         ← Centre
@@ -1944,7 +1944,7 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                       <button
                         type="button"
                         onClick={() => setIsInspectorCollapsed(true)}
-                        className="hidden lg:flex p-1 text-[#8C8479] hover:text-[#181D24] cursor-pointer"
+                        className="hidden lg:flex p-1 text-[#5D6B72] hover:text-[#1F3038] cursor-pointer"
                         title="Hide Inspector"
                       >
                         <ChevronRight size={15} />
@@ -1955,57 +1955,57 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                   {/* Scrollable Story Body */}
                   <div className="flex-1 overflow-y-auto p-3.5 space-y-3.5">
                     {/* Expandable DPDP Badge (No Partial Aadhaar Digits!) */}
-                    <div className="p-2.5 rounded-xl bg-[#EFECE4]/60 border border-[#E3DDD0] space-y-1">
+                    <div className="p-2.5 rounded-xl bg-[#ECF0F2]/60 border border-[#DCE3E7] space-y-1">
                       <button
                         type="button"
                         onClick={() => setDpdpExplanationExpanded(!dpdpExplanationExpanded)}
-                        className="w-full flex items-center justify-between text-[11px] font-semibold text-[#181D24] cursor-pointer"
+                        className="w-full flex items-center justify-between text-xs font-semibold text-[#1F3038] cursor-pointer"
                       >
-                        <span className="flex items-center gap-1 text-[#0B4A7D]">
+                        <span className="flex items-center gap-1 text-[#0D7480]">
                           <Lock size={12} />
                           <span>Privacy-Protected (DPDP Act)</span>
                         </span>
-                        <span className="text-[10px] text-[#8C8479]">
+                        <span className="text-xs text-[#5D6B72]">
                           {dpdpExplanationExpanded ? '▲ Hide' : '▼ Details'}
                         </span>
                       </button>
 
                       {dpdpExplanationExpanded && (
-                        <p className="text-[10px] text-[#646058] pt-1 leading-relaxed border-t border-[#E3DDD0]/60">
+                        <p className="text-xs text-[#5D6B72] pt-1 leading-relaxed border-t border-[#DCE3E7]/60">
                           Under Section 8(5) of the Digital Personal Data Protection Act, 2023, direct personally identifiable information (PII) including Aadhaar numbers is tokenized with reasonable security safeguards. All records shown are verified through concurrent cryptographic hash and consent log #{selectedBeneficiary.auditRef}.
                         </p>
                       )}
                     </div>
 
                     {/* Before → After Impact Card */}
-                    <div className="p-3.5 rounded-xl bg-[#FCFBF8] border border-[#E3DDD0] shadow-2xs space-y-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C8479] block">
+                    <div className="p-3.5 rounded-xl bg-[#FFFFFF] border border-[#DCE3E7] shadow-2xs space-y-2">
+                      <span className="text-xs font-bold text-[#5D6B72] block">
                         Income Lift Verified Trajectory
                       </span>
 
                       <div className="flex items-center justify-between gap-2 pt-0.5">
                         <div className="space-y-0.5">
-                          <span className="text-[10px] text-[#8C8479] block">BASELINE (M0)</span>
-                          <span className="text-sm font-bold text-[#181D24] tabular-nums">
+                          <span className="text-xs text-[#5D6B72] block">BASELINE (M0)</span>
+                          <span className="text-sm font-bold text-[#1F3038] tabular-nums">
                             ₹{selectedBeneficiary.baselineIncome.toLocaleString('en-IN')}/mo
                           </span>
                         </div>
 
-                        <ArrowRight size={16} className="text-[#A8A29E]" />
+                        <ArrowRight size={16} className="text-[#8A979D]" />
 
                         <div className="space-y-0.5 text-right">
-                          <span className="text-[10px] text-[#8C8479] block">ENDLINE (M6)</span>
+                          <span className="text-xs text-[#5D6B72] block">ENDLINE (M6)</span>
                           <span className="text-sm font-bold text-[#2E6B4E] tabular-nums">
                             ₹{selectedBeneficiary.currentIncome.toLocaleString('en-IN')}/mo
                           </span>
                         </div>
                       </div>
 
-                      <div className="pt-2 border-t border-[#E3DDD0] flex items-center justify-between text-xs">
+                      <div className="pt-2 border-t border-[#DCE3E7] flex items-center justify-between text-xs">
                         <span className="font-semibold text-[#2E6B4E]">
                           +₹{(selectedBeneficiary.currentIncome - selectedBeneficiary.baselineIncome).toLocaleString('en-IN')}/mo (+{selectedBeneficiary.liftPct}%)
                         </span>
-                        <span className="text-[10px] text-[#0B4A7D] flex items-center gap-1 font-medium">
+                        <span className="text-xs text-[#0D7480] flex items-center gap-1 font-medium">
                           <QrCode size={12} />
                           <span>UPI Merchant QR Active</span>
                         </span>
@@ -2013,39 +2013,39 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                     </div>
 
                     {/* 3-Row Percentile Comparison */}
-                    <div className="p-3 rounded-xl bg-[#EFECE4]/60 border border-[#E3DDD0] space-y-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C8479] block">
+                    <div className="p-3 rounded-xl bg-[#ECF0F2]/60 border border-[#DCE3E7] space-y-2">
+                      <span className="text-xs font-bold text-[#5D6B72] block">
                         Comparative Percentiles
                       </span>
 
                       <div className="space-y-2 text-xs">
                         <div>
-                          <div className="flex justify-between text-[10px] mb-0.5">
-                            <span className="text-[#646058]">Within Centre Cohort:</span>
-                            <span className="font-bold text-[#0B4A7D] font-mono">{selectedBeneficiary.percentiles.withinCentre}th</span>
+                          <div className="flex justify-between text-xs mb-0.5">
+                            <span className="text-[#5D6B72]">Within Centre Cohort:</span>
+                            <span className="font-bold text-[#0D7480] font-mono">{selectedBeneficiary.percentiles.withinCentre}th</span>
                           </div>
-                          <div className="w-full h-1.5 bg-[#E3DDD0] rounded-full overflow-hidden">
-                            <div className="h-full bg-[#0B4A7D] rounded-full" style={{ width: `${selectedBeneficiary.percentiles.withinCentre}%` }} />
+                          <div className="w-full h-1.5 bg-[#DCE3E7] rounded-full overflow-hidden">
+                            <div className="h-full bg-[#0D7480] rounded-full" style={{ width: `${selectedBeneficiary.percentiles.withinCentre}%` }} />
                           </div>
                         </div>
 
                         <div>
-                          <div className="flex justify-between text-[10px] mb-0.5">
-                            <span className="text-[#646058]">Within District ({selectedBeneficiary.district}):</span>
+                          <div className="flex justify-between text-xs mb-0.5">
+                            <span className="text-[#5D6B72]">Within District ({selectedBeneficiary.district}):</span>
                             <span className="font-bold text-[#2E6B4E] font-mono">{selectedBeneficiary.percentiles.withinDistrict}th</span>
                           </div>
-                          <div className="w-full h-1.5 bg-[#E3DDD0] rounded-full overflow-hidden">
+                          <div className="w-full h-1.5 bg-[#DCE3E7] rounded-full overflow-hidden">
                             <div className="h-full bg-[#2E6B4E] rounded-full" style={{ width: `${selectedBeneficiary.percentiles.withinDistrict}%` }} />
                           </div>
                         </div>
 
                         <div>
-                          <div className="flex justify-between text-[10px] mb-0.5">
-                            <span className="text-[#646058]">Bajaj Portfolio (42,850 Total):</span>
-                            <span className="font-bold text-[#181D24] font-mono">{selectedBeneficiary.percentiles.withinPortfolio}th</span>
+                          <div className="flex justify-between text-xs mb-0.5">
+                            <span className="text-[#5D6B72]">Bajaj Portfolio (42,850 Total):</span>
+                            <span className="font-bold text-[#1F3038] font-mono">{selectedBeneficiary.percentiles.withinPortfolio}th</span>
                           </div>
-                          <div className="w-full h-1.5 bg-[#E3DDD0] rounded-full overflow-hidden">
-                            <div className="h-full bg-[#181D24] rounded-full" style={{ width: `${selectedBeneficiary.percentiles.withinPortfolio}%` }} />
+                          <div className="w-full h-1.5 bg-[#DCE3E7] rounded-full overflow-hidden">
+                            <div className="h-full bg-[#1F3038] rounded-full" style={{ width: `${selectedBeneficiary.percentiles.withinPortfolio}%` }} />
                           </div>
                         </div>
                       </div>
@@ -2053,20 +2053,20 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
 
                     {/* 4-Step Verified Milestones */}
                     <div className="space-y-1.5">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C8479] block">
+                      <span className="text-xs font-bold text-[#5D6B72] block">
                         Verified Milestones
                       </span>
                       <div className="space-y-1">
                         {selectedBeneficiary.milestones.map((m, i) => (
                           <div
                             key={i}
-                            className="p-2 rounded-lg bg-[#FCFBF8] border border-[#E3DDD0] text-xs flex items-center justify-between"
+                            className="p-2 rounded-lg bg-[#FFFFFF] border border-[#DCE3E7] text-xs flex items-center justify-between"
                           >
-                            <span className="text-[#181D24] flex items-center gap-1.5 text-[11px] font-medium">
+                            <span className="text-[#1F3038] flex items-center gap-1.5 text-xs font-medium">
                               <CheckCircle2 size={12} className={m.completed ? 'text-[#2E6B4E]' : 'text-[#B42318]'} />
                               <span>{m.name}</span>
                             </span>
-                            <span className="text-[10px] text-[#8C8479] font-mono">{m.date}</span>
+                            <span className="text-xs text-[#5D6B72] font-mono">{m.date}</span>
                           </div>
                         ))}
                       </div>
@@ -2074,11 +2074,11 @@ export const GeographicComparison: React.FC<GeographicComparisonProps> = ({ onNa
                   </div>
 
                   {/* Footer Back Button */}
-                  <div className="p-3 border-t border-[#E3DDD0] bg-[#FCFBF8] flex-shrink-0">
+                  <div className="p-3 border-t border-[#DCE3E7] bg-[#FFFFFF] flex-shrink-0">
                     <button
                       type="button"
                       onClick={() => setSelectedBeneficiary(null)}
-                      className="w-full py-2 rounded-xl bg-[#0B4A7D] text-white text-xs font-semibold hover:bg-[#083A63] transition-all cursor-pointer shadow-2xs active:scale-[0.98]"
+                      className="w-full py-2 rounded-xl bg-[#0D7480] text-white text-xs font-semibold hover:bg-[#0A5E68] transition-all cursor-pointer shadow-2xs active:scale-[0.98]"
                     >
                       ← Back to {selectedBeneficiary.centreName}
                     </button>

@@ -54,7 +54,7 @@ export const StatusValue: React.FC<{
 }> = ({ measure, result, baseline }) => {
   const status = getMeasureStatus(measure, result, baseline);
   if (result.status !== 'ok') {
-    return <span className="text-[#646058]">{formatValue(result, 'pct')}</span>;
+    return <span className="text-[#5D6B72]">{formatValue(result, 'pct')}</span>;
   }
   return (
     <span className={`${getStatusBadgeClass(status.tone)} whitespace-nowrap`} title={countOf(result)}>

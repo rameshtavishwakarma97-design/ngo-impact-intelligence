@@ -39,7 +39,7 @@ const TRADE_SLICES: Slice[] = TRADES.map((trade) => ({ label: trade, matches: (w
 const MICRO_ANSWERS: Slice[] = [
   { label: 'Business active', matches: (w) => w.m0.businessActive },
   { label: 'Bank account', matches: (w) => w.m0.hasBankAccount },
-  { label: 'Uses UPI', matches: (w) => w.m0.usesUpi },
+  { label: 'Reported UPI use', matches: (w) => w.m0.usesUpi },
   { label: 'Smartphone', matches: (w) => w.hasSmartphone },
 ];
 
@@ -80,7 +80,7 @@ export const BaselineProfile: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <section aria-label="Intake filters" className="bg-[#FCFBF8] border border-[#E5DFD3] rounded-2xl px-4 py-3 shadow-2xs">
+      <section aria-label="Intake filters" className="bg-[#FFFFFF] border border-[#DCE3E7] rounded-2xl px-4 py-3 shadow-2xs">
         <SharedFilters programme={data.programme} />
       </section>
       <OutcomeScreen title="Intake baseline" data={data}>
@@ -93,7 +93,7 @@ export const BaselineProfile: React.FC = () => {
             ...answers.map((a) => ({ label: a.label, value: formatValue(getShareOfWomen(scoped, a.matches), 'pct') })),
           ]}
         />
-        <section className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+        <section className={`grid grid-cols-1 ${isMicro ? 'lg:grid-cols-3' : ''} gap-5 items-start`}>
           <Distribution title="Age" heading="Age band" slices={AGE_SLICES} women={scoped} />
           {isMicro && (
             <>

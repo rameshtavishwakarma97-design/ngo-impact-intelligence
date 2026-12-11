@@ -229,17 +229,17 @@ export const PulsePage: React.FC = () => {
   if (isLoadingWomen || !women || !areaModel) {
     return (
       <div className="w-full space-y-2.5" aria-busy="true" aria-label="Loading Pulse">
-        <div className="h-8 w-full rounded-lg bg-[#EFECE3] animate-pulse" />
-        <div className="border-y border-[#E5DFD3] grid grid-cols-2 lg:grid-cols-6 gap-3 py-3">
+        <div className="h-8 w-full rounded-lg bg-[#ECF0F2] animate-pulse" />
+        <div className="border-y border-[#DCE3E7] grid grid-cols-2 lg:grid-cols-6 gap-3 py-3">
           {Array.from({ length: 6 }).map((_, idx) => (
             <div key={idx} className="space-y-1.5">
-              <div className="h-3 w-20 rounded bg-[#EFECE3] animate-pulse" />
-              <div className="h-5 w-24 rounded bg-[#EFECE3] animate-pulse" />
-              <div className="h-3 w-20 rounded bg-[#EFECE3] animate-pulse" />
+              <div className="h-3 w-20 rounded bg-[#ECF0F2] animate-pulse" />
+              <div className="h-5 w-24 rounded bg-[#ECF0F2] animate-pulse" />
+              <div className="h-3 w-20 rounded bg-[#ECF0F2] animate-pulse" />
             </div>
           ))}
         </div>
-        <div className="h-[480px] w-full rounded-xl border border-[#E5DFD3] bg-[#FCFBF8] animate-pulse" />
+        <div className="h-[480px] w-full rounded-xl border border-[#DCE3E7] bg-[#FFFFFF] animate-pulse" />
       </div>
     );
   }
@@ -272,7 +272,7 @@ export const PulsePage: React.FC = () => {
       type="button"
       data-testid="map-card-reopen"
       onClick={() => setCardOpen(true)}
-      className="px-3 py-1.5 rounded-lg border border-[#D5CEC0] bg-[#FCFBF8]/96 shadow-md text-xs font-medium text-[#181D24] hover:border-[#0B4A7D] hover:text-[#0B4A7D] inline-flex items-center gap-1.5 cursor-pointer"
+      className="px-3 py-1.5 rounded-lg border border-[#C3CDD2] bg-[#FFFFFF]/96 shadow-md text-xs font-medium text-[#1F3038] hover:border-[#0B4A7D] hover:text-[#0B4A7D] inline-flex items-center gap-1.5 cursor-pointer"
     >
       <PanelRightOpen size={13} aria-hidden="true" />
       <span>{resolvedPlace.label}</span>
@@ -280,7 +280,7 @@ export const PulsePage: React.FC = () => {
   );
 
   return (
-    <div className="w-full space-y-1.5 pb-5 text-[#1C1917]">
+    <div className="w-full space-y-1.5 pb-5 text-[#1F3038]">
       <PulseFilterBar />
 
       <PulseHeadlineStrip
@@ -304,7 +304,7 @@ export const PulsePage: React.FC = () => {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <PulseBreadcrumb />
           <div data-testid="open-in" className="flex items-center gap-2 text-xs">
-            <span className="text-[#646058]">Open in</span>
+            <span className="text-[#5D6B72]">Open in</span>
             {(
               [
                 ['income', 'Programmes'],
@@ -316,7 +316,7 @@ export const PulsePage: React.FC = () => {
                 key={screen}
                 type="button"
                 onClick={() => openScreen(screen)}
-                className="font-medium text-[#0B4A7D] hover:underline cursor-pointer rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
+                className="font-medium text-[#0B4A7D] hover:underline cursor-pointer rounded focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
               >
                 {label}
               </button>
@@ -328,7 +328,7 @@ export const PulsePage: React.FC = () => {
           role="tablist"
           aria-label="Pulse views"
           data-testid="pulse-view-switch"
-          className="inline-flex items-center rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] p-0.5 text-xs"
+          className="inline-flex items-center rounded-lg border border-[#DCE3E7] bg-[#FFFFFF] p-0.5 text-xs"
         >
           <button
             type="button"
@@ -339,7 +339,7 @@ export const PulsePage: React.FC = () => {
             className={`px-2.5 py-1 rounded-md font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
               view === 'map'
                 ? 'bg-[#0B4A7D] text-white'
-                : 'text-[#48443D] hover:text-[#181D24]'
+                : 'text-[#3A4A52] hover:text-[#1F3038]'
             }`}
           >
             <MapIcon size={13} aria-hidden="true" />
@@ -355,7 +355,7 @@ export const PulsePage: React.FC = () => {
             className={`order-first lg:order-none px-2.5 py-1 rounded-md font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
               view === 'table'
                 ? 'bg-[#0B4A7D] text-white'
-                : 'text-[#48443D] hover:text-[#181D24]'
+                : 'text-[#3A4A52] hover:text-[#1F3038]'
             }`}
           >
             <Table2 size={13} aria-hidden="true" />
@@ -371,20 +371,20 @@ export const PulsePage: React.FC = () => {
             className={`px-2.5 py-1 rounded-md font-medium inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
               view === 'attention'
                 ? 'bg-[#0B4A7D] text-white'
-                : 'text-[#48443D] hover:text-[#181D24]'
+                : 'text-[#3A4A52] hover:text-[#1F3038]'
             }`}
           >
             <AlertTriangle size={13} aria-hidden="true" />
             <span>Needs attention</span>
             <span
-              className={`px-1.5 py-0.2 rounded text-[11px] font-semibold tabular-nums ${
+              className={`px-1.5 py-0.2 rounded text-xs font-semibold tabular-nums ${
                 view === 'attention'
                   ? 'bg-white/20 text-white'
                   : flagStatus === 'red'
                   ? 'bg-[var(--risk-crimson-tint)] text-[var(--risk-crimson)]'
                   : flagStatus === 'amber'
                   ? 'bg-[var(--caution-ochre-tint)] text-[var(--caution-ochre)]'
-                  : 'bg-[#EFECE3] text-[#48443D]'
+                  : 'bg-[#ECF0F2] text-[#3A4A52]'
               }`}
             >
               {flagCount > 0 && view !== 'attention' ? `${flagSymbol} ` : ''}

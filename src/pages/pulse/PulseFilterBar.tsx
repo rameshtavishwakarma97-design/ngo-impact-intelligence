@@ -132,31 +132,30 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
         {/* Left: Primary Filters + More filters popover */}
         <div className="flex flex-wrap items-center gap-1.5">
           {/* Programme */}
-          <div className="relative">
-            <label htmlFor="pulse-programme-select" className="sr-only">
+          <div className="relative flex items-center gap-1.5">
+            <label htmlFor="pulse-programme-select" className="text-xs font-medium text-[#5D6B72]">
               Programme
             </label>
             <select
               id="pulse-programme-select"
-              aria-label="Programme"
               value={shownProgramme ?? filters.programme}
               onChange={(e) =>
                 updateFilters({ programme: e.target.value as 'all' | ProgrammeId })
               }
-              className={`appearance-none min-h-[32px] pl-2.5 pr-7 py-1 rounded-lg border text-xs font-medium cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D] ${
+              className={`appearance-none min-h-[32px] pl-2.5 pr-7 py-1 rounded-lg border text-xs font-medium cursor-pointer transition-colors  focus-visible:ring-2 focus-visible:ring-[#0B4A7D] ${
                 filters.programme !== 'all'
                   ? 'bg-[#E7F0F7] border-[#0B4A7D]/40 text-[#0B4A7D]'
-                  : 'bg-[#FCFBF8] border-[#E5DFD3] text-[#1C1917] hover:border-[#D5CEC0]'
+                  : 'bg-transparent border-[#C3CDD2] text-[#1F3038] hover:border-[#0B4A7D]'
               }`}
             >
-              {!shownProgramme && <option value="all">Programme: All</option>}
+              {!shownProgramme && <option value="all">All</option>}
               <option value="micro-skilling">Micro-skilling</option>
               <option value="literacy">Literacy</option>
             </select>
             <ChevronDown
               size={13}
               aria-hidden="true"
-              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#646058]"
+              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5D6B72]"
             />
           </div>
 
@@ -174,20 +173,20 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
               className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
                 filters.partnerIds.length > 0
                   ? 'bg-[#E7F0F7] border-[#0B4A7D]/40 text-[#0B4A7D]'
-                  : 'bg-[#FCFBF8] border-[#E5DFD3] text-[#1C1917] hover:border-[#D5CEC0]'
+                  : 'bg-transparent border-[#C3CDD2] text-[#1F3038] hover:border-[#0B4A7D]'
               }`}
             >
               <span>{partnerButtonLabel}</span>
-              <ChevronDown size={13} aria-hidden="true" className="text-[#646058]" />
+              <ChevronDown size={13} aria-hidden="true" className="text-[#5D6B72]" />
             </button>
 
             {partnerOpen && (
               <div
                 role="dialog"
                 aria-label="Partner filter"
-                className="absolute left-0 top-full mt-1.5 w-60 rounded-xl bg-[#FCFBF8] border border-[#D5CEC0] shadow-lg p-2 z-30 space-y-1"
+                className="absolute left-0 top-full mt-1.5 w-60 rounded-xl bg-[#FFFFFF] border border-[#C3CDD2] shadow-lg p-2 z-30 space-y-1"
               >
-                <div className="flex items-center justify-between px-2 py-1 border-b border-[#E5DFD3] text-[11px] font-semibold text-[#646058]">
+                <div className="flex items-center justify-between px-2 py-1 border-b border-[#DCE3E7] text-xs font-semibold text-[#5D6B72]">
                   <span>Partners</span>
                   {filters.partnerIds.length > 0 && (
                     <button
@@ -204,18 +203,18 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
                   return (
                     <label
                       key={p.id}
-                      className="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-[#F7F4ED] text-xs text-[#1C1917] cursor-pointer select-none"
+                      className="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-[#F7F9FA] text-xs text-[#1F3038] cursor-pointer select-none"
                     >
                       <span className="flex items-center gap-2">
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => togglePartner(p.id as PartnerId)}
-                          className="rounded border-[#D5CEC0] text-[#0B4A7D] focus:ring-[#0B4A7D] cursor-pointer"
+                          className="rounded border-[#C3CDD2] text-[#0B4A7D] focus:ring-[#0B4A7D] cursor-pointer"
                         />
                         <span>{p.displayName}</span>
                       </span>
-                      <span className="text-[10px] text-[#646058]">
+                      <span className="text-xs text-[#5D6B72]">
                         {p.programme === 'micro-skilling' ? 'Micro' : 'Literacy'}
                       </span>
                     </label>
@@ -239,20 +238,20 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
               className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
                 filters.cohorts.length > 0
                   ? 'bg-[#E7F0F7] border-[#0B4A7D]/40 text-[#0B4A7D]'
-                  : 'bg-[#FCFBF8] border-[#E5DFD3] text-[#1C1917] hover:border-[#D5CEC0]'
+                  : 'bg-transparent border-[#C3CDD2] text-[#1F3038] hover:border-[#0B4A7D]'
               }`}
             >
               <span>{cohortButtonLabel}</span>
-              <ChevronDown size={13} aria-hidden="true" className="text-[#646058]" />
+              <ChevronDown size={13} aria-hidden="true" className="text-[#5D6B72]" />
             </button>
 
             {cohortOpen && (
               <div
                 role="dialog"
                 aria-label="Cohort filter"
-                className="absolute left-0 top-full mt-1.5 w-64 rounded-xl bg-[#FCFBF8] border border-[#D5CEC0] shadow-lg p-2 z-30 space-y-1"
+                className="absolute left-0 top-full mt-1.5 w-64 rounded-xl bg-[#FFFFFF] border border-[#C3CDD2] shadow-lg p-2 z-30 space-y-1"
               >
-                <div className="flex items-center justify-between px-2 py-1 border-b border-[#E5DFD3] text-[11px] font-semibold text-[#646058]">
+                <div className="flex items-center justify-between px-2 py-1 border-b border-[#DCE3E7] text-xs font-semibold text-[#5D6B72]">
                   <span>Cohorts</span>
                   {filters.cohorts.length > 0 && (
                     <button
@@ -269,17 +268,17 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
                   return (
                     <label
                       key={c.cohort}
-                      className="flex items-start gap-2 px-2 py-1.5 rounded-lg hover:bg-[#F7F4ED] text-xs text-[#1C1917] cursor-pointer select-none"
+                      className="flex items-start gap-2 px-2 py-1.5 rounded-lg hover:bg-[#F7F9FA] text-xs text-[#1F3038] cursor-pointer select-none"
                     >
                       <input
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleCohort(c.cohort)}
-                        className="mt-0.5 rounded border-[#D5CEC0] text-[#0B4A7D] focus:ring-[#0B4A7D] cursor-pointer"
+                        className="mt-0.5 rounded border-[#C3CDD2] text-[#0B4A7D] focus:ring-[#0B4A7D] cursor-pointer"
                       />
                       <div>
                         <div className="font-medium">Cohort {c.cohort} · {c.enrolledWindow}</div>
-                        <div className="text-[10px] text-[#646058]">{c.stateOnAsOf}</div>
+                        <div className="text-xs text-[#5D6B72]">{c.stateOnAsOf}</div>
                       </div>
                     </label>
                   );
@@ -302,31 +301,31 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
               className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
                 moreActiveCount > 0
                   ? 'bg-[#E7F0F7] border-[#0B4A7D]/40 text-[#0B4A7D]'
-                  : 'bg-[#FCFBF8] border-[#E5DFD3] text-[#1C1917] hover:border-[#D5CEC0]'
+                  : 'bg-transparent border-[#C3CDD2] text-[#1F3038] hover:border-[#0B4A7D]'
               }`}
             >
               <Filter size={12} aria-hidden="true" />
               <span>More filters</span>
               {moreActiveCount > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-[#0B4A7D] text-white text-[10px] tabular-nums">
+                <span className="px-1.5 py-0.2 rounded-full bg-[#0B4A7D] text-white text-xs tabular-nums">
                   {moreActiveCount}
                 </span>
               )}
-              <ChevronDown size={13} aria-hidden="true" className="text-[#646058]" />
+              <ChevronDown size={13} aria-hidden="true" className="text-[#5D6B72]" />
             </button>
 
             {moreOpen && (
               <div
                 role="dialog"
                 aria-label="More filters"
-                className="absolute left-0 sm:left-auto top-full mt-1.5 w-72 rounded-xl bg-[#FCFBF8] border border-[#D5CEC0] shadow-lg p-3 z-30 space-y-3"
+                className="absolute left-0 sm:left-auto top-full mt-1.5 w-72 rounded-xl bg-[#FFFFFF] border border-[#C3CDD2] shadow-lg p-3 z-30 space-y-3"
               >
                 {/* Trade */}
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#48443D]">
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#3A4A52]">
                     <label htmlFor="pulse-trade-select">Trade</label>
                     {(shownProgramme ?? filters.programme) === 'literacy' && (
-                      <span className="text-[10px] font-normal text-[#646058]">
+                      <span className="text-xs font-normal text-[#5D6B72]">
                         Micro-skilling only
                       </span>
                     )}
@@ -339,7 +338,7 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
                     onChange={(e) =>
                       updateFilters({ trade: (e.target.value || null) as Trade | null })
                     }
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#E5DFD3] bg-[#F7F4ED] text-xs text-[#1C1917] disabled:opacity-50"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#DCE3E7] bg-[#F7F9FA] text-xs text-[#1F3038] disabled:opacity-50"
                   >
                     <option value="">All trades</option>
                     {TRADES.map((t) => (
@@ -354,7 +353,7 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
                 <div className="space-y-1">
                   <label
                     htmlFor="pulse-income-select"
-                    className="block text-[11px] font-semibold text-[#48443D]"
+                    className="block text-xs font-semibold text-[#3A4A52]"
                   >
                     Starting income
                   </label>
@@ -367,7 +366,7 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
                         incomeBand: (e.target.value || null) as IncomeBandFilter | null,
                       })
                     }
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#E5DFD3] bg-[#F7F4ED] text-xs text-[#1C1917]"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#DCE3E7] bg-[#F7F9FA] text-xs text-[#1F3038]"
                   >
                     <option value="">All incomes</option>
                     <option value="below_4000">Below ₹4,000</option>
@@ -380,7 +379,7 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
                 <div className="space-y-1">
                   <label
                     htmlFor="pulse-age-select"
-                    className="block text-[11px] font-semibold text-[#48443D]"
+                    className="block text-xs font-semibold text-[#3A4A52]"
                   >
                     Age band
                   </label>
@@ -391,7 +390,7 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
                     onChange={(e) =>
                       updateFilters({ ageBand: (e.target.value || null) as AgeBand | null })
                     }
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#E5DFD3] bg-[#F7F4ED] text-xs text-[#1C1917]"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#DCE3E7] bg-[#F7F9FA] text-xs text-[#1F3038]"
                   >
                     <option value="">All ages</option>
                     <option value="18-25">18–25</option>
@@ -405,7 +404,7 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
                 <div className="space-y-1">
                   <label
                     htmlFor="pulse-smartphone-select"
-                    className="block text-[11px] font-semibold text-[#48443D]"
+                    className="block text-xs font-semibold text-[#3A4A52]"
                   >
                     Smartphone
                   </label>
@@ -425,7 +424,7 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
                           e.target.value === '' ? null : e.target.value === 'yes',
                       })
                     }
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#E5DFD3] bg-[#F7F4ED] text-xs text-[#1C1917]"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-[#DCE3E7] bg-[#F7F9FA] text-xs text-[#1F3038]"
                   >
                     <option value="">All</option>
                     <option value="yes">Yes</option>
@@ -443,7 +442,7 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
             <Search
               size={13}
               aria-hidden="true"
-              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#646058]"
+              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[#5D6B72]"
             />
             <input
               type="text"
@@ -468,14 +467,14 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
                   handleSelectSearch(searchMatches[activeIdx]);
                 }
               }}
-              className="w-full min-h-[32px] pl-8 pr-7 py-1 rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] text-xs text-[#1C1917] placeholder-[#646058] focus:outline-none focus:border-[#0B4A7D]"
+              className="w-full min-h-[32px] pl-8 pr-7 py-1 rounded-lg border border-[#DCE3E7] bg-[#FFFFFF] text-xs text-[#1F3038] placeholder-[#5D6B72] focus:border-[#0B4A7D]"
             />
             {placeQuery && (
               <button
                 type="button"
                 aria-label="Clear place search"
                 onClick={() => setPlaceQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#646058] hover:text-[#1C1917] cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#5D6B72] hover:text-[#1F3038] cursor-pointer"
               >
                 <X size={12} aria-hidden="true" />
               </button>
@@ -485,10 +484,10 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
               <div
                 role="listbox"
                 aria-label="Place search results"
-                className="absolute left-0 right-0 top-full mt-1 rounded-xl bg-[#FCFBF8] border border-[#D5CEC0] shadow-lg p-1.5 z-30 max-h-64 overflow-y-auto"
+                className="absolute left-0 right-0 top-full mt-1 rounded-xl bg-[#FFFFFF] border border-[#C3CDD2] shadow-lg p-1.5 z-30 max-h-64 overflow-y-auto"
               >
                 {searchMatches.length === 0 ? (
-                  <div className="px-2.5 py-2 text-xs text-[#646058]">No place match</div>
+                  <div className="px-2.5 py-2 text-xs text-[#5D6B72]">No place match</div>
                 ) : (
                   searchMatches.map((m, idx) => (
                     <button
@@ -498,11 +497,11 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
                       aria-selected={idx === activeIdx}
                       onClick={() => handleSelectSearch(m)}
                       className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between gap-2 cursor-pointer ${
-                        idx === activeIdx ? 'bg-[#E7F0F7] text-[#0B4A7D]' : 'text-[#1C1917] hover:bg-[#F7F4ED]'
+                        idx === activeIdx ? 'bg-[#E7F0F7] text-[#0B4A7D]' : 'text-[#1F3038] hover:bg-[#F7F9FA]'
                       }`}
                     >
                       <span className="font-medium truncate">{m.label}</span>
-                      <span className="text-[10px] text-[#646058] flex-shrink-0">{m.meta}</span>
+                      <span className="text-xs text-[#5D6B72] flex-shrink-0">{m.meta}</span>
                     </button>
                   ))
                 )}
@@ -517,8 +516,8 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
             aria-label="Reset filters"
             className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors flex-shrink-0 ${
               hasActiveFilters
-                ? 'bg-[#FCFBF8] border-[#D5CEC0] text-[#1C1917] hover:border-[#0B4A7D] hover:text-[#0B4A7D] cursor-pointer'
-                : 'bg-[#F7F4ED] border-[#E5DFD3] text-[#646058]/60 cursor-not-allowed'
+                ? 'bg-transparent border-[#C3CDD2] text-[#1F3038] hover:border-[#0B4A7D] hover:text-[#0B4A7D] cursor-pointer'
+                : 'bg-transparent border-[#DCE3E7] text-[#5D6B72]/60 cursor-not-allowed'
             }`}
           >
             <RotateCcw size={12} aria-hidden="true" />
@@ -529,7 +528,7 @@ export const PulseFilterBar: React.FC<PulseFilterBarProps> = ({ shownProgramme }
 
       {/* Active sub-filter chips when present */}
       {hasActiveFilters && (
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
           {!shownProgramme && filters.programme !== 'all' && (
             <button
               type="button"

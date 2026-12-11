@@ -424,9 +424,9 @@ export const PulseMap: React.FC<PulseMapProps> = ({
                     ['linear'],
                     ['coalesce', ['get', 'render_height'], 10],
                     0,
-                    '#D9E7F3',
+                    '#D3E8EA',
                     25,
-                    '#6CA0CD',
+                    '#4E9AA2',
                     70,
                     '#0B4A7D',
                   ],
@@ -457,7 +457,7 @@ export const PulseMap: React.FC<PulseMapProps> = ({
               type: 'line',
               source: 'pulse-parent-outline',
               paint: {
-                'line-color': '#646058',
+                'line-color': '#5D6B72',
                 'line-width': 1.4,
                 'line-dasharray': [3, 2],
                 'line-opacity': 0.75,
@@ -546,7 +546,7 @@ export const PulseMap: React.FC<PulseMapProps> = ({
             },
             paint: {
               'text-color': ['get', 'textColor'],
-              'text-halo-color': '#FCFBF8',
+              'text-halo-color': '#FFFFFF',
               'text-halo-width': 1.8,
             },
           });
@@ -606,7 +606,7 @@ export const PulseMap: React.FC<PulseMapProps> = ({
             },
             paint: {
               'text-color': ['get', 'textColor'],
-              'text-halo-color': '#FCFBF8',
+              'text-halo-color': '#FFFFFF',
               'text-halo-width': 1.8,
             },
           });
@@ -802,10 +802,10 @@ export const PulseMap: React.FC<PulseMapProps> = ({
   return (
     <div
       data-testid="pulse-map-panel"
-      className="border border-[#E5DFD3] rounded-xl bg-[#FCFBF8] overflow-hidden flex flex-col w-full"
+      className="border border-[#DCE3E7] rounded-xl bg-[#FFFFFF] overflow-hidden flex flex-col w-full"
     >
       {/* Top Toolbar: Measure selector + Shared programme switch + Centre-only 3D toggle */}
-      <div className="px-3 py-2 border-b border-[#E5DFD3] bg-[#F7F4ED] flex flex-wrap items-center justify-between gap-2">
+      <div className="px-3 py-2 border-b border-[#DCE3E7] bg-[#F7F9FA] flex flex-wrap items-center justify-between gap-2">
         <div
           role="radiogroup"
           aria-label="Map measure"
@@ -821,10 +821,10 @@ export const PulseMap: React.FC<PulseMapProps> = ({
                 aria-checked={active}
                 data-testid={`measure-${opt.id}`}
                 onClick={() => onMeasureChange(opt.id)}
-                className={`px-2.5 py-1 rounded-md text-[11px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#0B4A7D] text-white'
-                    : 'bg-[#FCFBF8] border border-[#E5DFD3] text-[#48443D] hover:border-[#0B4A7D] hover:text-[#0B4A7D]'
+                    : 'bg-[#FFFFFF] border border-[#DCE3E7] text-[#3A4A52] hover:border-[#0B4A7D] hover:text-[#0B4A7D]'
                 }`}
               >
                 {opt.label}
@@ -838,7 +838,7 @@ export const PulseMap: React.FC<PulseMapProps> = ({
             <div
               role="group"
               aria-label="Programme"
-              className="inline-flex items-center rounded-md border border-[#E5DFD3] bg-[#FCFBF8] p-0.5 text-[11px]"
+              className="inline-flex items-center rounded-md border border-[#DCE3E7] bg-[#FFFFFF] p-0.5 text-xs"
             >
               <button
                 type="button"
@@ -847,7 +847,7 @@ export const PulseMap: React.FC<PulseMapProps> = ({
                 className={`px-2 py-0.5 rounded font-medium cursor-pointer transition-colors ${
                   activeProgramme === 'micro-skilling'
                     ? 'bg-[#0B4A7D] text-white'
-                    : 'text-[#48443D] hover:text-[#181D24]'
+                    : 'text-[#3A4A52] hover:text-[#1F3038]'
                 }`}
               >
                 Micro-skilling
@@ -859,7 +859,7 @@ export const PulseMap: React.FC<PulseMapProps> = ({
                 className={`px-2 py-0.5 rounded font-medium cursor-pointer transition-colors ${
                   activeProgramme === 'literacy'
                     ? 'bg-[#0B4A7D] text-white'
-                    : 'text-[#48443D] hover:text-[#181D24]'
+                    : 'text-[#3A4A52] hover:text-[#1F3038]'
                 }`}
               >
                 Literacy
@@ -873,10 +873,10 @@ export const PulseMap: React.FC<PulseMapProps> = ({
               data-testid="pulse-map-3d-toggle"
               aria-pressed={is3D}
               onClick={onToggle3D}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-medium whitespace-nowrap flex items-center gap-1 border transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap flex items-center gap-1 border transition-colors cursor-pointer ${
                 is3D
                   ? 'bg-[#0B4A7D] border-[#0B4A7D] text-white'
-                  : 'bg-[#FCFBF8] border-[#E5DFD3] text-[#181D24] hover:border-[#0B4A7D]'
+                  : 'bg-[#FFFFFF] border-[#DCE3E7] text-[#1F3038] hover:border-[#0B4A7D]'
               }`}
             >
               <Building2 size={12} aria-hidden="true" />
@@ -887,11 +887,11 @@ export const PulseMap: React.FC<PulseMapProps> = ({
       </div>
 
       {/* Full-width Tall Map Canvas + Floating Right Card */}
-      <div className={`relative w-full ${heightClassName} bg-[#EFECE3]`}>
+      <div className={`relative w-full ${heightClassName} bg-[#ECF0F2]`}>
         {tileError ? (
           <div
             data-testid="pulse-map-unavailable"
-            className="w-full h-full flex items-center justify-center text-sm font-medium text-[#646058]"
+            className="w-full h-full flex items-center justify-center text-sm font-medium text-[#5D6B72]"
           >
             Map unavailable
           </div>
@@ -903,14 +903,14 @@ export const PulseMap: React.FC<PulseMapProps> = ({
         {!tileError && activeHoveredRow && (
           <div
             data-testid="pulse-map-tooltip"
-            className="pointer-events-none absolute top-3 left-3 z-10 w-56 rounded-lg bg-[#FCFBF8]/96 border border-[#D5CEC0] shadow-md px-3 py-2 text-xs space-y-0.5"
+            className="pointer-events-none absolute top-3 left-3 z-10 w-56 rounded-lg bg-[#FFFFFF]/96 border border-[#C3CDD2] shadow-md px-3 py-2 text-xs space-y-0.5"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold text-[#181D24] truncate">
+              <span className="font-semibold text-[#1F3038] truncate">
                 {activeHoveredRow.label}
               </span>
               {activeHoveredRow.isUnreached && (
-                <span className="px-1.5 py-0.2 rounded bg-[#EFECE4] border border-[#D5CEC0] text-[10px] font-medium text-[#48443D] flex-shrink-0">
+                <span className="px-1.5 py-0.2 rounded bg-[#ECF0F2] border border-[#C3CDD2] text-xs font-medium text-[#3A4A52] flex-shrink-0">
                   Estimate
                 </span>
               )}
@@ -923,10 +923,10 @@ export const PulseMap: React.FC<PulseMapProps> = ({
                 <span>{activeHoveredRow.formattedValue}</span>
               </span>
             </div>
-            <div className="text-[11px] text-[#48443D] tabular-nums">
+            <div className="text-xs text-[#3A4A52] tabular-nums">
               {activeHoveredRow.countDetail}
             </div>
-            <div className="text-[10px] text-[#646058] tabular-nums pt-0.5 border-t border-[#E5DFD3]">
+            <div className="text-xs text-[#5D6B72] tabular-nums pt-0.5 border-t border-[#DCE3E7]">
               {parentLabel}: {parentFormattedValue}
             </div>
           </div>
@@ -946,7 +946,7 @@ export const PulseMap: React.FC<PulseMapProps> = ({
       {/* Status-only Legend (Section 10) */}
       <div
         data-testid="pulse-map-legend"
-        className="px-3 py-2 border-t border-[#E5DFD3] bg-[#FCFBF8] flex flex-wrap items-center justify-between gap-2 text-[11px]"
+        className="px-3 py-2 border-t border-[#DCE3E7] bg-[#FFFFFF] flex flex-wrap items-center justify-between gap-2 text-xs"
       >
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[var(--risk-crimson-tint)] text-[var(--risk-crimson)] font-medium">
@@ -957,7 +957,7 @@ export const PulseMap: React.FC<PulseMapProps> = ({
             <span aria-hidden="true">●</span>
             <span>worth a look</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[#48443D]">
+          <span className="inline-flex items-center gap-1.5 text-[#3A4A52]">
             <span
               className="w-3 h-3 rounded-xs border"
               style={{
@@ -967,7 +967,7 @@ export const PulseMap: React.FC<PulseMapProps> = ({
             />
             <span>no colour: on track</span>
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[#646058]">
+          <span className="inline-flex items-center gap-1.5 text-[#5D6B72]">
             <span
               className="w-3 h-3 rounded-xs border border-dashed"
               style={{
@@ -980,7 +980,7 @@ export const PulseMap: React.FC<PulseMapProps> = ({
         </div>
 
         {!showPolygons && (
-          <span className="inline-flex items-center gap-1 text-[#646058]">
+          <span className="inline-flex items-center gap-1 text-[#5D6B72]">
             <span
               className="w-2.5 h-2.5 rounded-full border"
               style={{

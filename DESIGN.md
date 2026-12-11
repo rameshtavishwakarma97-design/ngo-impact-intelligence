@@ -1,25 +1,53 @@
-# DESIGN.md — Bajaj CSR ImpactOS (Editorial Paper Mode)
+# Bajaj CSR ImpactOS: funder design system
 
-## Surface Mode
-Read + Operate hybrid. The user is a non-technical CSR Head scanning for a clear capital-allocation story, not an econometrician operating a flight cockpit.
+## Scope
 
-## Palette (Warm Paper — NO pure #FFFFFF, NO cold #F8FAFC, NO neon pills)
-- Canvas: linear-gradient(180deg, #F7F4ED 0%, #EFECE3 100%)
-- Elevated Surface: #FCFBF8
-- Hairline Border: 1px solid #E5DFD3 (no heavy drop shadows)
-- Primary Ink: #1C1917 | Muted Ink: #6B655C
-- Partner A / Verified Positive: #115E59
-- Partner B: #4338CA
-- Caution: #B45309 (soft bg #FDF6E7) | Risk: #B91C1C (soft bg #FCEAEA)
+Funder pages only: Pulse, Programmes, NGO Partners, NGO Health & Trust. ERP and Field Officer have separate workflows. Preserve sidebar labels, the large Pulse map, field-level drill-down and canonical NGO names.
 
-## Typography
-- Narrative & Section Titles: 'Newsreader', Georgia, serif (regular/medium, tight tracking)
-- UI, Body, Tables: 'Plus Jakarta Sans', sans-serif (BAN Inter/Roboto/Arial)
-- All numbers: font-variant-numeric: tabular-nums
+## Current visual system
 
-## Strict Anti-Patterns (Zero Tolerance)
-- NO Cardocalypse: Do not wrap KPI stats or filter bars in boxed white cards; use open canvas with 1px hairline dividers and generous whitespace (48px–64px between narrative sections).
-- NO Duplicate Filters: Never repeat geography/partner filters across two header bars. Max 3 top-level controls visible (Program dropdown, Location dropdown, Filters popover).
-- NO Jargon or Raw Math: Ban SROI jargon, DiD formulas, raw LaTeX ($...$), or meta-text ("Zero mathematical hallucinations") on screen. Hide statistical methodology inside clickable info popovers.
-- NO Misleading Scales: All percentage comparison bars must share an honest 0–100% scale.
-- NO Overlapping Floating Bars: Never cover chart axes with sticky trays.
+This supersedes the previous warm-paper specification. Preserve the current light surfaces and Funnel font pairing; Bajaj blue is the funder identity.
+
+| Role | Value |
+|---|---|
+| Actions, selection, focus | Bajaj blue #0B4A7D / --funder-blue |
+| Blue hover / tint | #083B64 / #E7F0F7 |
+| Canvas / card / nested surface | #F7F9FA / #FFFFFF / #ECF0F2 |
+| Primary / secondary / muted ink | #1F3038 / #46565E / #5D6B72 |
+| Hairline / visible border | #DCE3E7 / #C3CDD2 |
+| Positive / caution / risk | Moss #2E6B4E / ochre #A86414 / crimson #B42318 |
+| Heading / body / code | Funnel Display / Funnel Sans / DM Mono |
+| Control / card / panel radii | Existing 4–6px / 8px / 10px token roles |
+
+Funder overrides are scoped under [data-funder="true"]. Use semantic variables for shared surfaces. Keep canonical NGO colours distinct from UI actions. Do not substitute teal for Bajaj blue. Funder dark mode remains unavailable until surfaces, charts and warnings support it consistently. Figures use tabular numerals in the body font.
+
+## Composition
+
+- One shared funder filter scope: programme, place, cohort and demographics travel together. Exact NGO review selections belong in the URL.
+- Results lead. Phones keep programme and partner selection visible; secondary filters expand with their active scope still visible.
+- One filter instance per view. Tables have at most seven columns and become cards on phones; no sideways-scrolling data tables.
+- Map and table are separate views. Preserve the three-domain NGO matrix, branch rows and full-width review bands.
+- Group panels by task; no empty reserved grid columns or decorative chart proliferation.
+- Exact metrics and definitions only. No generated narrative verdicts or unsupported funding recommendations.
+
+## Data and charts
+
+- Percentage tracks use 0–100%. Earnings display endpoints and share a stable review scale; expand it visibly if selected values exceed it.
+- Drawn control, tooltip and net calculation use the same matched population and months. Mock comparison groups do not establish causality.
+- Pool eligible numerators and denominators; never average cost ratios or percentages by enrolled headcount.
+- Distinguish enrolled, due, surveyed, success-eligible and activity-data populations. Missing activity is not a negative response.
+- Reported UPI use and transaction activity are separate measures; definitions and exports include observation window and denominator.
+- Simulator scope is whole-programme, explicitly separate from filtered results. Display constant-cost assumptions beside modelled outputs. Saving a draft never changes grants or sends payments.
+
+## Interaction
+
+- Mobile controls target at least 44px where practical. Icon-only actions have names.
+- Search, navigation drawers and payment review contain keyboard focus, close on Escape and restore focus. Hidden navigation/backgrounds are inert.
+- Money review identifies partner, district, cohort, amount and status. Demo notices say no money moves and reload resets changes. Announce the specific action result.
+- Keep the simulated-data notice. Do not claim success for an unimplemented workflow.
+- Loading, empty, not due, unavailable and failed-load states differ. Failed funder views offer reload and a route to Pulse.
+- Keep metrics stable; respect reduced motion and avoid decorative scroll effects.
+
+## Verification
+
+After the entire overhaul, run TypeScript/build and the data/state suite; inspect desktop/mobile funder flows, Thane totals, Literacy handoffs, branch export, batch-to-women navigation, action review, keyboard behaviour and document overflow. Compare protected ERP/Field source hashes before/after. Publish only with explicit authorisation.

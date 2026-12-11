@@ -54,7 +54,7 @@ const MicroEnterprise: React.FC<{ data: ProgrammeData }> = ({ data }) => {
           beforeAfterFigure('Business active', active, 'pct', [DEFINITIONS.business, DEFINITIONS.compared]),
           {
             label: 'Net new businesses',
-            value: <span className={flow.followedUp === 0 ? 'text-sm text-[#646058]' : ''}>{netNew}</span>,
+            value: <span className={flow.followedUp === 0 ? 'text-sm text-[#5D6B72]' : ''}>{netNew}</span>,
             note:
               flow.followedUp > 0
                 ? `${formatCount(flow.started)} started · ${formatCount(flow.closed)} closed`
@@ -79,7 +79,7 @@ const MicroEnterprise: React.FC<{ data: ProgrammeData }> = ({ data }) => {
           info={[DEFINITIONS.business, DEFINITIONS.compared]}
         >
           {flow.followedUp === 0 ? (
-            <div className="py-6 text-center text-xs text-[#646058]">{formatValue(active.m6, 'pct')}</div>
+            <div className="py-6 text-center text-xs text-[#5D6B72]">{formatValue(active.m6, 'pct')}</div>
           ) : (
             <ShareBars
               testId="business-flow"
@@ -93,7 +93,7 @@ const MicroEnterprise: React.FC<{ data: ProgrammeData }> = ({ data }) => {
           )}
         </Panel>
 
-        <div className="lg:col-span-5 space-y-5 min-w-0">
+        <div className="lg:col-span-5 min-w-0">
           <Panel
             title="Business active"
             note={`${comparedWomen(active)} women`}
@@ -101,7 +101,8 @@ const MicroEnterprise: React.FC<{ data: ProgrammeData }> = ({ data }) => {
           >
             <TrendChart kind="pct" series={[{ name: 'Business active', value: active }]} />
           </Panel>
-          <Panel title="Closed businesses, by district">
+        </div>
+        <Panel className="lg:col-span-12" title="Closed businesses, by district">
             <MetricTable
               caption="Businesses active at intake and closed at 6 months, by district"
               testId="closed-districts"
@@ -114,7 +115,6 @@ const MicroEnterprise: React.FC<{ data: ProgrammeData }> = ({ data }) => {
               ]}
             />
           </Panel>
-        </div>
       </section>
     </>
   );

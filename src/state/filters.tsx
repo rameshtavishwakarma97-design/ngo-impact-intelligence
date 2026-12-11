@@ -211,7 +211,19 @@ export function combinePlaceAndFilters(
 
 export type PulseView = 'map' | 'table' | 'attention';
 
+export interface NgoViewState {
+  mode?: 'across' | 'self';
+  unit?: string;
+  area?: string;
+  none?: boolean;
+  lens?: 'range' | 'net' | 'checkpoints';
+  view?: 'matrix' | 'cost' | 'simulator';
+  reference?: 'control' | 'portfolio';
+  time?: 'pair' | 'checkpoints';
+}
+
 interface ParsedUrlState {
+  ngoState?: NgoViewState;
   screen: string;
   place: string | null;
   view: PulseView | null;
@@ -275,6 +287,16 @@ export function parseUrlState(search: string, hash = ''): ParsedUrlState {
 
   return {
     screen,
+    ngoState: {
+      mode: params.get('ngoMode') === 'self' ? 'self' : 'across',
+      unit: params.get('ngoUnit') ?? '',
+      area: params.get('ngoArea') ?? 'all',
+      none: params.get('ngoNone') === '1',
+      lens: params.get('ngoLens') === 'net' ? 'net' : params.get('ngoLens') === 'checkpoints' ? 'checkpoints' : 'range',
+      view: params.get('ngoView') === 'cost' ? 'cost' : params.get('ngoView') === 'simulator' ? 'simulator' : 'matrix',
+      reference: params.get('ngoRef') === 'portfolio' ? 'portfolio' : 'control',
+      time: params.get('ngoTime') === 'checkpoints' ? 'checkpoints' : 'pair',
+    },
     ngo,
     compare: (params.get('cmp') ?? '').split(',').slice(0, 4).map((key) => key || null),
     place: resolvedPlace.raw,
@@ -308,6 +330,17 @@ export function serializeUrlState(state: ParsedUrlState): string {
   if (state.screen === 'ngo' && state.compare?.some(Boolean)) {
     params.set('cmp', state.compare.map((key) => key ?? '').join(','));
   }
+  if (state.screen === 'ngo' && state.ngoState) {
+    const v = state.ngoState;
+    if (v.mode === 'self') params.set('ngoMode', 'self');
+    if (v.unit) params.set('ngoUnit', v.unit);
+    if (v.area && v.area !== 'all') params.set('ngoArea', v.area);
+    if (v.none) params.set('ngoNone', '1');
+    if (v.lens && v.lens !== 'range') params.set('ngoLens', v.lens);
+    if (v.view && v.view !== 'matrix') params.set('ngoView', v.view);
+    if (v.reference === 'portfolio') params.set('ngoRef', 'portfolio');
+    if (v.time === 'checkpoints') params.set('ngoTime', 'checkpoints');
+  }
   if (state.filters.programme !== 'all') {
     params.set('programme', state.filters.programme);
   }
@@ -335,6 +368,8 @@ export function serializeUrlState(state: ParsedUrlState): string {
 }
 
 export interface FiltersContextValue {
+  ngoState: NgoViewState;
+  updateNgoState: (patch: NgoViewState, scope?: { filters?: Partial<FilterState>; place?: string | null }) => void;
   screen: string;
   setScreen: (screen: string) => void;
   place: string | null;
@@ -434,11 +469,21 @@ export const FiltersProvider: React.FC<{
     }
   }, []);
 
+  const updateNgoState: FiltersContextValue['updateNgoState'] = useCallback((patch, scope = {}) => {
+    const prev = urlStateRef.current;
+    commitUrl({
+      ...prev,
+      ngoState: { ...prev.ngoState, ...patch },
+      place: scope.place === undefined ? prev.place : resolvePlace(scope.place).raw,
+      filters: { ...prev.filters, ...scope.filters },
+    }, 'push');
+  }, [commitUrl]);
+
   const setScreen = useCallback(
     (nextScreen: string) => {
       const prev = urlStateRef.current;
       if (prev.screen === nextScreen) return;
-      commitUrl({ ...prev, screen: nextScreen, ngo: null }, 'push');
+      commitUrl({ ...prev, screen: nextScreen, ngo: null, ngoState: nextScreen === 'ngo' ? {} : prev.ngoState }, 'push');
     },
     [commitUrl]
   );
@@ -474,6 +519,7 @@ export const FiltersProvider: React.FC<{
         {
           ...prev,
           screen,
+          ngoState: {},
           ngo: null,
           place: resolvePlace(place).raw,
           view: view ?? prev.view,
@@ -581,6 +627,8 @@ export const FiltersProvider: React.FC<{
 
   const value: FiltersContextValue = {
     screen: urlState.screen,
+    ngoState: urlState.ngoState ?? {},
+    updateNgoState,
     setScreen,
     ngo: urlState.ngo ?? null,
     openNgo,

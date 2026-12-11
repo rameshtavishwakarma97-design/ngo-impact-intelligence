@@ -103,16 +103,16 @@ export const PulseWomanPanel: React.FC<PulseWomanPanelProps> = ({ woman, flags, 
 
   return createPortal(
     <div className="fixed inset-0 z-[100] print:hidden">
-      <div className="absolute inset-0 bg-[#181D24]/25" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-[#1F3038]/25" onClick={onClose} aria-hidden="true" />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="woman-panel-title"
         data-testid="woman-panel"
-        className="absolute right-0 top-0 h-full w-full sm:w-[460px] overflow-y-auto overflow-x-hidden border-l border-[#E5DFD3] bg-[#FCFBF8] text-[#181D24] shadow-xl"
+        className="absolute right-0 top-0 h-full w-full sm:w-[460px] overflow-y-auto overflow-x-hidden border-l border-[#DCE3E7] bg-[#FFFFFF] text-[#1F3038] shadow-xl"
       >
-        <div className="sticky top-0 flex items-center justify-between gap-2 border-b border-[#E5DFD3] bg-[#F7F4ED] px-4 py-3">
+        <div className="sticky top-0 flex items-center justify-between gap-2 border-b border-[#DCE3E7] bg-[#F7F9FA] px-4 py-3">
           <h2 id="woman-panel-title" className="text-sm font-semibold tabular-nums">
             {woman.id}
           </h2>
@@ -120,7 +120,7 @@ export const PulseWomanPanel: React.FC<PulseWomanPanelProps> = ({ woman, flags, 
             ref={closeRef}
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#0B4A7D] hover:bg-[#EFECE3] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D] cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#0B4A7D] hover:bg-[#ECF0F2] focus-visible:ring-2 focus-visible:ring-[#0B4A7D] cursor-pointer"
           >
             <X size={14} aria-hidden="true" />
             <span>Close</span>
@@ -131,16 +131,16 @@ export const PulseWomanPanel: React.FC<PulseWomanPanelProps> = ({ woman, flags, 
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
             {facts.map(([label, value]) => (
               <React.Fragment key={label}>
-                <dt className="text-[#646058]">{label}</dt>
+                <dt className="text-[#5D6B72]">{label}</dt>
                 <dd className="font-medium">{value}</dd>
               </React.Fragment>
             ))}
           </dl>
 
-          <table className="w-full table-fixed border-collapse text-left text-[11px]">
+          <table className="w-full table-fixed border-collapse text-left text-xs">
             <thead>
-              <tr className="border-y border-[#E5DFD3] bg-[#F7F4ED]">
-                <th scope="col" className="w-[31%] px-2 py-1.5 font-semibold text-[#646058]">
+              <tr className="border-y border-[#DCE3E7] bg-[#F7F9FA]">
+                <th scope="col" className="w-[31%] px-2 py-1.5 font-semibold text-[#5D6B72]">
                   Survey
                 </th>
                 {ROUND_KEYS.map((key) => (
@@ -152,8 +152,8 @@ export const PulseWomanPanel: React.FC<PulseWomanPanelProps> = ({ woman, flags, 
             </thead>
             <tbody>
               {[...common, ...programmeRows].map((row, rowIndex) => (
-                <tr key={row.label} className="border-b border-[#E5DFD3]">
-                  <th scope="row" className="px-2 py-1.5 font-normal text-[#646058]">
+                <tr key={row.label} className="border-b border-[#DCE3E7]">
+                  <th scope="row" className="px-2 py-1.5 font-normal text-[#5D6B72]">
                     {row.label}
                   </th>
                   {ROUND_KEYS.map((key) => {
@@ -163,7 +163,7 @@ export const PulseWomanPanel: React.FC<PulseWomanPanelProps> = ({ woman, flags, 
                         {round ? (
                           row.value(round)
                         ) : (
-                          <span className="text-[#646058]">
+                          <span className="text-[#5D6B72]">
                             {rowIndex === 0 ? missingRoundLabel(woman, key) : '—'}
                           </span>
                         )}
@@ -178,7 +178,7 @@ export const PulseWomanPanel: React.FC<PulseWomanPanelProps> = ({ woman, flags, 
           <div className="space-y-1.5">
             <h3 className="text-xs font-semibold">Rules that include her</h3>
             {rules.length === 0 ? (
-              <p className="text-xs text-[#646058]">None</p>
+              <p className="text-xs text-[#5D6B72]">None</p>
             ) : (
               <ul className="space-y-1.5" data-testid="woman-panel-rules">
                 {rules.map(({ flag, rounds }) => (
@@ -194,7 +194,7 @@ export const PulseWomanPanel: React.FC<PulseWomanPanelProps> = ({ woman, flags, 
                       <span aria-hidden="true">{flag.severity === 'red' ? '▲' : '●'} </span>
                       {flag.rule}
                     </div>
-                    <div className="tabular-nums text-[11px] text-[#48443D]">
+                    <div className="tabular-nums text-xs text-[#3A4A52]">
                       {flag.where} · {flag.valueLabel} · Limit {flag.limitLabel}
                       {rounds.length > 0 &&
                         ` · Her survey: ${rounds.map((r) => ROUND_LABELS[r]).join(', ')}`}

@@ -55,8 +55,8 @@ const SortButton: React.FC<{
     <button
       type="button"
       onClick={() => onSort(colKey)}
-      className={`inline-flex items-center gap-1 font-semibold text-[11px] uppercase tracking-wider cursor-pointer hover:text-[#0B4A7D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D] rounded whitespace-nowrap ${
-        active ? 'text-[#0B4A7D]' : 'text-[#646058]'
+      className={`inline-flex items-center gap-1 font-semibold text-xs   cursor-pointer hover:text-[#0B4A7D]  focus-visible:ring-2 focus-visible:ring-[#0B4A7D] rounded whitespace-nowrap ${
+        active ? 'text-[#0B4A7D]' : 'text-[#5D6B72]'
       } ${alignRight ? 'justify-end ml-auto' : ''}`}
     >
       <span>{label}</span>
@@ -181,15 +181,15 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
     return (
       <div
         data-testid="pulse-empty-state"
-        className="border border-[#E5DFD3] rounded-xl bg-[#FCFBF8] py-12 px-6 text-center space-y-3"
+        className="border border-[#DCE3E7] rounded-xl bg-[#FFFFFF] py-12 px-6 text-center space-y-3"
       >
-        <div className="text-base font-medium text-[#181D24]">
+        <div className="text-base font-medium text-[#1F3038]">
           {STATE_LABELS.noWomenMatch}
         </div>
         <button
           type="button"
           onClick={resetFilters}
-          className="px-4 py-1.5 rounded-lg bg-[#0B4A7D] text-white text-xs font-semibold hover:bg-[#083A63] cursor-pointer"
+          className="px-4 py-1.5 rounded-lg bg-[#0B4A7D] text-white text-xs font-semibold hover:bg-[#083B64] cursor-pointer"
         >
           Reset
         </button>
@@ -224,7 +224,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
       );
     }
     return (
-      <span className="text-[#646058]">
+      <span className="text-[#5D6B72]">
         {formatMetricResult(cov, (v) => formatPct(v))}
       </span>
     );
@@ -247,7 +247,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
           type="button"
           data-testid="export-csv"
           onClick={handleExportCsv}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] px-2.5 py-1 text-xs font-medium text-[#0B4A7D] hover:border-[#0B4A7D] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#C3CDD2] bg-transparent px-2.5 py-1 text-xs font-medium text-[#1F3038] hover:border-[#0B4A7D] cursor-pointer focus-visible:ring-2 focus-visible:ring-[#0B4A7D]"
         >
           <Download size={13} aria-hidden="true" />
           <span>Export CSV</span>
@@ -257,10 +257,10 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
       {pinnedComparisonRows.length > 0 && (
         <div
           data-testid="pinned-comparison-panel"
-          className="border border-[#E5DFD3] rounded-xl bg-[#FCFBF8] p-3.5 space-y-2.5"
+          className="border border-[#DCE3E7] rounded-xl bg-[#FFFFFF] p-3.5 space-y-2.5"
         >
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#181D24]">
+            <span className="font-semibold text-[#1F3038]">
               Comparison ({pinnedComparisonRows.length}/3)
             </span>
             <button
@@ -272,24 +272,24 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
               <span>Clear</span>
             </button>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 divide-y md:divide-y-0 md:divide-x divide-[#E5DFD3]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 divide-y md:divide-y-0 md:divide-x divide-[#DCE3E7]">
             {pinnedComparisonRows.map((item) => (
               <div
                 key={item.id}
                 className="pt-2 md:pt-0 md:pl-3 first:md:pl-0 first:pt-0 space-y-1 text-xs"
               >
-                <div className="font-semibold text-[#181D24]">{item.label}</div>
-                <div className="text-[11px] text-[#646058]">{item.officerLabel}</div>
-                <div className="grid grid-cols-2 gap-1 tabular-nums text-[11px]">
-                  <span className="text-[#646058]">Women</span>
-                  <span className="text-right font-medium text-[#181D24]">
+                <div className="font-semibold text-[#1F3038]">{item.label}</div>
+                <div className="text-xs text-[#5D6B72]">{item.officerLabel}</div>
+                <div className="grid grid-cols-2 gap-1 tabular-nums text-xs">
+                  <span className="text-[#5D6B72]">Women</span>
+                  <span className="text-right font-medium text-[#1F3038]">
                     {formatCount(item.enrolled.value)}
                   </span>
-                  <span className="text-[#646058]">Attendance</span>
-                  <span className="text-right font-medium text-[#181D24]">
+                  <span className="text-[#5D6B72]">Attendance</span>
+                  <span className="text-right font-medium text-[#1F3038]">
                     {formatMetricResult(item.attendance, (v) => formatPct(v))}
                   </span>
-                  <span className="text-[#646058]">Completion</span>
+                  <span className="text-[#5D6B72]">Completion</span>
                   <span className="text-right font-medium">
                     <span className={getStatusBadgeClass(item.completionStatus.tone)}>
                       {item.completionStatus.symbol && (
@@ -300,7 +300,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
                       </span>
                     </span>
                   </span>
-                  <span className="text-[#646058]">Surveys done/due</span>
+                  <span className="text-[#5D6B72]">Surveys done/due</span>
                   <span className="text-right">{renderCoverage(item)}</span>
                 </div>
               </div>
@@ -310,10 +310,10 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
       )}
 
       {/* Desktop 6-Column Batch Table (no sideways scroll at >= 1280px, rows <= 48px) */}
-      <div className="hidden lg:block w-full max-h-[calc(100vh-300px)] overflow-y-auto overflow-x-hidden border border-[#E5DFD3] rounded-xl bg-[#FCFBF8]">
+      <div className="hidden lg:block w-full max-h-[calc(100vh-300px)] overflow-y-auto overflow-x-hidden border border-[#DCE3E7] rounded-xl bg-[#FFFFFF]">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="h-[38px] border-b border-[#E5DFD3] bg-[#F7F4ED]">
+            <tr className="h-[38px] border-b border-[#DCE3E7] bg-[#F7F9FA]">
               <th
                 scope="col"
                 aria-sort={
@@ -323,7 +323,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
                       : 'descending'
                     : 'none'
                 }
-                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2"
+                className="sticky top-0 z-20 bg-[#F7F9FA] px-3 py-2"
               >
                 <SortButton colKey="name" label="Batch" sortState={sortState} onSort={toggleSort} />
               </th>
@@ -336,7 +336,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
                       : 'descending'
                     : 'none'
                 }
-                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2"
+                className="sticky top-0 z-20 bg-[#F7F9FA] px-3 py-2"
               >
                 <SortButton
                   colKey="officer"
@@ -354,7 +354,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
                       : 'descending'
                     : 'none'
                 }
-                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2 text-right"
+                className="sticky top-0 z-20 bg-[#F7F9FA] px-3 py-2 text-right"
               >
                 <SortButton
                   colKey="enrolled"
@@ -373,7 +373,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
                       : 'descending'
                     : 'none'
                 }
-                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2 text-right"
+                className="sticky top-0 z-20 bg-[#F7F9FA] px-3 py-2 text-right"
               >
                 <SortButton
                   colKey="attendance"
@@ -392,7 +392,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
                       : 'descending'
                     : 'none'
                 }
-                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2 text-right"
+                className="sticky top-0 z-20 bg-[#F7F9FA] px-3 py-2 text-right"
               >
                 <SortButton
                   colKey="completion"
@@ -411,7 +411,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
                       : 'descending'
                     : 'none'
                 }
-                className="sticky top-0 z-20 bg-[#F7F4ED] px-3 py-2 text-right"
+                className="sticky top-0 z-20 bg-[#F7F9FA] px-3 py-2 text-right"
               >
                 <SortButton
                   colKey="coverage"
@@ -428,14 +428,14 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
             {/* Sticky Pinned Parent Row */}
             <tr
               data-testid="pinned-parent-row"
-              className="h-11 font-semibold text-[#181D24]"
+              className="h-11 font-semibold text-[#1F3038]"
             >
-              <td className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 whitespace-nowrap">
+              <td className="sticky top-[38px] z-10 bg-[#ECF0F2] border-b-2 border-[#C3CDD2] px-3 whitespace-nowrap">
                 <div className="flex items-center gap-2">
                   <span>{batchModel.parentRow.label}</span>
                   {batchModel.parentRow.staleDays > FLAG_RULES.noRecentDataDaysLimit && (
                     <span
-                      className="px-1.5 py-0.5 rounded bg-[var(--caution-ochre-tint)] text-[var(--caution-ochre)] text-[10px] font-semibold"
+                      className="px-1.5 py-0.5 rounded bg-[var(--caution-ochre-tint)] text-[var(--caution-ochre)] text-xs font-semibold"
                       title={`Last sync ${formatShortDate(batchModel.parentRow.lastDataIso)}`}
                     >
                       ● {batchModel.parentRow.staleDays}d sync
@@ -443,17 +443,17 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
                   )}
                 </div>
               </td>
-              <td className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-[#48443D] font-normal whitespace-nowrap">
+              <td className="sticky top-[38px] z-10 bg-[#ECF0F2] border-b-2 border-[#C3CDD2] px-3 text-[#3A4A52] font-normal whitespace-nowrap">
                 {batchModel.parentRow.officerLabel}
               </td>
-              <td className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-right tabular-nums">
+              <td className="sticky top-[38px] z-10 bg-[#ECF0F2] border-b-2 border-[#C3CDD2] px-3 text-right tabular-nums">
                 {formatCount(batchModel.parentRow.enrolled.value)}
               </td>
-              <td className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-right tabular-nums">
+              <td className="sticky top-[38px] z-10 bg-[#ECF0F2] border-b-2 border-[#C3CDD2] px-3 text-right tabular-nums">
                 {formatMetricResult(batchModel.parentRow.attendance, (v) => formatPct(v))}
               </td>
               <td
-                className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-right tabular-nums"
+                className="sticky top-[38px] z-10 bg-[#ECF0F2] border-b-2 border-[#C3CDD2] px-3 text-right tabular-nums"
                 title={`${formatCount(batchModel.parentRow.completion.numerator)} completed`}
               >
                 <span className={getStatusBadgeClass(batchModel.parentRow.completionStatus.tone)}>
@@ -469,7 +469,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
                   </span>
                 </span>
               </td>
-              <td className="sticky top-[38px] z-10 bg-[#EFECE3] border-b-2 border-[#D5CEC0] px-3 text-right tabular-nums">
+              <td className="sticky top-[38px] z-10 bg-[#ECF0F2] border-b-2 border-[#C3CDD2] px-3 text-right tabular-nums">
                 {renderCoverage(batchModel.parentRow)}
               </td>
             </tr>
@@ -482,7 +482,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
                 <tr
                   key={row.id}
                   data-testid={`area-row-${row.id}`}
-                  className="h-11 border-b border-[#E5DFD3] last:border-b-0 hover:bg-[#F7F4ED] transition-colors"
+                  className="h-11 border-b border-[#DCE3E7] last:border-b-0 hover:bg-[#F7F9FA] transition-colors"
                 >
                   <td className="px-3 whitespace-nowrap">
                     <div className="flex items-center gap-2">
@@ -493,25 +493,25 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
                           disabled={disablePin}
                           aria-label={`Compare ${row.label}`}
                           onChange={() => togglePin(row.id)}
-                          className="rounded border-[#D5CEC0] text-[#0B4A7D] focus:ring-[#0B4A7D] cursor-pointer disabled:opacity-35 flex-shrink-0"
+                          className="rounded border-[#C3CDD2] text-[#0B4A7D] focus:ring-[#0B4A7D] cursor-pointer disabled:opacity-35 flex-shrink-0"
                         />
                       )}
                       <button
                         type="button"
                         onClick={() => row.drillPlace && drillToPlace(row.drillPlace)}
-                        className="font-medium text-[#0B4A7D] hover:underline text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B4A7D] rounded"
+                        className="font-medium text-[#0B4A7D] hover:underline text-left cursor-pointer focus-visible:ring-2 focus-visible:ring-[#0B4A7D] rounded"
                       >
                         {row.label}
                       </button>
                     </div>
                   </td>
-                  <td className="px-3 text-[#48443D] whitespace-nowrap">
+                  <td className="px-3 text-[#3A4A52] whitespace-nowrap">
                     {row.officerLabel}
                   </td>
-                  <td className="px-3 text-right tabular-nums font-medium text-[#181D24]">
+                  <td className="px-3 text-right tabular-nums font-medium text-[#1F3038]">
                     {formatCount(row.enrolled.value)}
                   </td>
-                  <td className="px-3 text-right tabular-nums text-[#181D24]">
+                  <td className="px-3 text-right tabular-nums text-[#1F3038]">
                     {formatMetricResult(row.attendance, (v) => formatPct(v))}
                   </td>
                   <td
@@ -541,22 +541,22 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
       <div className="lg:hidden space-y-2.5">
         <div
           data-testid="mobile-pinned-parent-card"
-          className="rounded-xl border border-[#D5CEC0] bg-[#EFECE3] p-3 text-xs space-y-2"
+          className="rounded-xl border border-[#C3CDD2] bg-[#ECF0F2] p-3 text-xs space-y-2"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="font-semibold text-[#181D24]">{batchModel.parentRow.label}</span>
-            <span className="text-[#48443D]">{batchModel.parentRow.officerLabel}</span>
+            <span className="font-semibold text-[#1F3038]">{batchModel.parentRow.label}</span>
+            <span className="text-[#3A4A52]">{batchModel.parentRow.officerLabel}</span>
           </div>
-          <div className="grid grid-cols-2 gap-1.5 tabular-nums text-[11px]">
-            <span className="text-[#646058]">Women</span>
-            <span className="text-right font-semibold text-[#181D24]">
+          <div className="grid grid-cols-2 gap-1.5 tabular-nums text-xs">
+            <span className="text-[#5D6B72]">Women</span>
+            <span className="text-right font-semibold text-[#1F3038]">
               {formatCount(batchModel.parentRow.enrolled.value)}
             </span>
-            <span className="text-[#646058]">Attendance</span>
-            <span className="text-right text-[#181D24]">
+            <span className="text-[#5D6B72]">Attendance</span>
+            <span className="text-right text-[#1F3038]">
               {formatMetricResult(batchModel.parentRow.attendance, (v) => formatPct(v))}
             </span>
-            <span className="text-[#646058]">Completion</span>
+            <span className="text-[#5D6B72]">Completion</span>
             <span className="text-right">
               <span className={getStatusBadgeClass(batchModel.parentRow.completionStatus.tone)}>
                 {batchModel.parentRow.completionStatus.symbol && (
@@ -569,7 +569,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
                 </span>
               </span>
             </span>
-            <span className="text-[#646058]">Surveys done/due</span>
+            <span className="text-[#5D6B72]">Surveys done/due</span>
             <span className="text-right">{renderCoverage(batchModel.parentRow)}</span>
           </div>
         </div>
@@ -581,7 +581,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
             <div
               key={row.id}
               data-testid={`mobile-area-card-${row.id}`}
-              className="rounded-xl border border-[#E5DFD3] bg-[#FCFBF8] p-3 text-xs space-y-2"
+              className="rounded-xl border border-[#DCE3E7] bg-[#FFFFFF] p-3 text-xs space-y-2"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
@@ -592,7 +592,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
                       disabled={disablePin}
                       aria-label={`Compare ${row.label}`}
                       onChange={() => togglePin(row.id)}
-                      className="rounded border-[#D5CEC0] text-[#0B4A7D]"
+                      className="rounded border-[#C3CDD2] text-[#0B4A7D]"
                     />
                   )}
                   <button
@@ -603,20 +603,20 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
                     {row.label}
                   </button>
                 </div>
-                <span className="text-[11px] text-[#646058] flex-shrink-0">
+                <span className="text-xs text-[#5D6B72] flex-shrink-0">
                   {row.officerLabel}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-1.5 tabular-nums text-[11px]">
-                <span className="text-[#646058]">Women</span>
-                <span className="text-right font-medium text-[#181D24]">
+              <div className="grid grid-cols-2 gap-1.5 tabular-nums text-xs">
+                <span className="text-[#5D6B72]">Women</span>
+                <span className="text-right font-medium text-[#1F3038]">
                   {formatCount(row.enrolled.value)}
                 </span>
-                <span className="text-[#646058]">Attendance</span>
-                <span className="text-right text-[#181D24]">
+                <span className="text-[#5D6B72]">Attendance</span>
+                <span className="text-right text-[#1F3038]">
                   {formatMetricResult(row.attendance, (v) => formatPct(v))}
                 </span>
-                <span className="text-[#646058]">Completion</span>
+                <span className="text-[#5D6B72]">Completion</span>
                 <span className="text-right">
                   <span className={getStatusBadgeClass(row.completionStatus.tone)}>
                     {row.completionStatus.symbol && (
@@ -627,7 +627,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
                     </span>
                   </span>
                 </span>
-                <span className="text-[#646058]">Surveys done/due</span>
+                <span className="text-[#5D6B72]">Surveys done/due</span>
                 <span className="text-right">{renderCoverage(row)}</span>
               </div>
             </div>
@@ -637,7 +637,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
 
       {/* Pagination for Batches */}
       {totalBatches > BATCHES_PAGE_SIZE && (
-        <div className="flex items-center justify-between text-xs text-[#646058] px-1">
+        <div className="flex items-center justify-between text-xs text-[#5D6B72] px-1">
           <span className="tabular-nums">
             {safePage * BATCHES_PAGE_SIZE + 1}–
             {Math.min((safePage + 1) * BATCHES_PAGE_SIZE, totalBatches)} of {totalBatches}{' '}
@@ -648,7 +648,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
               type="button"
               disabled={safePage === 0}
               onClick={() => setBatchPage((p) => Math.max(0, p - 1))}
-              className="px-2.5 py-1 rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] text-[#181D24] disabled:opacity-40 hover:border-[#0B4A7D] cursor-pointer disabled:cursor-not-allowed flex items-center gap-1"
+              className="px-2.5 py-1 rounded-lg border border-[#DCE3E7] bg-[#FFFFFF] text-[#1F3038] disabled:opacity-40 hover:border-[#0B4A7D] cursor-pointer disabled:cursor-not-allowed flex items-center gap-1"
             >
               <ChevronLeft size={13} aria-hidden="true" />
               <span>Previous</span>
@@ -657,7 +657,7 @@ export const PulseBatchTable: React.FC<PulseBatchTableProps> = ({
               type="button"
               disabled={safePage >= totalPages - 1}
               onClick={() => setBatchPage((p) => Math.min(totalPages - 1, p + 1))}
-              className="px-2.5 py-1 rounded-lg border border-[#E5DFD3] bg-[#FCFBF8] text-[#181D24] disabled:opacity-40 hover:border-[#0B4A7D] cursor-pointer disabled:cursor-not-allowed flex items-center gap-1"
+              className="px-2.5 py-1 rounded-lg border border-[#DCE3E7] bg-[#FFFFFF] text-[#1F3038] disabled:opacity-40 hover:border-[#0B4A7D] cursor-pointer disabled:cursor-not-allowed flex items-center gap-1"
             >
               <span>Next</span>
               <ChevronRight size={13} aria-hidden="true" />
